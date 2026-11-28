@@ -6797,6 +6797,15 @@ function ccNevToday(){
   if(!ccNevOn()) return null;
   const cr=CAREER.career, day=careerToday();
   if(cr.nev && cr.nev.day===day) return cr.nev;
+  /* Одно событие на сезон: каждый вечер оно приедалось бы так же, как вопросы в матче. Какой по счёту турнирный
+     день сезона его принесёт (с первого по четвёртый), решает счёт от ника и сезона; дни считаются по одному. */
+  const nick=(CAREER.player && CAREER.player.nick)||'';
+  let ns=cr.nevSeason;
+  if(!ns || ns.season!==cr.season) ns=cr.nevSeason={season:cr.season, wait:Math.abs(ccHashStr('nevs|'+cr.season+'|'+nick))%4, seen:null, fired:false};
+  if(ns.fired) return null;
+  if(ns.seen!==day){ if(ns.seen!=null) ns.wait--; ns.seen=day; }
+  if(ns.wait>0) return null;
+  ns.fired=true;
   const last=cr.nevLast||[], hasMate=(()=>{ try{ return careerMates().filter(Boolean).length>0; }catch(e){ return false; } })();
   const pool=CC_NEV.filter(e=>last.indexOf(e.id)<0 && (!e.mate || hasMate));
   if(!pool.length) return null;
