@@ -240,7 +240,7 @@ function ccOwnLogoPick(input){
   rd.readAsDataURL(input.files[0]);
 }
 function ccOwnOpen(){
-  CC_OWN_DRAFT={name:(String(CAREER.player.nick||'')+' Cup').trim(), day:'', mode:'solo', entry:'invite', size:100, games:6, pool:CC_OWN_MIN, shape:'top', team:'mine', roster:[]};
+  CC_OWN_DRAFT={name:(String(CAREER.player.nick||'')+' Cup').trim(), day:'', mode:'solo', entry:'invite', size:100, games:6, pool:CC_OWN_MIN, shape:'top', team:'mine', roster:[], win:CC_OWN_WIN, kill:CC_OWN_KILL};
   CC_OWN_DRAFT.day=ccOwnFreeDays(false)[0]||'';
   ccOwnDraw();
 }
@@ -248,6 +248,21 @@ function ccOwnSet(k, v){
   const d=CC_OWN_DRAFT; if(!d) return; d[k]=v;
   if(k==='entry'){ const f=ccOwnFreeDays(v==='open'); if(f.indexOf(d.day)<0) d.day=f[0]||''; }
   if(k==='mode') d.roster=[];
+  ccOwnDraw();
+}
+/* СВОИ ОЧКИ. Хозяин задаёт очки за победу и за килл; остальные места идут той же лесенкой, что обычно,
+   в пропорции к победе (победа 500 вместо 60: второе место 442 вместо 53). Без правки очки обычные. */
+const CC_OWN_WIN=60, CC_OWN_KILL=2, CC_OWN_WIN_MAX=1000, CC_OWN_KILL_MAX=100;
+function ccOwnPtsOf(win, place){ return Math.round(victoryR1Points(place)*win/CC_OWN_WIN); }
+function ccOwnScore(ev){
+  const sc=ev && ev.own && ev.sc; if(!sc) return null;
+  const win=clamp(Math.round(+sc.win)||CC_OWN_WIN, 1, CC_OWN_WIN_MAX), kill=clamp(Math.round(+sc.kill)||0, 0, CC_OWN_KILL_MAX);
+  return {pts:p=>ccOwnPtsOf(win, p), kill:kill, own:true};
+}
+function ccOwnPts(k, v){
+  const d=CC_OWN_DRAFT; if(!d) return;
+  const n=Math.floor(Number(String(v).replace(/[^0-9]/g, ''))||0);
+  d[k]=k==='win' ? clamp(n||CC_OWN_WIN, 1, CC_OWN_WIN_MAX) : clamp(n, 0, CC_OWN_KILL_MAX);
   ccOwnDraw();
 }
 function ccOwnPick(h){
@@ -284,6 +299,11 @@ function ccOwnDraw(){
     row(T.ownEntry, chips('entry', [['invite', T.ownInvite], ['open', T.ownOpenQ]]))+
     (two ? '<small class="own-note">'+esc(T.ownOpenNote)+'</small>' : row(T.ownSize, chips('size', [[50, '50'], [100, '100']])))+
     row(T.ownGames, chips('games', [[4,'4'],[6,'6'],[8,'8'],[10,'10'],[12,'12']]))+
+    row(T.ownWinPts, '<div class="own-step own-pts"><input class="cc-sac-q" type="text" inputmode="numeric" aria-label="'+esc(T.ownWinPts)+'" value="'+d.win+'" onchange="ccOwnPts(\'win\', this.value)"></div>'+
+      chips('win', [[CC_OWN_WIN, String(CC_OWN_WIN)], [100, '100'], [250, '250'], [500, '500']])+
+      '<small class="own-note">'+esc(T.ownPtsNote(ccOwnPtsOf(d.win, 2), ccOwnPtsOf(d.win, 10), ccOwnPtsOf(d.win, 25)))+'</small>')+
+    row(T.ownKillPts, '<div class="own-step own-pts"><input class="cc-sac-q" type="text" inputmode="numeric" aria-label="'+esc(T.ownKillPts)+'" value="'+d.kill+'" onchange="ccOwnPts(\'kill\', this.value)"></div>'+
+      chips('kill', [[1, '1'], [CC_OWN_KILL, String(CC_OWN_KILL)], [5, '5'], [10, '10'], [20, '20']]))+
     row(two ? T.ownDates : T.ownDate, free.length ? chips('day', free.map(x=>[x, dayLbl(x)])) : '<small>'+esc(T.ownNoDays)+'</small>')+
     row(T.ownPool, '<div class="own-step"><button onclick="ccOwnPoolStep(-1)">−</button>'+
       '<input class="cc-sac-q" id="ownPoolIn" type="text" inputmode="numeric" value="'+ccNum(d.pool)+'" oninput="ccOwnPoolIn(this.value)" onblur="this.value=ccNum(CC_OWN_DRAFT ? CC_OWN_DRAFT.pool : 0)">'+
@@ -330,6 +350,7 @@ function ccOwnCreate(){
   const name=String(d.name||'').trim().slice(0, 32) || 'Cup';
   const n=(cr.ownN=(cr.ownN||0)+1), id='OWN_'+n;
   const base={own:true, mode:d.mode, n:'', pool:d.pool, entry:d.entry, shape:d.shape, roster:roster, games:d.games, logo:d.logo||''};
+  if(d.win!==CC_OWN_WIN || d.kill!==CC_OWN_KILL) base.sc={win:d.win, kill:d.kill};
   const made=[];
   /* Квалы идут в первый день без хозяина: он сразу в финале, остальные места — сильнейшие со сцены
      (обычное поле ЛАНа). Старые сохранения с отдельной записью квал (finalOf) играются как раньше. */

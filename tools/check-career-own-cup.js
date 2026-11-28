@@ -107,10 +107,11 @@ const BOOT = `
       document.querySelectorAll('#majorStages .stage-card').forEach(c => c.remove());
       const card = await playThrough(label);
       const head = card.textContent.replace(/\s+/g, ' ').slice(0, 160);
+      const cardText = card.textContent;
       card.querySelector('button[onclick*="careerBackToHub"]').click();
       const row = (JSON.parse(localStorage.getItem('fncsdraft_career')).career.log||[]).filter(r => r.day === day).slice(-1)[0];
       if (!row || row.kind !== 'victory') { const lg=(JSON.parse(localStorage.getItem('fncsdraft_career')).career.log||[]).slice(-3).map(r=>r.day+':'+r.kind+':'+r.place+'/'+r.of); fail(label + ': no history row for ' + day + ' · card: ' + head + ' · log: ' + lg.join(' | ') + ' · today ' + careerToday()); }
-      return {row, head};
+      return {row, head, card: cardText};
     };
 
     // Инвайт соло: 50 человек, 4 игры, призовые у всех.
@@ -121,6 +122,22 @@ const BOOT = `
     if (r1.of !== 50 || r1.games !== 4) fail('invite played ' + r1.of + ' players, ' + r1.games + ' games');
     if (!(r1.prize > 0)) fail('everyone in the invite is paid, the host got $' + r1.prize);
     out.steps.push('invite solo: #' + r1.place + ' of 50, 4 games, $' + r1.prize);
+
+    // Свои очки: 500 за победу и 10 за килл, остальные места в той же пропорции; без правки очки обычные.
+    if (inv.sc || ccCupScore(inv, 1)) fail('a cup with default points carries its own scoring');
+    fresh(200000);
+    const pts = announce({name:'Probe Points', mode:'solo', entry:'invite', size:50, games:4, pool:10000, shape:'top', win:500, kill:10}, 'own points');
+    const sc = ccCupScore(pts, 1);
+    if (!pts.sc || !sc || sc.pts(1) !== 500 || sc.kill !== 10) fail('own points not stored: ' + JSON.stringify(pts.sc) + ' / ' + (sc && sc.pts(1)) + ' / ' + (sc && sc.kill));
+    if (!(sc.pts(2) < 500 && sc.pts(2) > sc.pts(10) && sc.pts(10) > sc.pts(25) && sc.pts(25) > 0) || ccCupScore(pts, 2)) fail('own points ladder: #2 ' + sc.pts(2) + ', #10 ' + sc.pts(10) + ', #25 ' + sc.pts(25));
+    ccOwnOpen(); ccOwnPts('win', '5000'); ccOwnPts('kill', 'abc');
+    if (CC_OWN_DRAFT.win !== CC_OWN_WIN_MAX || CC_OWN_DRAFT.kill !== 0) fail('own points are not clamped: ' + CC_OWN_DRAFT.win + ' / ' + CC_OWN_DRAFT.kill);
+    if (document.getElementById('ccOwnModal').textContent.indexOf(L().ownWinPts) < 0) fail('no points fields in the hosting window');
+    ccOwnClose();
+    const r1p = await playOn(pts.day, pts.id, 'own points');
+    const best = Math.max.apply(null, (r1p.card.match(/[0-9][0-9 ,.]*/g) || []).map(x => +x.replace(/[^0-9]/g, '')).filter(n => n < 100000));
+    if (!(best >= 500)) fail('nobody on the final card has a win worth of points (500): best number ' + best);
+    out.steps.push('own points: win 500, kill 10, #2 ' + sc.pts(2) + ', #10 ' + sc.pts(10) + '; card top number ' + best + '; host #' + r1p.row.place);
 
     // Призовые на 100 человек: 100 соло, 50 дуо, 33 трио, 25 сквадов.
     const want = {solo:100, duo:50, trio:33, squad:25};

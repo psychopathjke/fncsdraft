@@ -11264,6 +11264,8 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .wg-last{color:#ff8f8a;font-weight:700;}
   .wg-last.won{color:#7ef0dd;}
   @media(max-width:520px){ .wg-opps{grid-template-columns:1fr;} }
+  /* Свои очки своего турнира: узкое поле числа над быстрыми значениями. */
+  .own-step.own-pts input{max-width:120px;}
 /*@@PART shell.html@@*/
 </style>
 <!-- ?v= — это НЕ украшение, это починка того, что он поймал 24 августа.
@@ -137372,7 +137374,12 @@ function ccCupScoreOf(famKey, round){
   const rule=CC_SCORE_R[ix]; if(!rule) return null;
   return {pts:ccScorePlaceFn(rule), kill:ccScoreKill(rule), cap:round===2 ? row[3] : row[2], fam:famKey};
 }
-function ccCupScore(ev, round){ return ev ? ccCupScoreOf(ccCupFamily(String(ev.id||'')), round||1) : null; }
+function ccCupScore(ev, round){
+  // Свой турнир со своими очками (ccOwnScore): одна серия, второго раунда нет.
+  const own=(ev && ev.own && typeof ccOwnScore==='function') ? ccOwnScore(ev) : null;
+  if(own) return round===2 ? null : own;
+  return ev ? ccCupScoreOf(ccCupFamily(String(ev.id||'')), round||1) : null;
+}
 // Кубок дивизиона: семейство сезона дня — FNCSDivisionalCup_DivisionN (2025–26) или
 // DivisionalCups_* (2022–23); у Epic очки у дивизионов одинаковые, берётся свой, иначе первый.
 /* Очки финалов и отборов прошлых лет — по правилам Epic своего события (его правка 29.09:
@@ -152873,6 +152880,10 @@ Object.assign(I18N.en, {ccActwager:'1v1 wager', wgTitle:'1v1 for money', wgNote:
   wgAnon:'Ladder player', wgOpp:(o, p)=>'rating '+o+' · chance '+p+'%', wgPay:m=>'win ×'+m, wgStake:'Stake', wgLimit:'Enough for today', wgBroke:'No money for a stake',
   wgBtn:(s, w, e)=>'Play · stake $'+s+' · win $'+w+' · '+e+'⚡', wgDone:(n, a, b, u)=>n+': '+a+':'+b+' · '+u, wgTotal:(n, w, u)=>'Series: '+n+' · won: '+w+' · total '+u});
 ['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) Object.keys(I18N.en).filter(k=>/^wg[A-Z]|^ccActwager$/.test(k)).forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });
+// Свои очки своего турнира (ccOwnScore).
+Object.assign(I18N.ru, {ownWinPts:'Очки за победу', ownKillPts:'Очки за килл', ownPtsNote:(a, b, c)=>'Остальные места в той же пропорции: #2 '+a+', #10 '+b+', #25 '+c});
+Object.assign(I18N.en, {ownWinPts:'Points for a win', ownKillPts:'Points per kill', ownPtsNote:(a, b, c)=>'Other places scale the same way: #2 '+a+', #10 '+b+', #25 '+c});
+['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) ['ownWinPts', 'ownKillPts', 'ownPtsNote'].forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });
 /*@@PART js/career/teammates-profile.js@@*/
 /* ПОЗВАТЬ НАПАРНИКА В СВОЙ КЛУБ (идея игрока 30.09: «чтобы дуо/трио были в одной организации, особенно на
    EWC»). Клуб, подписавший дуо, подписывает и напарника (careerOrgSignMates), но напарник, пришедший позже,
@@ -167154,7 +167165,7 @@ function ccOwnLogoPick(input){
   rd.readAsDataURL(input.files[0]);
 }
 function ccOwnOpen(){
-  CC_OWN_DRAFT={name:(String(CAREER.player.nick||'')+' Cup').trim(), day:'', mode:'solo', entry:'invite', size:100, games:6, pool:CC_OWN_MIN, shape:'top', team:'mine', roster:[]};
+  CC_OWN_DRAFT={name:(String(CAREER.player.nick||'')+' Cup').trim(), day:'', mode:'solo', entry:'invite', size:100, games:6, pool:CC_OWN_MIN, shape:'top', team:'mine', roster:[], win:CC_OWN_WIN, kill:CC_OWN_KILL};
   CC_OWN_DRAFT.day=ccOwnFreeDays(false)[0]||'';
   ccOwnDraw();
 }
@@ -167162,6 +167173,21 @@ function ccOwnSet(k, v){
   const d=CC_OWN_DRAFT; if(!d) return; d[k]=v;
   if(k==='entry'){ const f=ccOwnFreeDays(v==='open'); if(f.indexOf(d.day)<0) d.day=f[0]||''; }
   if(k==='mode') d.roster=[];
+  ccOwnDraw();
+}
+/* СВОИ ОЧКИ. Хозяин задаёт очки за победу и за килл; остальные места идут той же лесенкой, что обычно,
+   в пропорции к победе (победа 500 вместо 60: второе место 442 вместо 53). Без правки очки обычные. */
+const CC_OWN_WIN=60, CC_OWN_KILL=2, CC_OWN_WIN_MAX=1000, CC_OWN_KILL_MAX=100;
+function ccOwnPtsOf(win, place){ return Math.round(victoryR1Points(place)*win/CC_OWN_WIN); }
+function ccOwnScore(ev){
+  const sc=ev && ev.own && ev.sc; if(!sc) return null;
+  const win=clamp(Math.round(+sc.win)||CC_OWN_WIN, 1, CC_OWN_WIN_MAX), kill=clamp(Math.round(+sc.kill)||0, 0, CC_OWN_KILL_MAX);
+  return {pts:p=>ccOwnPtsOf(win, p), kill:kill, own:true};
+}
+function ccOwnPts(k, v){
+  const d=CC_OWN_DRAFT; if(!d) return;
+  const n=Math.floor(Number(String(v).replace(/[^0-9]/g, ''))||0);
+  d[k]=k==='win' ? clamp(n||CC_OWN_WIN, 1, CC_OWN_WIN_MAX) : clamp(n, 0, CC_OWN_KILL_MAX);
   ccOwnDraw();
 }
 function ccOwnPick(h){
@@ -167198,6 +167224,11 @@ function ccOwnDraw(){
     row(T.ownEntry, chips('entry', [['invite', T.ownInvite], ['open', T.ownOpenQ]]))+
     (two ? '<small class="own-note">'+esc(T.ownOpenNote)+'</small>' : row(T.ownSize, chips('size', [[50, '50'], [100, '100']])))+
     row(T.ownGames, chips('games', [[4,'4'],[6,'6'],[8,'8'],[10,'10'],[12,'12']]))+
+    row(T.ownWinPts, '<div class="own-step own-pts"><input class="cc-sac-q" type="text" inputmode="numeric" aria-label="'+esc(T.ownWinPts)+'" value="'+d.win+'" onchange="ccOwnPts(\'win\', this.value)"></div>'+
+      chips('win', [[CC_OWN_WIN, String(CC_OWN_WIN)], [100, '100'], [250, '250'], [500, '500']])+
+      '<small class="own-note">'+esc(T.ownPtsNote(ccOwnPtsOf(d.win, 2), ccOwnPtsOf(d.win, 10), ccOwnPtsOf(d.win, 25)))+'</small>')+
+    row(T.ownKillPts, '<div class="own-step own-pts"><input class="cc-sac-q" type="text" inputmode="numeric" aria-label="'+esc(T.ownKillPts)+'" value="'+d.kill+'" onchange="ccOwnPts(\'kill\', this.value)"></div>'+
+      chips('kill', [[1, '1'], [CC_OWN_KILL, String(CC_OWN_KILL)], [5, '5'], [10, '10'], [20, '20']]))+
     row(two ? T.ownDates : T.ownDate, free.length ? chips('day', free.map(x=>[x, dayLbl(x)])) : '<small>'+esc(T.ownNoDays)+'</small>')+
     row(T.ownPool, '<div class="own-step"><button onclick="ccOwnPoolStep(-1)">−</button>'+
       '<input class="cc-sac-q" id="ownPoolIn" type="text" inputmode="numeric" value="'+ccNum(d.pool)+'" oninput="ccOwnPoolIn(this.value)" onblur="this.value=ccNum(CC_OWN_DRAFT ? CC_OWN_DRAFT.pool : 0)">'+
@@ -167244,6 +167275,7 @@ function ccOwnCreate(){
   const name=String(d.name||'').trim().slice(0, 32) || 'Cup';
   const n=(cr.ownN=(cr.ownN||0)+1), id='OWN_'+n;
   const base={own:true, mode:d.mode, n:'', pool:d.pool, entry:d.entry, shape:d.shape, roster:roster, games:d.games, logo:d.logo||''};
+  if(d.win!==CC_OWN_WIN || d.kill!==CC_OWN_KILL) base.sc={win:d.win, kill:d.kill};
   const made=[];
   /* Квалы идут в первый день без хозяина: он сразу в финале, остальные места — сильнейшие со сцены
      (обычное поле ЛАНа). Старые сохранения с отдельной записью квал (finalOf) играются как раньше. */
@@ -175189,7 +175221,7 @@ async function runCareerVictoryNight(){
   const vicPay=function(ranked){ return function(place){ return byWins ? ccVicWinsCash(ev, (ranked[place-1]||{}).wins, ccVictoryTeamSize(ev)) : ccVictoryPayOf(ev, place); }; };
   // Очки раундов — как у Epic в этом капе (ccCupScore); у ЛАНов и своих событий — прежняя таблица.
   // Этапы Mobile Series (хит, квал, группы, полуфинал) — комнаты по приглашению, но очки и число игр у них Epic'овы.
-  const vSc1=(lanN && !ev.series) ? null : ccCupScore(ev, 1), vSc2=lanN ? null : ccCupScore(ev, 2);
+  const vSc1=(lanN && !ev.series && !ev.sc) ? null : ccCupScore(ev, 1), vSc2=lanN ? null : ccCupScore(ev, 2);
   /* Число игр — тоже Epic'ово (MatchCap окна в CC_CUP_SCORE, третье/четвёртое поле): Solo Victory Cup S41 — 8 в раунде 1,
      Duos S39 — 7, Solo Cash Cup 2023/2025 — 10 и 10. Было 6 (раунд 1) и 3/6 (раунд 2) на все капы. Нет числа — как было. */
   const capOk=n=>n>0 && n<=15;

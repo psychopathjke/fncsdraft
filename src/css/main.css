@@ -10743,3 +10743,5 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .wg-last{color:#ff8f8a;font-weight:700;}
   .wg-last.won{color:#7ef0dd;}
   @media(max-width:520px){ .wg-opps{grid-template-columns:1fr;} }
+  /* Свои очки своего турнира: узкое поле числа над быстрыми значениями. */
+  .own-step.own-pts input{max-width:120px;}

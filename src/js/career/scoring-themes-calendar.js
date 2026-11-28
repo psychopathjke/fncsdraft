@@ -64,7 +64,12 @@ function ccCupScoreOf(famKey, round){
   const rule=CC_SCORE_R[ix]; if(!rule) return null;
   return {pts:ccScorePlaceFn(rule), kill:ccScoreKill(rule), cap:round===2 ? row[3] : row[2], fam:famKey};
 }
-function ccCupScore(ev, round){ return ev ? ccCupScoreOf(ccCupFamily(String(ev.id||'')), round||1) : null; }
+function ccCupScore(ev, round){
+  // Свой турнир со своими очками (ccOwnScore): одна серия, второго раунда нет.
+  const own=(ev && ev.own && typeof ccOwnScore==='function') ? ccOwnScore(ev) : null;
+  if(own) return round===2 ? null : own;
+  return ev ? ccCupScoreOf(ccCupFamily(String(ev.id||'')), round||1) : null;
+}
 // Кубок дивизиона: семейство сезона дня — FNCSDivisionalCup_DivisionN (2025–26) или
 // DivisionalCups_* (2022–23); у Epic очки у дивизионов одинаковые, берётся свой, иначе первый.
 /* Очки финалов и отборов прошлых лет — по правилам Epic своего события (его правка 29.09:

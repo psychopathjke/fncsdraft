@@ -1128,7 +1128,7 @@ async function runCareerVictoryNight(){
   const vicPay=function(ranked){ return function(place){ return byWins ? ccVicWinsCash(ev, (ranked[place-1]||{}).wins, ccVictoryTeamSize(ev)) : ccVictoryPayOf(ev, place); }; };
   // Очки раундов — как у Epic в этом капе (ccCupScore); у ЛАНов и своих событий — прежняя таблица.
   // Этапы Mobile Series (хит, квал, группы, полуфинал) — комнаты по приглашению, но очки и число игр у них Epic'овы.
-  const vSc1=(lanN && !ev.series) ? null : ccCupScore(ev, 1), vSc2=lanN ? null : ccCupScore(ev, 2);
+  const vSc1=(lanN && !ev.series && !ev.sc) ? null : ccCupScore(ev, 1), vSc2=lanN ? null : ccCupScore(ev, 2);
   /* Число игр — тоже Epic'ово (MatchCap окна в CC_CUP_SCORE, третье/четвёртое поле): Solo Victory Cup S41 — 8 в раунде 1,
      Duos S39 — 7, Solo Cash Cup 2023/2025 — 10 и 10. Было 6 (раунд 1) и 3/6 (раунд 2) на все капы. Нет числа — как было. */
   const capOk=n=>n>0 && n<=15;

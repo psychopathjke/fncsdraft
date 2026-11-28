@@ -7008,3 +7008,7 @@ Object.assign(I18N.en, {ccActwager:'1v1 wager', wgTitle:'1v1 for money', wgNote:
   wgAnon:'Ladder player', wgOpp:(o, p)=>'rating '+o+' · chance '+p+'%', wgPay:m=>'win ×'+m, wgStake:'Stake', wgLimit:'Enough for today', wgBroke:'No money for a stake',
   wgBtn:(s, w, e)=>'Play · stake $'+s+' · win $'+w+' · '+e+'⚡', wgDone:(n, a, b, u)=>n+': '+a+':'+b+' · '+u, wgTotal:(n, w, u)=>'Series: '+n+' · won: '+w+' · total '+u});
 ['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) Object.keys(I18N.en).filter(k=>/^wg[A-Z]|^ccActwager$/.test(k)).forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });
+// Свои очки своего турнира (ccOwnScore).
+Object.assign(I18N.ru, {ownWinPts:'Очки за победу', ownKillPts:'Очки за килл', ownPtsNote:(a, b, c)=>'Остальные места в той же пропорции: #2 '+a+', #10 '+b+', #25 '+c});
+Object.assign(I18N.en, {ownWinPts:'Points for a win', ownKillPts:'Points per kill', ownPtsNote:(a, b, c)=>'Other places scale the same way: #2 '+a+', #10 '+b+', #25 '+c});
+['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) ['ownWinPts', 'ownKillPts', 'ownPtsNote'].forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });
