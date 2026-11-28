@@ -137,13 +137,15 @@ const BOOT = `
     // Без устройства мобильного капа на выезде нет: кнопки нет совсем, ждёт свой кап или «нужно устройство».
     if(!['later','dev','off'].includes(ccAwayWhy('NAC')) || (ccAwayEv('NAC') && ccConsoleNeed(ccAwayEv('NAC'))==='mobile' && !ccAwayWhy('NAC'))) fail('NAC mobile away without a device: '+ccAwayWhy('NAC'));
     const devWhy=CC_REGIONS.filter(r=>r!=='EU').map(r=>ccAwayWhy(r)).filter(w=>w==='dev').length;
-    careerBuy('phonebase'); ccVictoryPick(mc.id);
+    // Стартовый телефон есть у всех: мобильные капы идут в календарь, когда включена их платформа.
+    if(!ccPlatCalOn('mobile')) ccPlatCalToggle('mobile');
+    ccVictoryPick(mc.id);
     const evA=ccAwayEv('OCE');
     if(!evA || ccConsoleNeed(evA)!=='mobile') fail('away cup is not the picked mobile cup: '+(evA && evA.id));
     const slA=ccAwaySlot('NAC'); if(!(slA instanceof Date)) fail('no Epic schedule for the mobile cup in NAC');
     out.steps.push('mobile away: without a device '+devWhy+' regions say «'+L().aw_dev+'»; with a phone '+mc.id+' NAC at '+slA.toISOString().slice(11,16)+' UTC');
     // ---- Mobile Series: раунд → хиты → кап -----------------------------------------------------------
-    { seed('2026-06-13', ['phonebase']);
+    { seed('2026-06-13', ['phone']);
       // Раунд, после которого ближайший хит реально стоит в календаре (хит в день ЛАНа или FNCS уступает день).
       let round=null, heat=null, cup=null;
       for(const r of ccVictoryList().filter(v=>v.series==='round' && v.day>='2026-06-01')){
@@ -184,54 +186,47 @@ const BOOT = `
       ccMobSeriesAfter(cup, 3, 16);
       if(CAREER.career.mobSer) fail('series not closed after the cup');
       out.steps.push('Mobile Series: round open, heats/cup closed («'+L().ccMobSerNeedRound+'»); round top 64 -> own heat; heat room 16, weakest '+roomMin+', #'+(lh && lh.place)+' -> '+(ms ? ms.next : 'out')+'; cup closes the series'); }
-    // ---- мобильные устройства: Android, iPhone, iPad — любое открывает, iPhone/iPad дают силу на мобиле ----------
+    // ---- девайсы: стартовые у всех, купленный надевается, сила от надетого ------------------------------
     seed('2026-06-27');
     CAREER.career.balance=9000;
-    CH_TAB='shop'; careerRenderHub('shop');
-    const shopTx=((document.getElementById('chBody')||{}).textContent||'');
-    // Лесенкой, как ПК: видна первая ступень каждой платформы, следующая заменяет прежнюю.
-    ['ccShopphonebase','ccShopphone','ccShopps4','ccShopxboxone','ccSlot_android','ccSlot_ios','ccShopConsoles'].forEach(k=>{ if(shopTx.indexOf(L()[k])<0) fail('shop has no '+k+': '+L()[k]); });
-    if(ccMobileOwn()) fail('mobile device owned before buying');
+    ['phonebase','ps4','xboxone'].forEach(id=>{ if(!careerOwns(id)) fail('starter device not owned from day one: '+id); if(careerBuy(id)) fail('starter device can be bought: '+id); });
+    if(!ccMobileOwn()) fail('starter phone does not count as a mobile device');
+    // Со стартовым капы платформы в календарь сами не идут: нужен купленный девайс или переключатель.
+    const cnt=g=>ccVictoryList().filter(v=>ccPlatGroup(ccConsoleNeed(v))===g).length;
+    if(cnt('mobile') || cnt('console')) fail('platform cups on the calendar with starter devices only: '+cnt('mobile')+'/'+cnt('console'));
+    // Окно каталога: обе ветки телефонов, обе консоли, у мобильных строка рейтинга, у обеих переключатель календаря.
+    const box=h=>{ const d=document.createElement('div'); d.innerHTML=h; return d; };
+    const mobBox=box(ccDevModalHTML('mob')), conBox=box(ccDevModalHTML('con'));
+    ['ccShopphonebase','ccShopphone','ccSlot_android','ccSlot_ios'].forEach(k=>{ if(mobBox.textContent.indexOf(L()[k])<0) fail('mobile catalog has no '+k+': '+L()[k]); });
+    ['ccShopps4','ccShopxboxone','ccShopps5'].forEach(k=>{ if(conBox.textContent.indexOf(L()[k])<0) fail('console catalog has no '+k+': '+L()[k]); });
+    if(!mobBox.querySelector('.cc-mob-now')) fail('mobile catalog does not show the mobile rating line');
+    if(!mobBox.querySelector('.cc-lad-plat .cc-platcal') || !conBox.querySelector('.cc-lad-plat .cc-platcal')) fail('no calendar switch in the device catalogs');
     const p0=ccMobileSelfPow(), steps=[];
-    ['phonebase','s26u','tabultra','phone','ipad'].forEach(id=>{ careerBuy(id); steps.push(ccMobileSelfPow()-p0); });
-    if(!ccMobileOwn() || !ccConsoleOk({id:'S41_MobileVictoryCup_BR'})) fail('phone ladder does not open mobile cups');
-    // Две ветки, сила — лучшая из купленных: Android 0, S26 Ultra 2, Tab S12 Ultra 3; iPhone и iPad ниже не тянут.
-    if(steps.join()!=='0,2,3,3,3') fail('mobile power should be 0,2,3,3,3: '+steps.join());
+    ['s26u','tabultra','phone','ipad'].forEach(id=>{ const it=CC_SHOP.find(x=>x.id===id); if(!careerBuy(id)) fail('could not buy '+id);
+      const d=ccMobileSelfPow()-p0; steps.push(d); if(d!==(it.mob||0)) fail('worn '+id+' should give +'+(it.mob||0)+' on mobile: +'+d); });
+    if(!ccConsoleOk({id:'S41_MobileVictoryCup_BR'})) fail('a phone does not open mobile cups');
+    if(!cnt('mobile')) fail('a bought phone did not put mobile cups on the calendar');
     if(ccShopLadder('android').next || ccShopLadder('ios').next) fail('Tab S12 Ultra / iPad Pro M5 are not the tops of their ladders');
-    // Из магазина видно мобильный рейтинг, кнопка открывает его таблицу.
-    careerRenderHub('shop');
-    if(!document.querySelector('#chBody .cc-mob-now')) fail('shop does not show the mobile rating line');
     ccGoMobRating();
     if(CH_TAB!=='table' || !document.getElementById('ccMobTile')) fail('rating button does not open the mobile rating table');
-    CH_TAB='shop'; careerRenderHub('shop');
     CAREER.career.balance=5000;
-    if(ccConsoleOk({id:'S41_PlayStationCup_EU'})) fail('PlayStation cup open without a PlayStation');
-    careerBuy('ps4');
-    if(!ccConsoleOk({id:'S41_PlayStationCup_EU'}) || ccConsoleOk({id:'S41_XboxCup_EU'})) fail('PS4 should open PlayStation cups and not Xbox');
+    // Стартовые PS4 и Xbox One открывают капы обеих консолей; сила на консоли только от купленной.
+    if(!ccConsoleOk({id:'S41_PlayStationCup_EU'}) || !ccConsoleOk({id:'S41_XboxCup_EU'})) fail('starter consoles do not open console cups');
+    if(ccConsoleDevBonus('ps') || ccConsoleDevBonus('xbox')) fail('starter consoles give power: '+ccConsoleDevBonus('ps')+'/'+ccConsoleDevBonus('xbox'));
     careerBuy('ps5'); careerBuy('ps5pro');
     if(ccConsoleDevBonus('ps')!==2 || ccConsoleDevBonus('any')!==2 || ccConsoleDevBonus('xbox')!==0) fail('console power wrong: '+ccConsoleDevBonus('ps')+'/'+ccConsoleDevBonus('xbox'));
-    out.steps.push('shop ladders in «'+L().ccShopConsoles+'»: mobile power +'+steps.join('/+')+' (Android, S26 Ultra, Tab S12 Ultra | iPhone 18 Pro Max, iPad Pro M5); PS4 opens PlayStation cups only, PS5 Pro +2 on console');
+    out.steps.push('devices: starters owned and not for sale, platform cups off the calendar until a device is bought; worn phone gives +'+steps.join('/+')+' (S26 Ultra, Tab S12 Ultra, iPhone 18 Pro Max, iPad Pro M5); PS5 Pro +2 on console');
     // ---- тренировка на телефоне и галочка «Турниры в календаре» ------------------------------------------
     { seed('2026-06-24');
       CAREER.career.energy=100; CAREER.career.balance=5000;
-      if(careerDoAct('mobile')) fail('phone practice worked without a device');
-      careerRenderHub('centre');
-      if(((document.getElementById('chBody')||{}).innerHTML||'').indexOf("careerPickDay('mobile')")>=0) fail('phone practice offered without a device');
-      careerBuy('phone');
-      careerRenderHub('centre');
-      if(((document.getElementById('chBody')||{}).innerHTML||'').indexOf("careerPickDay('mobile')")<0) fail('no phone practice button with a phone');
       const m0=ccMobileOvr(), r1=careerDoAct('mobile'), m1=ccMobileOvr();
-      if(!r1 || !(m1>m0) || CAREER.player.ovr!==CAREER.player.ovr) fail('phone practice did not raise the mobile rating: '+m0+' -> '+m1);
+      if(!r1 || !(m1>m0)) fail('phone practice on the starter phone did not raise the mobile rating: '+m0+' -> '+m1);
       CAREER.career.mobOvr=84.5; const g84=ccMobileTrain(); CAREER.career.mobOvr=85; const g85=ccMobileTrain();
       if(!(g84>0 && g84<r1.mobile) || g85!==0) fail('practice should slow near 85 and stop there: '+g84+' / '+g85);
       // Галочка: мобильные капы прочь из календаря и обратно; консольные не трогаются.
-      careerBuy('ps5');
-      const cnt=g=>ccVictoryList().filter(v=>ccPlatGroup(ccConsoleNeed(v))===g).length;
+      careerBuy('phone'); careerBuy('ps5');
       const mobOn=cnt('mobile'), conOn=cnt('console');
       if(!mobOn || !conOn) fail('no platform cups to toggle: '+mobOn+'/'+conOn);
-      CH_TAB='shop'; careerRenderHub('shop');
-      const sw=document.querySelectorAll('#chBody .cc-platcal');
-      if(sw.length<2) fail('no calendar switch on owned devices: '+sw.length);
       ccPlatCalToggle('mobile');
       if(cnt('mobile')!==0 || cnt('console')!==conOn) fail('mobile switch off: mobile '+cnt('mobile')+', console '+cnt('console'));
       ccPlatCalToggle('mobile');

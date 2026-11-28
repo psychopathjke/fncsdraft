@@ -2071,6 +2071,11 @@ const CC_POST_BY={
   ccNewsRating:'you', ccNewsCeiling:'you', ccNewsCoach:'you',
   // A stream night is the player's own post, the same as the unpaid one.
   ccNewsStreamPaid:'you', ccNewsScrim:'you',
+  // Слух и топ месяца пишет инсайдер (автор едет в opt.by), патч объявляет пресса; ответ на слух, своё место
+  // в топе, ставка, вложение, выезд, межсезонье и рост ученика — строки самого игрока.
+  rmAbout:'press', rmOther:'press', mrPost:'press', ptNews:'press',
+  rmDenyPost:'you', rmTeasePost:'you', mrYou:'you', mrOut:'you', pdWin:'you', pdLose:'you',
+  ivBust:'you', pplNewsAway:'you', vcPost:'you', ccNewsMentor:'you',
   /* Семь строк, которые попадали сюда по умолчанию и потому нигде не были
      названы, — check-career-feed требует решения на каждую, и красным он
      стоял именно на них. Все семь — своя жизнь, а не сцена: спарринг и 1v1,
@@ -6577,7 +6582,7 @@ function ccMentorRun(){
   if(step>0){ const k=hKey(m.h); CAREER.dev=CAREER.dev||{}; CAREER.dev[k]=Math.min(CC_SCENE_DEV_MAX, (CAREER.dev[k]||0)+step); m.d=Math.round((m.d+step)*10)/10; }
   if(m.n%3===0) try{ careerRepAdd(1); }catch(e){}
   const shown=Math.floor(m.d/2)*2;
-  if(shown>=2 && shown>(m.told||0)){ m.told=shown; try{ careerNews('good', 'ccNewsMentor', [ccHandle(m.h), shown], {by:{name:m.h}}); }catch(e){} }
+  if(shown>=2 && shown>(m.told||0)){ m.told=shown; try{ careerNews('good', 'ccNewsMentor', [ccHandle(m.h), shown]); }catch(e){} }
 }
 function ccMentorGo(){ const r=careerDoAct('mentor'); careerSave(); careerRenderHub('train'); return !!r; }
 function ccMentorTileHTML(){

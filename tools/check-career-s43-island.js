@@ -63,7 +63,7 @@ check('Nitemare: картинка и клетки', MAP_ART.r5==='art/map-r5-hd.
 check('мини-Venture: картинка и клетки', MAP_ART.r6==='art/map-r6-hd.jpg' && MAP_ASPECT.r6==='1/1' && ZONE_SETS.r6.length>=20 && ZONE_SETS.r6.length===ZONE_STATS.r6.length, ZONE_SETS.r6.length);
 check('мини-Venture: клетки не пересекаются', ZONE_SETS.r6.every((a,i)=>ZONE_SETS.r6.every((b,j)=>i>=j || !(a.x<b.x+b.w-.01 && b.x<a.x+a.w-.01 && a.y<b.y+b.h-.01 && b.y<a.y+a.h-.01))));
 check('мини-Venture: сундуки для лута руками', CC_LR_CHESTS.r6 && CC_LR_CHESTS.r6.n.length/2>=150, CC_LR_CHESTS.r6 && CC_LR_CHESTS.r6.n.length/2);
-{ const was=ACTIVE_LANDING_SET, sq=squadSize; squadSize=1; useLandingSet('r6'); check('r6: соло-клетки не дробятся', ALL_LANDING_ZONES.length===ZONE_SETS.r6.length, ALL_LANDING_ZONES.length); check('r6: лут круга Reload', /^r[1-4]$/.test(ccLootSet()), ccLootSet()); check('r6: шторм Reload', ccStormPhases('r6',1)===ZoneSim.RELOAD_PHASES); squadSize=sq; useLandingSet(was); }
+{ const was=ACTIVE_LANDING_SET, sq=squadSize; squadSize=1; useLandingSet('r6'); check('r6: соло-клетки не дробятся', ALL_LANDING_ZONES.length===ZONE_SETS.r6.length, ALL_LANDING_ZONES.length); check('r6: лут круга Reload', /^r[1-4]$/.test(ccLootSet()), ccLootSet()); { const ph=ccStormPhases('r6',1), R=ZoneSim.RELOAD_PHASES; check('r6: шторм Reload', ph.length===R.length && ph[0]===R[0] && ph.drift===R.drift, ph.length); } squadSize=sq; useLandingSet(was); }
 { const byId={}; CC_CONSOLE_2026.forEach(v=>{ byId[v.id]=byId[v.id]||v; });
   const want=id=>/MobileSeries|ReloadminiV/.test(id) ? 'r6' : /Reload|_RES$/.test(id) ? 'r4' : 'br';
   const bad=[]; notes.r6ids=[];

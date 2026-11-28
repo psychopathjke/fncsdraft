@@ -88,7 +88,7 @@ const BOOT = `
        которую выбрал». Показывается ОДИН дом — того острова, на котором
        играется этот вечер; пока дома нет, блока нет вовсе. */
     const spotBlock=()=>document.querySelector('#screen-career-hub .ch-spot');
-    if(spotBlock()) fail('без дома на превью всё равно что-то нарисовано');
+    if(document.querySelector('#screen-career-hub .ch-spot:not(.ch-spot-nomark)')) fail('без дома на превью всё равно что-то нарисовано');
     const brSet=careerBrSet();
     if(!careerSpotSet(4, brSet)) fail('дом на сезонной карте не поставился');
     careerRenderHub('centre');

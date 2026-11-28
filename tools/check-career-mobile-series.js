@@ -11,7 +11,8 @@ setInterval(()=>{ const am=document.getElementById('ccAskModal'); if(am && am.st
   const p=document.querySelector('.landing-picker'); if(p){ const z=p.querySelectorAll('.land-zone'); if(z.length){ z[0].click(); const c=p.querySelector('#gameLandingConfirm'); if(c && !c.disabled) c.click(); } }
   const b=document.getElementById('majorSkipBtn'); if(b && !b.disabled) b.click(); }, 30);
 const card=(h,o)=>({handle:h, region:'EU', rating:o, _ovr:o, nat:'de', tier:'ladder', event:'ladder', placement:null, rarity:'common', partner:null});
-const phone=CC_SHOP.find(x=>x.unlock==='mobile').id;
+// Купленный телефон, не стартовый: стартовый есть у всех и мобильный календарь сам не включает.
+const phone=CC_SHOP.find(x=>x.unlock==='mobile' && CC_DEV_STARTER.indexOf(x.id)<0).id;
 const save=(day, extra)=>{ localStorage.setItem('fncsdraft_career', JSON.stringify({v:1,
   player:{nick:'Probe', age:20, source:'rookie', country:'de', countryPing:15, closeRangeEdge:6, region:'EU', ovr:85, role:'roleIGL', attrs:ccRookieAttrs(85,'roleIGL'), ageEdge:4, photo:null, handle:null},
   career:Object.assign({season:1, size:1, year:2026, year0:2026, day:day, seasonOver:false, division:5, earnings:0, balance:0, reach:0, tokens:[], log:[], news:[], seed:'ms', mobOvr:88}, extra||{}),

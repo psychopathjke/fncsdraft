@@ -108,7 +108,7 @@ const BOOT = `
     out.notes.streamPaid = paid;
     const subs = Math.round(careerReach() / CC_STREAM_PER);
     const viewers = CAREER.career.streamLast.a[0];   // зрители эфира считает ccTwViewersOf (2f817f06, ed4cd11b)
-    const dono = Math.round(viewers * 0.04);
+    const dono = Math.round(viewers * 0.1);   // доля доната со зрителя как в careerDoAct
     out.notes.streamParts = {subs: subs, slot: ccSponsor().pay, dono: dono};
     check('a stream night pays the subs, the slot and the donations',
           paid === subs + ccSponsor().pay + dono,

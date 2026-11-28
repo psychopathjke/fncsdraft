@@ -108,8 +108,9 @@ const BOOT = `
     let dup=0; for(let i=0;i<300;i++){ const p=ccChestPack(Math.random, ccLootSet(), CC_CHESTS_POI); if(p.heals.length===2 && p.heals[0].name===p.heals[1].name) dup++; }
     if(dup>0) fail('two slots of the same heal in '+dup+' of 300 packs');
     // Из двадцати четырёх сундуков хилки должны копиться стаком, а не лежать по одной.
-    let stacked=0; for(let i=0;i<200;i++){ const p=ccChestPack(Math.random, ccLootSet(), 24); if((p.heals||[]).some(h=>h.n>1)) stacked++; }
-    if(stacked<100) fail('heals almost never stack: '+stacked+'/200 packs of 24 chests');
+    // Считаются только хилки, у которых стак по вики больше одного: в пуле сезона слоты часто занимают штучные (Chug Jug).
+    let stacked=0, single=0; for(let i=0;i<200;i++){ const p=ccChestPack(Math.random, ccLootSet(), 24); (p.heals||[]).forEach(h=>{ if(ccHealOf(h).stack>1){ if(h.n>1) stacked++; else single++; } }); }
+    if(stacked+single<30 || stacked<single) fail('stackable heals almost never stack: '+stacked+' stacks vs '+single+' singles in 200 packs of 24 chests');
     if(!/×/.test(ccPackLine(ccPackFrom([], [{name:'Med Kit'},{name:'Med Kit'}])))) fail('the stack count is not shown in the pack line');
     out.steps.push('two heal slots, different names, stacked ('+stacked+'/200 packs of 24 chests carry a stack)');
     const plain=ccPackFrom([{name:'A',icon:'rifle',rarity:'uncommon'},{name:'B',icon:'shotgun',rarity:'uncommon'}], [{name:'Minis',rarity:'uncommon'},{name:'Medkit',rarity:'uncommon'},{name:CC_MOVE_ITEMS[0],rarity:'rare'}]);

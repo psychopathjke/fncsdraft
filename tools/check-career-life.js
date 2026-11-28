@@ -86,7 +86,8 @@ const BOOT = `
       CAREER.career.reach=reach0; lf.case=null; }
     lf.ban=null;
     // 4. Noble: день — сессия, строка недели.
-    setY('2026-03-10', 2026);
+    // В день турнира идут только тренировки и разминка: сессия проверяется в свободный день.
+    { let d='2026-03-10'; setY(d, 2026); for(let i=0; i<10 && ccPreEvent(); i++){ d=ccAddDays(d, 1); setY(d, 2026); } out.notes.nobleDay=d; }
     const r=careerDoAct('noble');
     check('сессия Noble сыграна', !!r && ccLife().noble && ccLife().noble.n===1, JSON.stringify(ccLife().noble||null).slice(0,200));
     out.notes.noble=(CAREER.career.news||[]).find(n=>n.k==='lfNewsNoble');

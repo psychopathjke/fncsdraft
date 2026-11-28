@@ -52,7 +52,7 @@ const BOOT = `
     const tabs=[...document.querySelectorAll('#screen-career-hub .ch-tab')]
       .map(b=>b.dataset.tab);
     if(tabs[0]!=='centre') fail('первой стоит не «Центр»: '+tabs.join(','));
-    if(tabs[1]!=='log') fail('Профиль не сразу за Центром: '+tabs.join(','));
+    if(tabs.indexOf('me')<0 || tabs.indexOf('log')!==tabs.indexOf('me')+1) fail('Профиль не в группе «Я»: '+tabs.join(','));
     if(tabs.indexOf('hist')<0) fail('вкладки Истории нет: '+tabs.join(','));
     out.steps.push('вкладки: '+tabs.join(' · '));
 

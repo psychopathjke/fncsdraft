@@ -6,7 +6,8 @@ const body=String.raw`
 const fails=[], notes={};
 const check=(n, ok, d)=>{ if(!ok) fails.push(n+(d!=null ? ': '+d : '')); };
 const errs=[]; window.addEventListener('error', e=>errs.push(String(e.message)));
-const phone=CC_SHOP.find(x=>x.unlock==='mobile').id;
+// Купленный телефон, не стартовый: стартовый есть у всех и мобильный календарь сам не включает.
+const phone=CC_SHOP.find(x=>x.unlock==='mobile' && CC_DEV_STARTER.indexOf(x.id)<0).id;
 const save=(day, extra, own)=>{ localStorage.setItem('fncsdraft_career', JSON.stringify({v:1,
   player:{nick:'Probe', age:20, source:'rookie', country:'de', countryPing:15, closeRangeEdge:6, region:'EU', ovr:88, role:'roleIGL', attrs:ccRookieAttrs(88,'roleIGL'), ageEdge:4, photo:null, handle:null},
   career:Object.assign({season:1, size:2, year:2026, year0:2026, day:day, seasonOver:false, division:1, earnings:0, balance:20000, reach:50000, tokens:[], log:[], news:[], seed:'dc', mobOvr:80, energy:100}, extra||{}),
@@ -59,7 +60,7 @@ const b0=CAREER.career.balance; ccDcGo('mobHost');
 check('своя мобильная кастомка списывает фонд', CAREER.career.balance<b0 || (CAREER.career.dcLast && CAREER.career.dcLast.cash>0), CAREER.career.balance-b0);
 check('пост о своей кастомке', (CAREER.career.news||[]).some(n=>n.k==='ccPostHosted'));
 save('2026-05-06', {}, false);
-check('мобила: без телефона закрыта', ccDcWhy('mobJoin')===L().ccMobTrainNeed && ccDcWhy('mobHost')===L().ccMobTrainNeed);
+check('мобила: стартового телефона хватает', ccDcWhy('mobJoin')!==L().ccMobTrainNeed && ccDcWhy('mobHost')!==L().ccMobTrainNeed);
 save('2026-05-06', {energy:20});
 check('без энергии закрыто', /40|20/.test(String(ccDcWhy('mobJoin'))), ccDcWhy('mobJoin'));
 // Сервер практики по региону: EU — Noble с лестницей, остальные — свои (проверено в X 19.11.2026).

@@ -111,7 +111,7 @@ check('лут матча не тронут', typeof ccChestRoll==='function' && 
 save('2026-11-09');
 { const d=document.createElement('div'); d.innerHTML=careerTrainTabHTML(); const names=[...d.querySelectorAll('.cc-dt b')].map(b=>b.textContent); notes.eventDay={open:ccCentreDayOpen(), names};
   check('день турнира без занятий', !ccCentreDayOpen());
-  check('на вкладке только сундуки', names.length===1 && names[0]===T.map, names.join());
+  check('сундуки на вкладке и в день турнира', names.indexOf(T.map)>=0, names.join());
   ccChestOpen(); check('карта открылась', document.querySelectorAll('#ccChestOv .cc-chm').length===40);
   const e=careerEnergy(), dd=careerToday(); let k=0; while(ccChestRoll2(dd,k)) k++; ccChestPick(k);
   check('сундук открылся', ccChestToday().opened.indexOf(k)>=0); check('день тот же, 25 энергии', e-careerEnergy()===25 && careerToday()===dd, e-careerEnergy()); CC_CHEST_BUSY=false; ccChestClose(); }

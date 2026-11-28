@@ -38,7 +38,7 @@ const cr=CAREER.career;
 check('2027: выбор открыт', ccFmtYearCan(), cr.fmtOpen+' '+cr.season);
 ccFmtYearOpen();
 const fm=document.getElementById('ccFmtModal');
-check('окно формата: три кнопки, текущий отмечен', fm && fm.querySelectorAll('.cc-fmt-btns:not(.cc-fmt-maps) button').length===3 && fm.querySelector('.cc-fmt-btns:not(.cc-fmt-maps) button.on'), fm && fm.innerHTML.slice(0,200));
+check('окно формата: четыре кнопки с соло, текущий отмечен', fm && fm.querySelectorAll('.cc-fmt-btns:not(.cc-fmt-maps) button').length===4 && fm.querySelector('.cc-fmt-btns:not(.cc-fmt-maps) button.on'), fm && fm.innerHTML.slice(0,200));
 check('там же карта года: все главы, без «по кругу», одна отмечена', fm.querySelectorAll('.cc-fmt-maps button').length===CC_CYCLE.length && fm.querySelectorAll('.cc-fmt-maps button.on').length===1 && !fm.innerHTML.includes(L().mapPickCycle), fm.innerHTML.slice(0,300));
 check('плитки «Карта года» в лобби нет', ccMapPickHTML()==='');
 const mapDef=+fm.querySelector('.cc-fmt-maps button.on').dataset.fv;

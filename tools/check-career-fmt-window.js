@@ -18,7 +18,7 @@ try{
       check('до окна — острова формата нет в выборе точки', !careerSpotSets().some(x=>x.key===ccFmtSpotKey(f, careerBrSet())));
       const t=ccRostersTileHTML(); check('до окна — в «Составах» дата, а не «Позвать»', t.indexOf('ccDuoFindOpen(null, '+f+')')<0 && t.indexOf(L().roSpotFrom(ccDayLabel(from)))>=0, t.slice(0,300));
       ccDuoFindOpen(null, f); check('до окна — поиск не открывается', CC_DUO_FMT!==f);
-      const st=ccRostersStripHTML(); check('до окна — в карточке составов «откроется с»', st.indexOf('ch-ro-spot-lock')>=0 || st.indexOf(L().roSpotFrom(ccDayLabel(from)))>=0 || st.indexOf('ch-ro')<0);
+      const st=ccRostersStripHTML(); check('до окна — в карточке составов нет сбора (замок метки или строка с датой)', st.indexOf('ccDuoFindOpen(null, '+f+')')<0 && (st.indexOf('ch-ro-spot-lock')>=0 || st.indexOf(ccDayLabel(next))>=0), st.slice(0,300));
     } else out.notes.alreadyOpen=true;
     CAREER.career.day=from;
     check('в окне — остров формата есть', careerSpotSets().some(x=>x.key===ccFmtSpotKey(f, careerBrSet())));

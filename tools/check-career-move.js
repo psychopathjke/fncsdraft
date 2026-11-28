@@ -98,7 +98,8 @@ const BOOT = `
     fresh(200000, 'ge');
     CAREER.career.mp={code:'MOVE01', role:'a'}; CAREER.career.region='EU';
     check('команда: переезд одному проходит', careerMoveRegion('NAC', null, false)===true);
-    check('команда: но вечера остались в EU', CAREER.career.region==='EU' && ccCareerRegion()==='EU', ccCareerRegion());
+    // Онлайн напарника-человека не оставишь: и без галочки «вместе» вечера едут с командой.
+    check('команда: онлайн вечера едут и без галочки', CAREER.career.region==='NAC' && ccCareerRegion()==='NAC', ccCareerRegion());
     delete CAREER.career.mp; MP.peer=null;
 
     // The payday charges the rent, on the same day the wages land.
@@ -265,8 +266,9 @@ const BOOT = `
     check('and it can move inside its own region', careerMoveTo('de') === true);
     var movedEdge = careerCard()._pingEdge;
     check('and the move is what the card is paid for', movedEdge > 0, String(movedEdge));
-    check('and it is the difference, not the whole connection',
-          Math.abs(movedEdge - (ccPingEdge(ccPingOf('de')) - ccPingEdge(ccPingOf('ge')))) < 0.15,
+    // Взятая карточка получает связь, на которой сидит, как и боты.
+    check('and it is the connection it sits on now',
+          Math.abs(movedEdge - ccPingEdge(ccPingOf('de'))) < 0.15,
           String(movedEdge));
     // Nothing about the ocean changed with it: the regions are still on offer
     // under the same button, and the crossing still goes through.
