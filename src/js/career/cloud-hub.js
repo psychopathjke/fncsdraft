@@ -2509,6 +2509,7 @@ function careerCentreHTML(card, a){
               : `<p>${next.sub}</p>`}
             <div class="ch-mode"><span>${[careerNightSolo(next) || ccNightMobile(next) ? L().ccSpotSoloTab : ccSquadWordCap(),
                 (ccNoDivisions() || next.type==='nations') ? '' : L().ccDivision+' '+cr.division].filter(Boolean).join(' · ')}</span></div>
+            ${playable && !cr.seasonOver && next.day===careerToday() ? ccNevHTML() : ''}
             ${/* Выезд — сразу под плашкой «формат · дивизион», полосой вбок: виден без прокрутки (Notion 20.11, его «не хочу скролить вниз»). */
               (()=>{ awayIn=true; return cr.seasonOver ? '' : ccAwayHTML(true); })()}
             <!-- Про-Ам играется НЕ с напарником, а с контент-мейкером, и это

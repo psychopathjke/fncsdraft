@@ -10698,3 +10698,23 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
     /* День капа: выезды в другие регионы - под кнопками игры, а не между названием капа и Play. */
     .cc-lobby.cc-lb-full .ch-art-in > .cc-away{order:3;margin-top:8px;}
   }
+  /* Событие вечера на карточке капа и строки «вчера» / «итог месяца» на карточке дня. */
+  .cc-nev{width:100%;box-sizing:border-box;margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(8,14,44,.72);border:1px solid rgba(255,255,255,.16);text-align:left;}
+  .cc-nev em{display:block;font-style:normal;font-size:10.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#7ef0dd;margin-bottom:4px;}
+  .cc-nev p{margin:0 0 8px;font-size:13px;line-height:1.4;color:#eef2ff;}
+  .cc-nev-opts{display:flex;flex-direction:column;gap:6px;}
+  .cc-nev-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:7px 10px;border-radius:10px;border:1px solid rgba(228,235,247,.28);
+    background:rgba(255,255,255,.05);color:#fff;font:inherit;text-align:left;cursor:pointer;}
+  .cc-nev-b b{font-size:13px;font-weight:800;}
+  .cc-nev-b i,.cc-nev-done i{font-style:normal;font-size:11.5px;color:#a9bbe3;}
+  .cc-nev-b:disabled{opacity:.45;cursor:default;}
+  .cc-nev-b:focus-visible{outline:2px solid #ffdd00;outline-offset:2px;}
+  @media(hover:hover){ .cc-nev-b:not(:disabled):hover{background:rgba(255,255,255,.12);border-color:rgba(255,221,0,.55);} }
+  .cc-nev-done b{display:block;font-size:13px;color:#fff;}
+  .cc-rc{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.06);font-size:12px;line-height:1.35;color:#dfe7fb;text-align:left;}
+  .cc-rc em{flex:none;font-style:normal;font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#7ef0dd;}
+  .cc-rc span{flex:1;min-width:0;}
+  .cc-rc-month{background:rgba(255,221,0,.1);border:1px solid rgba(255,221,0,.4);}
+  .cc-rc-month em{color:#ffdd00;}
+  .cc-rc-x{flex:none;width:24px;height:24px;margin:-3px -4px -3px 0;border:0;border-radius:6px;background:none;color:#a9bbe3;font:inherit;font-size:16px;line-height:1;cursor:pointer;}
+  .cc-rc-x:focus-visible{outline:2px solid #ffdd00;}

@@ -1159,10 +1159,11 @@ function careerNextDay(){
     return;
   }
   /* Ошибка дня не должна вешать страницу — см. CC_DAY_ERR в панели дня. */
-  const was=careerToday();
+  const was=careerToday(), rc0=ccRecapBefore();
   try{
     careerAdvanceTo(ccAddDays(careerToday(), 1));
     CC_DAY_ERR=null;
+    ccRecapAfter(rc0);
   }catch(e){
     CC_DAY_ERR={day:was, text:String((e && e.message) || e)};
     console.error('careerNextDay сломался на '+was+':', e);

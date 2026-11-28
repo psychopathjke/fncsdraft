@@ -6774,4 +6774,149 @@ function ccGiftSubs(name){
 }
 function ccGiftBonus(name){ return Math.min(0.25, 0.05*ccGiftOf(name)); }
 
+/* СОБЫТИЕ ВЕЧЕРА, ИТОГ ДНЯ, ИТОГ МЕСЯЦА.
+   Событие вечера: в день турнира на карточке капа одна ситуация с двумя-тремя ответами. Ответ сразу двигает форму,
+   энергию, репутацию, деньги или охват: форма считается в силу состава при старте вечера, поэтому выбор до «Играть».
+   Без окна: не ответил и нажал «Играть», значит, ничего не случилось. Перемотка и командная карьера события не видят.
+   Числа подобраны по соседям (разминка: +0.3 формы за 15 энергии), не замерены. */
+const CC_NEV=[
+  {id:'mate', mate:true, opts:[{id:'talk', fx:{energy:-10, form:0.2}}, {id:'leave', fx:{}}, {id:'push', fx:{form:-0.2, rep:1}}]},
+  {id:'spot', opts:[{id:'reply', fx:{rep:2, form:-0.1}}, {id:'quiet', fx:{}}, {id:'post', fx:{reach:60, rep:-1}}]},
+  // Про интернет события нет: «упал интернет» уже есть среди событий свободного дня.
+  {id:'guest', opts:[{id:'go', fx:{reach:80, energy:-15}}, {id:'no', fx:{form:0.1}}]},
+  {id:'sleep', opts:[{id:'coffee', fx:{energy:10, form:-0.1}}, {id:'nap', fx:{energy:-10, form:0.2}}, {id:'none', fx:{}}]},
+  {id:'scrim', opts:[{id:'play', fx:{form:0.2, energy:-20}}, {id:'skip', fx:{}}]},
+  {id:'hate', opts:[{id:'answer', fx:{rep:-2, reach:40}}, {id:'ignore', fx:{}}, {id:'close', fx:{form:0.1, reach:-20}}]},
+  {id:'mouse', opts:[{id:'buy', fx:{money:-30, form:0.1}}, {id:'keep', fx:{form:-0.2}}]}];
+function ccNevOn(){
+  const cr=CAREER && CAREER.career;
+  return !!cr && !cr.seasonOver && !ccMpOn() && !(typeof CC_FF!=='undefined' && CC_FF) && !(typeof MGR_SIM_MODE!=='undefined' && MGR_SIM_MODE);
+}
+// Событие сегодняшнего турнирного дня: одно на день, не из трёх последних, с напарником только когда он есть.
+function ccNevToday(){
+  if(!ccNevOn()) return null;
+  const cr=CAREER.career, day=careerToday();
+  if(cr.nev && cr.nev.day===day) return cr.nev;
+  const last=cr.nevLast||[], hasMate=(()=>{ try{ return careerMates().filter(Boolean).length>0; }catch(e){ return false; } })();
+  const pool=CC_NEV.filter(e=>last.indexOf(e.id)<0 && (!e.mate || hasMate));
+  if(!pool.length) return null;
+  const e=pool[Math.abs(ccHashStr('nev|'+day+'|'+((CAREER.player && CAREER.player.nick)||'')))%pool.length];
+  cr.nev={day, id:e.id, pick:null};
+  cr.nevLast=last.concat(e.id).slice(-3);
+  return cr.nev;
+}
+function ccNevFxText(fx){
+  const T=L(), s=n=>(n>0 ? '+' : '−')+Math.abs(n), out=[];
+  if(fx.form) out.push(T.ccNevForm(s(fx.form)));
+  if(fx.energy) out.push(T.ccNevEnergy(s(fx.energy)));
+  if(fx.rep) out.push(T.ccNevRep(s(fx.rep)));
+  if(fx.reach) out.push(T.ccNevReach(s(fx.reach)));
+  if(fx.money) out.push((fx.money>0 ? '+' : '−')+'$'+Math.abs(fx.money));
+  return out.length ? out.join(' · ') : T.ccNevNothing;
+}
+function ccNevPick(optId){
+  const cr=CAREER && CAREER.career, n=cr && cr.nev;
+  if(!n || n.day!==careerToday() || n.pick) return;
+  const e=CC_NEV.find(x=>x.id===n.id), o=e && e.opts.find(x=>x.id===optId); if(!o) return;
+  const fx=o.fx;
+  if(fx.money<0 && (cr.money||0)<-fx.money) return;
+  if(fx.form) cr.form=clamp((cr.form||0)+fx.form, -CC_FORM_MAX, CC_FORM_MAX);
+  if(fx.energy) cr.energy=clamp(careerEnergy()+fx.energy, 0, careerEnergyMax());
+  if(fx.rep) careerRepAdd(fx.rep);
+  if(fx.reach) cr.reach=Math.max(0, (cr.reach||0)+fx.reach);
+  if(fx.money) cr.money=Math.max(0, (cr.money||0)+fx.money);
+  n.pick=optId;
+  try{ careerSave(); }catch(err){}
+  careerRenderHub(CH_TAB);
+}
+function ccNevHTML(){
+  let n=null; try{ n=ccNevToday(); }catch(e){ n=null; }
+  if(!n) return '';
+  const T=L(), e=CC_NEV.find(x=>x.id===n.id); if(!e) return '';
+  const cr=CAREER.career, txt=T['ccNev_'+e.id]; if(!txt) return '';
+  if(n.pick){
+    const o=e.opts.find(x=>x.id===n.pick);
+    return '<div class="cc-nev cc-nev-done"><em>'+esc(T.ccNevTag)+'</em><b>'+esc(T['ccNev_'+e.id+'_'+n.pick]||'')+'</b><i>'+esc(ccNevFxText(o ? o.fx : {}))+'</i></div>';
+  }
+  return '<div class="cc-nev"><em>'+esc(T.ccNevTag)+'</em><p>'+esc(txt)+'</p><div class="cc-nev-opts">'+e.opts.map(o=>{
+    const poor=o.fx.money<0 && (cr.money||0)<-o.fx.money;
+    return '<button type="button" class="cc-nev-b" onclick="ccNevPick(\''+o.id+'\')"'+(poor ? ' disabled' : '')+'><b>'+esc(T['ccNev_'+e.id+'_'+o.id]||o.id)+'</b><i>'+esc(ccNevFxText(o.fx))+'</i></button>';
+  }).join('')+'</div></div>';
+}
 
+/* Итог дня и итог месяца: строкой на карточке дня, без окна. Снимок до шага дня (ccRecapBefore) и сравнение после
+   (ccRecapAfter); под перемоткой итог дня не пишется, месяц считается всегда. */
+function ccRecapSnap(){
+  const cr=CAREER.career, p=CAREER.player||{};
+  return {day:careerToday(), ovr:Number(p.ovrExact!=null ? p.ovrExact : p.ovr)||0, money:cr.money||0, reach:cr.reach||0, rep:careerRep(), form:careerForm(),
+    did:(((cr.did||{})[careerToday()])||[]).slice(), log:(cr.log||[]).length};
+}
+function ccRecapBefore(){ try{ return (CAREER && CAREER.career && !ccMpOn()) ? ccRecapSnap() : null; }catch(e){ return null; } }
+function ccRecapAfter(a){
+  try{
+    if(!a) return;
+    const cr=CAREER.career, b=ccRecapSnap(), ff=(typeof CC_FF!=='undefined' && CC_FF);
+    const r1=v=>Math.round(v*10)/10;
+    if(!cr.monthMark) cr.monthMark={ym:a.day.slice(0, 7), ovr:a.ovr, money:a.money, reach:a.reach, log:a.log};
+    if(!ff && b.day!==a.day){
+      const night=(cr.log||[]).slice(a.log).filter(x=>x && x.day===a.day)[0];
+      cr.dayRecap={day:a.day, did:a.did, ovr:r1(b.ovr-a.ovr), money:Math.round(b.money-a.money), reach:Math.round(b.reach-a.reach), rep:Math.round(b.rep-a.rep),
+        place:night ? night.place : 0, of:night ? night.of : 0};
+    }
+    if(b.day.slice(0, 7)!==cr.monthMark.ym){
+      const m=cr.monthMark, nights=(cr.log||[]).slice(m.log).filter(x=>x && String(x.day||'').slice(0, 7)===m.ym && x.place>0 && x.of>0);
+      const best=nights.slice().sort((x, y)=>x.place/x.of-y.place/y.of)[0];
+      cr.monthRecap={ym:m.ym, ovr0:r1(m.ovr), ovr1:r1(a.ovr), money:Math.round(a.money-m.money), reach:Math.round(a.reach-m.reach), nights:nights.length,
+        passed:nights.filter(x=>x.passed).length, best:best ? {place:best.place, of:best.of} : null};
+      cr.monthMark={ym:b.day.slice(0, 7), ovr:b.ovr, money:b.money, reach:b.reach, log:b.log};
+    }
+  }catch(e){}
+}
+function ccRecapHide(k){ const cr=CAREER && CAREER.career; if(!cr) return; delete cr[k]; try{ careerSave(); }catch(e){} careerRenderHub(CH_TAB); }
+function ccRecapHTML(){
+  const cr=CAREER && CAREER.career; if(!cr) return '';
+  const T=L(), sg=n=>(n>0 ? '+' : '−')+Math.abs(n), x=k=>'<button type="button" class="cc-rc-x" aria-label="'+esc(T.ccRcHide)+'" onclick="ccRecapHide(\''+k+'\')">×</button>';
+  let h='';
+  const m=cr.monthRecap;
+  if(m){
+    const bits=[T.ccRcRating(m.ovr0, m.ovr1), T.ccRcNights(m.nights)];
+    if(m.nights) bits.push(T.ccRcPassed(m.passed));
+    if(m.best) bits.push(T.ccRcBest(m.best.place, m.best.of));
+    if(m.money) bits.push((m.money>0 ? '+' : '−')+'$'+Math.abs(m.money));
+    if(m.reach) bits.push(T.ccNevReach(sg(m.reach)));
+    h+='<div class="cc-rc cc-rc-month"><em>'+esc(T.ccRcMonth(ccMonthName(m.ym+'-01')))+'</em><span>'+esc(bits.join(' · '))+'</span>'+x('monthRecap')+'</div>';
+  }
+  const d=cr.dayRecap;
+  if(d && d.day===ccAddDays(careerToday(), -1)){
+    const names=(d.did||[]).filter(id=>String(id).indexOf('ev:')!==0).map(id=>{ try{ return ccActName(id); }catch(e){ return ''; } }).filter(Boolean);
+    const bits=[...new Set(names)];
+    if(d.place && d.of) bits.push(T.ccRcBest(d.place, d.of));
+    if(d.ovr) bits.push(T.ccRcOvr(sg(d.ovr)));
+    if(d.money) bits.push((d.money>0 ? '+' : '−')+'$'+Math.abs(d.money));
+    if(d.reach) bits.push(T.ccNevReach(sg(d.reach)));
+    if(d.rep) bits.push(T.ccNevRep(sg(d.rep)));
+    if(bits.length) h+='<div class="cc-rc"><em>'+esc(T.ccRcDay)+'</em><span>'+esc(bits.join(' · '))+'</span>'+x('dayRecap')+'</div>';
+  }
+  return h;
+}
+Object.assign(I18N.ru, {ccNevTag:'Событие вечера', ccNevNothing:'без последствий', ccNevForm:v=>v+' формы', ccNevEnergy:v=>v+' энергии', ccNevRep:v=>v+' репутации', ccNevReach:v=>v+' охвата',
+  ccNev_mate:'Напарник на нервах перед капом: молчит в войсе и злится на прошлый вылет.', ccNev_mate_talk:'Поговорить по душам', ccNev_mate_leave:'Не трогать', ccNev_mate_push:'Сказать собраться',
+  ccNev_spot:'Соперник написал в X, что сегодня садится на твою точку.', ccNev_spot_reply:'Ответить ему', ccNev_spot_quiet:'Промолчать', ccNev_spot_post:'Выложить вызов у себя',
+  ccNev_guest:'Стример зовёт на пять минут в эфир перед капом.', ccNev_guest_go:'Зайти в эфир', ccNev_guest_no:'Отказаться и настроиться',
+  ccNev_sleep:'Ночью не спалось, к капу голова тяжёлая.', ccNev_sleep_coffee:'Выпить кофе', ccNev_sleep_nap:'Поспать час вместо разминки', ccNev_sleep_none:'Играть так',
+  ccNev_scrim:'Знакомые зовут на короткий скрим за час до старта.', ccNev_scrim_play:'Сыграть скрим', ccNev_scrim_skip:'Пропустить',
+  ccNev_hate:'Под прошлым результатом собрались хейтеры.', ccNev_hate_answer:'Ответить в комментах', ccNev_hate_ignore:'Не читать', ccNev_hate_close:'Закрыть комментарии',
+  ccNev_mouse:'Мышь начала давать двойной клик.', ccNev_mouse_buy:'Купить новую', ccNev_mouse_keep:'Играть на этой',
+  ccRcDay:'Вчера', ccRcHide:'Скрыть', ccRcMonth:m=>'Итог: '+m, ccRcOvr:v=>'рейтинг '+v, ccRcRating:(a, b)=>'рейтинг '+a+' → '+b, ccRcNights:n=>'турниров: '+n, ccRcPassed:n=>'прошёл дальше: '+n,
+  ccRcBest:(p, o)=>'место '+p+' из '+o});
+Object.assign(I18N.en, {ccNevTag:'Evening event', ccNevNothing:'no effect', ccNevForm:v=>v+' form', ccNevEnergy:v=>v+' energy', ccNevRep:v=>v+' reputation', ccNevReach:v=>v+' reach',
+  ccNev_mate:'Your teammate is on edge before the cup: silent in voice and still angry about the last exit.', ccNev_mate_talk:'Talk it through', ccNev_mate_leave:'Leave him alone', ccNev_mate_push:'Tell him to focus',
+  ccNev_spot:'A rival posted on X that he lands on your spot tonight.', ccNev_spot_reply:'Reply to him', ccNev_spot_quiet:'Stay quiet', ccNev_spot_post:'Post a callout yourself',
+  ccNev_guest:'A streamer invites you on air for five minutes before the cup.', ccNev_guest_go:'Join the stream', ccNev_guest_no:'Decline and focus',
+  ccNev_sleep:'You barely slept and your head is heavy before the cup.', ccNev_sleep_coffee:'Drink coffee', ccNev_sleep_nap:'Nap for an hour instead of warming up', ccNev_sleep_none:'Play like this',
+  ccNev_scrim:'Friends invite you to a short scrim an hour before the start.', ccNev_scrim_play:'Play the scrim', ccNev_scrim_skip:'Skip it',
+  ccNev_hate:'Haters gathered under your last result.', ccNev_hate_answer:'Answer in the comments', ccNev_hate_ignore:'Do not read', ccNev_hate_close:'Close the comments',
+  ccNev_mouse:'Your mouse started double clicking.', ccNev_mouse_buy:'Buy a new one', ccNev_mouse_keep:'Play on this one',
+  ccRcDay:'Yesterday', ccRcHide:'Hide', ccRcMonth:m=>'Month recap: '+m, ccRcOvr:v=>'rating '+v, ccRcRating:(a, b)=>'rating '+a+' → '+b, ccRcNights:n=>'tournaments: '+n, ccRcPassed:n=>'advanced: '+n,
+  ccRcBest:(p, o)=>'place '+p+' of '+o});
+['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) Object.keys(I18N.en).filter(k=>/^cc(Nev|Rc)/.test(k)).forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });

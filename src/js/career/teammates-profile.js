@@ -2909,7 +2909,7 @@ function ccJobCost(h){ return Math.ceil(careerEnergyMax()*h/CC_JOB_MAXH); }
 function ccDayGoHTML(done, closed, left){
   done=done||[];
   const did=done.filter(id=>String(id).indexOf('ev:')!==0).map(id=>{ try{ return ccActName(id); }catch(e){ return ''; } }).filter(Boolean);
-  const head=did.length ? '<div class="cc-day-did"><em>'+esc(L().ccDayDid)+'</em> '+esc([...new Set(did)].join(', '))+'</div>' : '';
+  const head=ccRecapHTML()+(did.length ? '<div class="cc-day-did"><em>'+esc(L().ccDayDid)+'</em> '+esc([...new Set(did)].join(', '))+'</div>' : '');
   if(closed) return '<div class="cc-day-go">'+head+'</div>';
   const six=CAREER.player.attrs || ccOwnAttrs(), act=id=>CC_DAY_ACTS.find(a=>a.id===id), mark=L().ccEnergyMark;
   const tiles=['trAim','trSur','trCon','trClu','trExp','trEnd'].map(id=>{
