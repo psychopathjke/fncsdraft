@@ -41,9 +41,9 @@ try{
     let t=careerDmFind(nearOther.handle);
     check('немного не хватило — условие, а не отказ', t && t.state==='cond' && t.cond==='trial', t && (t.state+'/'+t.cond));
     careerDmCond(t.id, true);
-    check('согласился на пробу — можно брать', t.state==='offer' && t.trial===true, t.state);
-    careerDmAccept(t.id);
     const inSquad=()=>careerMates().some(m=>m && hKey(m)===hKey(nearOther.handle));
+    // Согласие на пробу сажает сразу: второй кнопки «Взять в дуо» нет.
+    check('согласился на пробу — уже в составе', t.state==='partner' && t.trial===true && inSquad(), t.state);
     check('взял на пробу — он в составе', inSquad());
     const d0=CAREER.career.day; careerDmDays(d0, ccAddDays(d0,1));   // отметка дня начала пробы
     CAREER.career.day=ccAddDays(d0, 2);

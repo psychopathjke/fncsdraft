@@ -494,7 +494,9 @@ function ccNextShape(next){
   if(k==='victory'){
     // A Victory Cup runs solo or duo depending on the day, and the two are
     // different rooms - twice the entrants and twice the cut in solo.
-    const ev=(careerYearDays().get(careerToday())||[]).find(e=>e.kind==='victory');
+    // Кап дня берём тем же путём, что и сам вечер: в календаре дня у события может не быть режима, и соло-кап
+    // показывал поле и проход дуо (430 из 2470), а играл 860 из 4940.
+    const ev=careerVictoryOn(careerToday()) || (careerYearDays().get(careerToday())||[]).find(e=>e.kind==='victory');
     const solo=!!(ev && ev.mode==='solo');
     const vc=ev ? ccCupScore(ev, 1) : null;
     return {games:(vc && vc.cap>0 && vc.cap<=15) ? vc.cap : CC_VICTORY_R1_GAMES, cut:careerVictoryCut(solo),
@@ -4039,7 +4041,9 @@ function careerSpotChoose(i){
   if(old && old.i===i) return;
   // Выбрал — и сразу назад в карьеру, к прямоугольникам: отзыв, «когда
   // меняешь локу сразу возвращает в карьеру и можешь с другими то же самое».
+  // Пришёл сюда из окна «нет метки» перед вечером: метка стоит, сразу обратно в центр, к кнопке «Играть».
   const done=()=>{ careerSpotSet(i, set); CC_SPOT_PEEK=null; CC_SPOT_OPEN=false;
+                   if(window.CC_SPOT_GATE){ window.CC_SPOT_GATE=false; careerTab('centre'); return; }
                    careerRenderHub(CH_TAB); };
   if(old && (old.aura||0)>0) ccAsk(L().ccSpotMoveAsk(old.aura), done);
   else done();

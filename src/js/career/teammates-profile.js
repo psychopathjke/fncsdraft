@@ -380,6 +380,8 @@ function careerDmCond(id, ok){
     careerDmPush(t, 'you', 'dmCondTrialOk');
     careerDmPush(t, 'them', 'dmCondTrialYes');
     t.state='offer'; t.trial=true;
+    // На пробный кап согласились оба: сажаем сразу, без второй кнопки «Взять в дуо». Не сел (роль, формат): письмо остаётся предложением.
+    if(!ccMpOn()){ try{ careerDmAccept(id); }catch(e){} }
   }
   careerSave(); careerRenderHub('social');
 }
@@ -3359,7 +3361,7 @@ function careerDayPanelHTML(locked){
       // День турнира кончается турниром: вместо «Следующий день» - кнопка к нему.
       (pre ? '<button class="ch-play" onclick="careerTab(\'centre\')">'+esc(L().ccPreGo)+'</button>'
       : !spent && !closed
-              ? '<div class="cc-day-hint">'+L().ccDayMust+'</div>'
+              ? '<div class="cc-day-hint">'+(left<22 && L().ccDayMustRest ? L().ccDayMustRest : L().ccDayMust)+'</div>'
               : '<button class="ch-play ch-nextday" onclick="careerNextDayTap(this)">'+L().ccDayDone+(typeof ccMpNextTag==='function' ? ccMpNextTag() : '')+'</button>')+
       // И «до турнира» — в любой день, решённый или нет: см. careerSkipToBtnHTML.
       (pre ? '' : typeof careerSkipToBtnHTML==='function' ? careerSkipToBtnHTML() : '')+
@@ -3417,3 +3419,10 @@ function careerTrainTabHTML(){
     '<button class="ch-play" onclick="careerTab(\'centre\')">'+esc(L().lfTrainToCentre)+'</button>'+
     '</div></div>'+below+'</div>';
 }
+
+// День, на который не осталось сил: подсказка называет единственный выход, иначе кнопки «Следующий день» нет и день выглядит зависшим.
+Object.assign(I18N.ru, {ccDayMustRest:'Сил на тренировку нет: нажми «Отдых», и день закончится'});
+Object.assign(I18N.en, {ccDayMustRest:'No energy left to train: tap Rest to end the day'});
+Object.assign(I18N.fr, {ccDayMustRest:'Plus d’énergie pour s’entraîner : touche Repos pour finir la journée'});
+Object.assign(I18N.it, {ccDayMustRest:'Niente energia per allenarti: tocca Riposo per chiudere la giornata'});
+Object.assign(I18N.pt, {ccDayMustRest:'Sem energia para treinar: toque em Descanso para encerrar o dia'});

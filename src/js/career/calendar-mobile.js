@@ -1315,7 +1315,7 @@ function careerSpotGate(next){
      окно ведёт на карту этого острова (или, когда все три заняты, туда же —
      освободить одну), а «отмена» оставляет на хабе. */
   ccAsk(room ? L().ccSpotGateAsk(label) : L().ccSpotGateFull(label),
-    ()=>{ careerTab('me'); careerSpotOpenFor(key); },
+    ()=>{ window.CC_SPOT_GATE=true; careerTab('me'); careerSpotOpenFor(key); },
     {yes:L().ccSpotGateSet});
   return false;
 }

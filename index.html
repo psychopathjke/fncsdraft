@@ -124533,7 +124533,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='66e00b59';
+const CC_BUILD='7d5b6f27';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
@@ -128509,7 +128509,9 @@ function ccNextShape(next){
   if(k==='victory'){
     // A Victory Cup runs solo or duo depending on the day, and the two are
     // different rooms - twice the entrants and twice the cut in solo.
-    const ev=(careerYearDays().get(careerToday())||[]).find(e=>e.kind==='victory');
+    // Кап дня берём тем же путём, что и сам вечер: в календаре дня у события может не быть режима, и соло-кап
+    // показывал поле и проход дуо (430 из 2470), а играл 860 из 4940.
+    const ev=careerVictoryOn(careerToday()) || (careerYearDays().get(careerToday())||[]).find(e=>e.kind==='victory');
     const solo=!!(ev && ev.mode==='solo');
     const vc=ev ? ccCupScore(ev, 1) : null;
     return {games:(vc && vc.cap>0 && vc.cap<=15) ? vc.cap : CC_VICTORY_R1_GAMES, cut:careerVictoryCut(solo),
@@ -132054,7 +132056,9 @@ function careerSpotChoose(i){
   if(old && old.i===i) return;
   // Выбрал — и сразу назад в карьеру, к прямоугольникам: отзыв, «когда
   // меняешь локу сразу возвращает в карьеру и можешь с другими то же самое».
+  // Пришёл сюда из окна «нет метки» перед вечером: метка стоит, сразу обратно в центр, к кнопке «Играть».
   const done=()=>{ careerSpotSet(i, set); CC_SPOT_PEEK=null; CC_SPOT_OPEN=false;
+                   if(window.CC_SPOT_GATE){ window.CC_SPOT_GATE=false; careerTab('centre'); return; }
                    careerRenderHub(CH_TAB); };
   if(old && (old.aura||0)>0) ccAsk(L().ccSpotMoveAsk(old.aura), done);
   else done();
@@ -152875,6 +152879,8 @@ function careerDmCond(id, ok){
     careerDmPush(t, 'you', 'dmCondTrialOk');
     careerDmPush(t, 'them', 'dmCondTrialYes');
     t.state='offer'; t.trial=true;
+    // На пробный кап согласились оба: сажаем сразу, без второй кнопки «Взять в дуо». Не сел (роль, формат): письмо остаётся предложением.
+    if(!ccMpOn()){ try{ careerDmAccept(id); }catch(e){} }
   }
   careerSave(); careerRenderHub('social');
 }
@@ -155854,7 +155860,7 @@ function careerDayPanelHTML(locked){
       // День турнира кончается турниром: вместо «Следующий день» - кнопка к нему.
       (pre ? '<button class="ch-play" onclick="careerTab(\'centre\')">'+esc(L().ccPreGo)+'</button>'
       : !spent && !closed
-              ? '<div class="cc-day-hint">'+L().ccDayMust+'</div>'
+              ? '<div class="cc-day-hint">'+(left<22 && L().ccDayMustRest ? L().ccDayMustRest : L().ccDayMust)+'</div>'
               : '<button class="ch-play ch-nextday" onclick="careerNextDayTap(this)">'+L().ccDayDone+(typeof ccMpNextTag==='function' ? ccMpNextTag() : '')+'</button>')+
       // И «до турнира» — в любой день, решённый или нет: см. careerSkipToBtnHTML.
       (pre ? '' : typeof careerSkipToBtnHTML==='function' ? careerSkipToBtnHTML() : '')+
@@ -155912,6 +155918,13 @@ function careerTrainTabHTML(){
     '<button class="ch-play" onclick="careerTab(\'centre\')">'+esc(L().lfTrainToCentre)+'</button>'+
     '</div></div>'+below+'</div>';
 }
+
+// День, на который не осталось сил: подсказка называет единственный выход, иначе кнопки «Следующий день» нет и день выглядит зависшим.
+Object.assign(I18N.ru, {ccDayMustRest:'Сил на тренировку нет: нажми «Отдых», и день закончится'});
+Object.assign(I18N.en, {ccDayMustRest:'No energy left to train: tap Rest to end the day'});
+Object.assign(I18N.fr, {ccDayMustRest:'Plus d’énergie pour s’entraîner : touche Repos pour finir la journée'});
+Object.assign(I18N.it, {ccDayMustRest:'Niente energia per allenarti: tocca Riposo per chiudere la giornata'});
+Object.assign(I18N.pt, {ccDayMustRest:'Sem energia para treinar: toque em Descanso para encerrar o dia'});
 /*@@PART js/career/focus-posts-charity.js@@*/
 /* ФОКУС НЕДЕЛИ: один атрибут на неделю, его занятия дают +15% (CC_FOCUS_BONUS — выбор
    режима, не замер). Выбранный держится до конца недели — сменить нельзя.
@@ -162060,7 +162073,7 @@ function careerSpotGate(next){
      окно ведёт на карту этого острова (или, когда все три заняты, туда же —
      освободить одну), а «отмена» оставляет на хабе. */
   ccAsk(room ? L().ccSpotGateAsk(label) : L().ccSpotGateFull(label),
-    ()=>{ careerTab('me'); careerSpotOpenFor(key); },
+    ()=>{ window.CC_SPOT_GATE=true; careerTab('me'); careerSpotOpenFor(key); },
     {yes:L().ccSpotGateSet});
   return false;
 }
