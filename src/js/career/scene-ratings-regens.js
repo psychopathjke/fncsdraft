@@ -3900,8 +3900,35 @@ function careerChem(){
      replacement, so a coach cannot buy a partnership you have not played. */
   const c=ccCoach();
   const base=Math.min(1, careerChemDays()/CC_CHEM_DAYS)*CC_CHEM_MAX;
-  return Math.round((base + (c && c.chem ? c.chem : 0))*10)/10;
+  return Math.round((base + (c && c.chem ? c.chem : 0) + ccLangBonus())*10)/10;
 }
+/* Язык в команде (идея игрока): в 13 английский слабый, и со своими, кто говорит на родном, играется легче.
+   Прибавка к сыгранности: полная в 13, к 16 сходит в ноль, считается по доле напарников своего языка.
+   Только прибавка, штрафа за чужой язык нет. В командной карьере не считается: у двоих она вышла бы разной.
+   Величина (до 1.5 при потолке сыгранности 5) подобрана, не замерена. */
+const CC_LANG_MAX=1.5, CC_LANG_FROM=13, CC_LANG_TILL=16;
+const CC_LANG_GROUPS=[['us', 'gb', 'ca', 'au', 'nz', 'ie'], ['es', 'mx', 'ar', 'cl', 'co', 'pe', 'uy', 've', 'ec'], ['br', 'pt'], ['fr'], ['de', 'at', 'ch'],
+  ['ru', 'by', 'kz'], ['rs', 'hr', 'ba', 'me'], ['cz', 'sk'], ['dk', 'no', 'se'], ['sa', 'ae', 'eg', 'kw', 'qa', 'bh', 'ma', 'dz', 'tn', 'iq', 'jo'], ['cn', 'tw', 'hk']];
+function ccLangOf(nat){
+  const c=String((typeof FLAG_CODE!=='undefined' && FLAG_CODE[nat]) || nat || '').toLowerCase().slice(0, 2);
+  if(!c) return '';
+  const g=CC_LANG_GROUPS.find(x=>x.indexOf(c)>=0);
+  return g ? g[0] : c;
+}
+function ccLangBonus(){
+  try{
+    if(!CAREER || !CAREER.player || ccMpOn()) return 0;
+    const age=ccPlayerAge(); if(!(age>=CC_LANG_FROM) || age>=CC_LANG_TILL) return 0;
+    // У своего игрока страна лежит кодом (player.country), у готовой карточки ещё и названием (nat).
+    const mine=ccLangOf(CAREER.player.country || CAREER.player.nat); if(!mine) return 0;
+    const mates=careerMates().filter(Boolean); if(!mates.length) return 0;
+    const same=mates.filter(m=>ccLangOf(m.nat)===mine).length;
+    return Math.round(CC_LANG_MAX*(CC_LANG_TILL-age)/(CC_LANG_TILL-CC_LANG_FROM)*same/mates.length*10)/10;
+  }catch(e){ return 0; }
+}
+Object.assign(I18N.ru, {ccLangRow:'Родной язык', ccLangNote:a=>'до '+a+' лет: со своими проще'});
+Object.assign(I18N.en, {ccLangRow:'Native language', ccLangNote:a=>'until age '+a+': easier with your own'});
+['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) ['ccLangRow', 'ccLangNote'].forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });
 // The player's own team, with the week they are having on it and the time they
 // have had together. Every event builds it through here, so both apply once and
 // everywhere.

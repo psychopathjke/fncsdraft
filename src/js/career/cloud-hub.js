@@ -3042,6 +3042,7 @@ function careerDuoTileHTML(){
     ${mates.length ? blocks.join('')+
              `<div class="ch-row"><em>${L().ccChem}</em><b class="${careerChem()>0?'ch-goal-met':''}">+${
                 careerChem()} · ${L().ccChemDays(careerChemDays())}</b></div>`+
+             (ccLangBonus()>0 ? `<div class="ch-row"><em>${L().ccLangRow}</em><b class="ch-goal-met">+${ccLangBonus()} · ${L().ccLangNote(CC_LANG_TILL)}</b></div>` : '')+
              (()=>{ const f=careerMateFactor(CAREER.player.ovrExact!=null?CAREER.player.ovrExact:CAREER.player.ovr);
                const pct=Math.round((f-1)*100);
                return `<div class="ch-row"><em>${L().ccMateLearn}</em><b class="${pct>0?'ch-goal-met':pct<0?'cc-pen bad':''}">${pct>0?'+':''}${pct}%</b></div>`; })()
