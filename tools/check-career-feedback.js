@@ -51,6 +51,9 @@ const BOOT = `
 
     // ---- 1. a day that raises a partner's mood ---------------------------
     seed(3, 'easy');
+    // В день турнира до вечера идут только тренировки и разминка: скрим проверяем в свободный день.
+    for(let i=0; i<14 && ccPreEvent(); i++) CAREER.career.day=ccAddDays(CAREER.career.day, 1);
+    check('нашёлся свободный день для скрима', !ccPreEvent(), CAREER.career.day);
     const scrim=CC_DAY_ACTS.find(a=>a.id==='scrim');
     check('the scrim is a day again', !!scrim);
     check('and it is the day that pays morale', !!(scrim && scrim.morale>0),
