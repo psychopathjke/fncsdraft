@@ -871,9 +871,10 @@ Object.assign(I18N.pt, {gpLink:'Adivinhe o jogador', gpTitle:'Adivinhe o jogador
 const WQ_KEY='fncsdraft_wq_best';
 let WQ=null;
 function wqBest(){ try{ return +(localStorage.getItem(WQ_KEY)||0)||0; }catch(e){ return 0; } }
+// Решающий финал турнира: Grand Finals и Finals. Полуфиналы, финалы недель, хиты и квалификации не в счёт.
+function hlIsFinal(ev){ return /final/i.test(ev) && !/semi|week|heat|quarter|play.?in|qualif/i.test(ev); }
 function wqRound(){
-  // Только настоящие финалы: плей-ины и этапы в названии без слова Final сюда не идут.
-  const all=hlGroups(), fin=all.filter(g=>/final/i.test(g.ev)), gs=fin.length>=50 ? fin : all;
+  const all=hlGroups(), fin=all.filter(g=>hlIsFinal(g.ev)), gs=fin.length>=50 ? fin : all;
   for(let t=0; t<40 && gs.length; t++){
     const g=gs[Math.floor(Math.random()*gs.length)], key=g.ev+'|'+g.date;
     if(WQ && WQ.seen.has(key)) continue;
@@ -936,7 +937,7 @@ function qzShuffle(a){ for(let i=a.length-1; i>0; i--){ const j=Math.floor(Math.
 function qzFinals(){
   if(qzFinals.c && qzFinals.l===LANG) return qzFinals.c;
   qzFinals.l=LANG;
-  const all=hlGroups(), fin=all.filter(g=>/final/i.test(g.ev));
+  const all=hlGroups(), fin=all.filter(g=>hlIsFinal(g.ev));
   return qzFinals.c=(fin.length>=50 ? fin : all).map(g=>{
     const by=new Map(); g.rows.forEach(p=>{ let a=by.get(p.placement); if(!a) by.set(p.placement, a=[]); a.push(p); });
     return {ev:ccNoDash(String(g.ev)).replace(/\s+-\s+/g, ' · '), date:hlDate(g.date), reg:(g.rows[0]||{}).region||'', by, who:new Set(g.rows.map(hKey))};

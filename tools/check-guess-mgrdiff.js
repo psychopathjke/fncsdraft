@@ -56,6 +56,7 @@ window.addEventListener("load", function(){ setTimeout(async function(){
       qzPick(QZ.round.opts.findIndex(o=>!o.win)); check(m+': ошибка заканчивает', QZ.over && !!document.querySelector('#qzBody .hl-end') && qzBest(m)===1);
     }
     ['ru','en','fr','it','pt'].forEach(lg=>['qzTitle_mate','qzTitle_clubs','qzTitle_year','qzMateAsk','qzClubsAsk','qzClubsSub','qzYearAsk','gmSubMate','gmSubClubs','gmSubYear'].forEach(k=>{ if(I18N[lg][k]==null) check(lg+' '+k, false); }));
+    check('только решающие финалы', qzFinals().length>=100 && !qzFinals().some(f=>/semi|week|heat|qualif|play.?in/i.test(f.ev)) && hlIsFinal('FNCS 2024 Major 2: Grand Finals (Europe)') && !hlIsFinal('FNCS 2024 Major 2: Semi-Finals (Europe)'), qzFinals().length);
     check('клубы: пул', qzClubPool().length>=40, qzClubPool().length);
     localStorage.removeItem('fncsdraft_wq_best'); wqOpen();
     check('финал: четыре состава, один чемпион', WQ.round && WQ.round.opts.length===4 && WQ.round.opts.filter(o=>o.win).length===1 && !/[—–]/.test(WQ.round.ev));
