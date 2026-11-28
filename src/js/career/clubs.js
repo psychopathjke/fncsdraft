@@ -430,7 +430,7 @@ function careerClubHTML(){
         '<input id="ccClubName" maxlength="24" placeholder="'+esc(T.ccClubNamePh)+'">'+
         '<button class="og-btn og-btn-go"'+(can?'':' disabled')+' onclick="careerClubNew()">'+esc(T.ogFound)+' · '+money(price)+'</button>'+
       '</div>'+
-      (can ? '' : '<div class="ch-hint">'+esc(T.ccClubNoCash)+'</div>')+'</div>';
+      (can ? '' : '<div class="ch-hint">'+esc(T.ccClubNoCash)+'</div>')+ccClubBuyHTML()+'</div>';
   }
   const roster=club.roster||[];
   const focus=club.focus||'comp', share=ccClubShare(club);
@@ -847,7 +847,7 @@ function careerClubFree(q, all){
       const salary=careerClubSalary(d.avg);
       const org=(d.cards.find(c=>c && c.org)||{}).org || null;
       return {id:careerClubKey(d), who:d.cards.map(c=>c.handle), ovr:Math.round(d.avg),
-              salary:salary, org:org, buyout:org ? salary*CC_CLUB_BUYIN : 0};
+              salary:salary, org:org, buyout:(org && !(careerClub() && careerClub().bought && ccClubSame(careerClub().name, org))) ? salary*CC_CLUB_BUYIN : 0};
     });
 }
 /* РАСТОРЖЕНИЕ КОНТРАКТА. Правило: «если создаёшь, то должен расторгнуть с клубом
@@ -1443,3 +1443,69 @@ function careerOrgPayAsk(kind){
 // What they want for it. Below Division 1 a club wants the thing the ladder is
 // for: get up a rung. In Division 1 there is no rung left, so they want a
 // result — a top-20 finish in any cup this season.
+
+/* КУПИТЬ СУЩЕСТВУЮЩИЙ КЛУБ (идея игрока). Вместо «основать»: настоящий клуб своего региона с его именем и гербом.
+   Цена от уровня клуба: маленький дешевле основания, топ втрое дороже. Свои игроки (те, у кого этот клуб на карточке)
+   подписываются без отступных: контракт у них уже с твоим клубом. Дальше клуб живёт как основанный: касса,
+   содержание, отделы. Цены подобраны от цены основания, открытых цен киберспортивных клубов нет. */
+function ccClubBuyPrice(o){
+  const k=clamp(((o && o.tier)||64)-64, 0, 32)/32;
+  return Math.round(CC_CLUB_COST*(0.8+2.2*k)/50000)*50000;
+}
+function ccClubSame(a, b){
+  if(!a || !b) return false;
+  if(a===b) return true;
+  try{ const x=clubLogoFile(a); return !!x && x===clubLogoFile(b); }catch(e){ return false; }
+}
+function ccClubBuyList(){
+  let pool=[]; try{ pool=careerOrgPool()||[]; }catch(e){ pool=[]; }
+  // Сначала те, что по карману раньше: дешёвые сверху, топ-клубы под «показать все».
+  return pool.filter(o=>o && o.name).map(o=>({name:o.name, tier:Math.round(o.tier), n:o.n, price:ccClubBuyPrice(o)}))
+    .sort((a, b)=>a.price-b.price || b.tier-a.tier || (a.name<b.name ? -1 : 1));
+}
+function careerClubBuy(name){
+  const cr=CAREER && CAREER.career; if(!cr || cr.club) return false;
+  const o=ccClubBuyList().find(x=>x.name===name); if(!o) return false;
+  const mine=!!(CAREER.org && !CAREER.org.own && ccClubSame(CAREER.org.name, o.name));
+  const buyout=mine ? 0 : careerClubBuyout(), left=(CAREER.org && !CAREER.org.own && !mine) ? CAREER.org.name : null;
+  if((cr.balance||0)<o.price+buyout) return false;
+  cr.balance-=o.price+buyout;
+  if(left){
+    cr.wages=(cr.wages||0)-buyout;
+    careerNews('flat', 'ccNewsLeftOrg', [left], {by:ccOrgBy(left)});
+    try{ careerEvent('tlOrgLeft', [left]); }catch(e){}
+  }
+  cr.club={name:o.name, since:careerToday(), cash:0, roster:[], paid:0, got:0, focus:'comp', staff:{}, dept:{}, investor:null, acad:false, bought:o.price};
+  CAREER.org={name:o.name, salary:0, cut:0, tier:o.tier, own:true, since:cr.season, paid:0};
+  cr.orgs=cr.orgs||[]; if(cr.orgs.indexOf(o.name)<0) cr.orgs.push(o.name);
+  CAREER.offers=[];
+  careerNews('good', 'ccNewsClubBought', [o.name], {by:ccOrgBy(o.name)});
+  careerSave();
+  return true;
+}
+function careerClubBuyAsk(i){
+  const o=ccClubBuyList()[i]; if(!o) return;
+  ccAsk(L().ogBuyAsk(o.name, ccNum(o.price)), ()=>{ if(careerClubBuy(o.name)) careerRenderHub('shop'); }, {yes:L().ogBuyBtn, no:L().ccAskNo});
+}
+let CC_CLUB_BUY_ALL=false;
+function careerClubBuyMore(){ CC_CLUB_BUY_ALL=!CC_CLUB_BUY_ALL; careerRenderHub('shop'); }
+function ccClubBuyHTML(){
+  const cr=CAREER && CAREER.career; if(!cr || cr.club) return '';
+  const T=L(), list=ccClubBuyList(); if(!list.length) return '';
+  const quit=careerClubBuyout(), bal=cr.balance||0;
+  const rows=(CC_CLUB_BUY_ALL ? list : list.slice(0, 6)).map(o=>{
+    const i=list.indexOf(o), mine=!!(CAREER.org && !CAREER.org.own && ccClubSame(CAREER.org.name, o.name)), need=o.price+(mine ? 0 : quit);
+    let logo=''; try{ const f=clubLogoFile(o.name); if(ccHasCrest(f)) logo='<img src="'+esc(LOGO_DIR+f)+'" alt="" loading="lazy" onerror="this.remove()">'; }catch(e){}
+    return '<div class="og-buy-r"><span class="og-buy-l">'+logo+'</span><span class="og-buy-n"><b>'+esc(o.name)+'</b><em>'+esc(T.ogBuyRow(o.tier, o.n))+'</em></span>'+
+      '<button class="og-btn og-btn-sm"'+(bal>=need ? '' : ' disabled')+' onclick="careerClubBuyAsk('+i+')">'+esc(T.ogBuyBtn)+' · $'+ccNum(need)+'</button></div>';
+  }).join('');
+  return '<h5 class="og-sec">'+esc(T.ogBuyH)+'</h5><div class="ch-hint">'+esc(T.ogBuySub)+'</div><div class="og-buy">'+rows+'</div>'+
+    (list.length>6 ? '<button class="home-more" type="button" onclick="careerClubBuyMore()">'+esc(CC_CLUB_BUY_ALL ? T.ogBuyLess : T.ogBuyMore(list.length))+'</button>' : '');
+}
+Object.assign(I18N.ru, {ogBuyH:'Или купить существующий клуб', ogBuySub:'Имя и герб остаются. Игроков этого клуба подписываешь без отступных, дальше клуб живёт как свой: касса, содержание, отделы.',
+  ogBuyBtn:'Купить', ogBuyRow:(t, n)=>'уровень '+t+' · игроков: '+n, ogBuyAsk:(n, p)=>'Купить '+n+' за $'+p+'? Клуб станет твоим, деньги не вернутся.',
+  ogBuyMore:n=>'Показать все: '+n, ogBuyLess:'Свернуть', ccNewsClubBought:n=>'Купил клуб '+n+'. Теперь он мой'});
+Object.assign(I18N.en, {ogBuyH:'Or buy an existing club', ogBuySub:'The name and crest stay. You sign this club\'s players with no buyout, and from then on it runs as your own: cash box, upkeep, departments.',
+  ogBuyBtn:'Buy', ogBuyRow:(t, n)=>'tier '+t+' · players: '+n, ogBuyAsk:(n, p)=>'Buy '+n+' for $'+p+'? The club becomes yours, the money does not come back.',
+  ogBuyMore:n=>'Show all: '+n, ogBuyLess:'Show less', ccNewsClubBought:n=>'Bought '+n+'. It is mine now'});
+['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) Object.keys(I18N.en).filter(k=>/^ogBuy|^ccNewsClubBought$/.test(k)).forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });

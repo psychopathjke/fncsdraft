@@ -11239,6 +11239,15 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .cc-rc-month em{color:#ffdd00;}
   .cc-rc-x{flex:none;width:24px;height:24px;margin:-3px -4px -3px 0;border:0;border-radius:6px;background:none;color:#a9bbe3;font:inherit;font-size:16px;line-height:1;cursor:pointer;}
   .cc-rc-x:focus-visible{outline:2px solid #ffdd00;}
+  /* Покупка существующего клуба: строки под формой основания. */
+  .og-buy{display:flex;flex-direction:column;gap:6px;margin:6px 0 8px;}
+  .og-buy-r{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);}
+  .og-buy-l{flex:none;display:grid;place-items:center;width:34px;height:34px;}
+  .og-buy-l img{max-width:34px;max-height:34px;object-fit:contain;}
+  .og-buy-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .og-buy-n b{font-size:14px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .og-buy-n em{font-style:normal;font-size:11.5px;color:#a9bbe3;}
+  .og-buy-r .og-btn{flex:none;white-space:nowrap;}
 /*@@PART shell.html@@*/
 </style>
 <!-- ?v= — это НЕ украшение, это починка того, что он поймал 24 августа.
@@ -124553,7 +124562,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='beb8374e';
+const CC_BUILD='deb6219e';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
@@ -144756,7 +144765,7 @@ function careerClubHTML(){
         '<input id="ccClubName" maxlength="24" placeholder="'+esc(T.ccClubNamePh)+'">'+
         '<button class="og-btn og-btn-go"'+(can?'':' disabled')+' onclick="careerClubNew()">'+esc(T.ogFound)+' · '+money(price)+'</button>'+
       '</div>'+
-      (can ? '' : '<div class="ch-hint">'+esc(T.ccClubNoCash)+'</div>')+'</div>';
+      (can ? '' : '<div class="ch-hint">'+esc(T.ccClubNoCash)+'</div>')+ccClubBuyHTML()+'</div>';
   }
   const roster=club.roster||[];
   const focus=club.focus||'comp', share=ccClubShare(club);
@@ -145173,7 +145182,7 @@ function careerClubFree(q, all){
       const salary=careerClubSalary(d.avg);
       const org=(d.cards.find(c=>c && c.org)||{}).org || null;
       return {id:careerClubKey(d), who:d.cards.map(c=>c.handle), ovr:Math.round(d.avg),
-              salary:salary, org:org, buyout:org ? salary*CC_CLUB_BUYIN : 0};
+              salary:salary, org:org, buyout:(org && !(careerClub() && careerClub().bought && ccClubSame(careerClub().name, org))) ? salary*CC_CLUB_BUYIN : 0};
     });
 }
 /* РАСТОРЖЕНИЕ КОНТРАКТА. Правило: «если создаёшь, то должен расторгнуть с клубом
@@ -145769,6 +145778,72 @@ function careerOrgPayAsk(kind){
 // What they want for it. Below Division 1 a club wants the thing the ladder is
 // for: get up a rung. In Division 1 there is no rung left, so they want a
 // result — a top-20 finish in any cup this season.
+
+/* КУПИТЬ СУЩЕСТВУЮЩИЙ КЛУБ (идея игрока). Вместо «основать»: настоящий клуб своего региона с его именем и гербом.
+   Цена от уровня клуба: маленький дешевле основания, топ втрое дороже. Свои игроки (те, у кого этот клуб на карточке)
+   подписываются без отступных: контракт у них уже с твоим клубом. Дальше клуб живёт как основанный: касса,
+   содержание, отделы. Цены подобраны от цены основания, открытых цен киберспортивных клубов нет. */
+function ccClubBuyPrice(o){
+  const k=clamp(((o && o.tier)||64)-64, 0, 32)/32;
+  return Math.round(CC_CLUB_COST*(0.8+2.2*k)/50000)*50000;
+}
+function ccClubSame(a, b){
+  if(!a || !b) return false;
+  if(a===b) return true;
+  try{ const x=clubLogoFile(a); return !!x && x===clubLogoFile(b); }catch(e){ return false; }
+}
+function ccClubBuyList(){
+  let pool=[]; try{ pool=careerOrgPool()||[]; }catch(e){ pool=[]; }
+  // Сначала те, что по карману раньше: дешёвые сверху, топ-клубы под «показать все».
+  return pool.filter(o=>o && o.name).map(o=>({name:o.name, tier:Math.round(o.tier), n:o.n, price:ccClubBuyPrice(o)}))
+    .sort((a, b)=>a.price-b.price || b.tier-a.tier || (a.name<b.name ? -1 : 1));
+}
+function careerClubBuy(name){
+  const cr=CAREER && CAREER.career; if(!cr || cr.club) return false;
+  const o=ccClubBuyList().find(x=>x.name===name); if(!o) return false;
+  const mine=!!(CAREER.org && !CAREER.org.own && ccClubSame(CAREER.org.name, o.name));
+  const buyout=mine ? 0 : careerClubBuyout(), left=(CAREER.org && !CAREER.org.own && !mine) ? CAREER.org.name : null;
+  if((cr.balance||0)<o.price+buyout) return false;
+  cr.balance-=o.price+buyout;
+  if(left){
+    cr.wages=(cr.wages||0)-buyout;
+    careerNews('flat', 'ccNewsLeftOrg', [left], {by:ccOrgBy(left)});
+    try{ careerEvent('tlOrgLeft', [left]); }catch(e){}
+  }
+  cr.club={name:o.name, since:careerToday(), cash:0, roster:[], paid:0, got:0, focus:'comp', staff:{}, dept:{}, investor:null, acad:false, bought:o.price};
+  CAREER.org={name:o.name, salary:0, cut:0, tier:o.tier, own:true, since:cr.season, paid:0};
+  cr.orgs=cr.orgs||[]; if(cr.orgs.indexOf(o.name)<0) cr.orgs.push(o.name);
+  CAREER.offers=[];
+  careerNews('good', 'ccNewsClubBought', [o.name], {by:ccOrgBy(o.name)});
+  careerSave();
+  return true;
+}
+function careerClubBuyAsk(i){
+  const o=ccClubBuyList()[i]; if(!o) return;
+  ccAsk(L().ogBuyAsk(o.name, ccNum(o.price)), ()=>{ if(careerClubBuy(o.name)) careerRenderHub('shop'); }, {yes:L().ogBuyBtn, no:L().ccAskNo});
+}
+let CC_CLUB_BUY_ALL=false;
+function careerClubBuyMore(){ CC_CLUB_BUY_ALL=!CC_CLUB_BUY_ALL; careerRenderHub('shop'); }
+function ccClubBuyHTML(){
+  const cr=CAREER && CAREER.career; if(!cr || cr.club) return '';
+  const T=L(), list=ccClubBuyList(); if(!list.length) return '';
+  const quit=careerClubBuyout(), bal=cr.balance||0;
+  const rows=(CC_CLUB_BUY_ALL ? list : list.slice(0, 6)).map(o=>{
+    const i=list.indexOf(o), mine=!!(CAREER.org && !CAREER.org.own && ccClubSame(CAREER.org.name, o.name)), need=o.price+(mine ? 0 : quit);
+    let logo=''; try{ const f=clubLogoFile(o.name); if(ccHasCrest(f)) logo='<img src="'+esc(LOGO_DIR+f)+'" alt="" loading="lazy" onerror="this.remove()">'; }catch(e){}
+    return '<div class="og-buy-r"><span class="og-buy-l">'+logo+'</span><span class="og-buy-n"><b>'+esc(o.name)+'</b><em>'+esc(T.ogBuyRow(o.tier, o.n))+'</em></span>'+
+      '<button class="og-btn og-btn-sm"'+(bal>=need ? '' : ' disabled')+' onclick="careerClubBuyAsk('+i+')">'+esc(T.ogBuyBtn)+' · $'+ccNum(need)+'</button></div>';
+  }).join('');
+  return '<h5 class="og-sec">'+esc(T.ogBuyH)+'</h5><div class="ch-hint">'+esc(T.ogBuySub)+'</div><div class="og-buy">'+rows+'</div>'+
+    (list.length>6 ? '<button class="home-more" type="button" onclick="careerClubBuyMore()">'+esc(CC_CLUB_BUY_ALL ? T.ogBuyLess : T.ogBuyMore(list.length))+'</button>' : '');
+}
+Object.assign(I18N.ru, {ogBuyH:'Или купить существующий клуб', ogBuySub:'Имя и герб остаются. Игроков этого клуба подписываешь без отступных, дальше клуб живёт как свой: касса, содержание, отделы.',
+  ogBuyBtn:'Купить', ogBuyRow:(t, n)=>'уровень '+t+' · игроков: '+n, ogBuyAsk:(n, p)=>'Купить '+n+' за $'+p+'? Клуб станет твоим, деньги не вернутся.',
+  ogBuyMore:n=>'Показать все: '+n, ogBuyLess:'Свернуть', ccNewsClubBought:n=>'Купил клуб '+n+'. Теперь он мой'});
+Object.assign(I18N.en, {ogBuyH:'Or buy an existing club', ogBuySub:'The name and crest stay. You sign this club\'s players with no buyout, and from then on it runs as your own: cash box, upkeep, departments.',
+  ogBuyBtn:'Buy', ogBuyRow:(t, n)=>'tier '+t+' · players: '+n, ogBuyAsk:(n, p)=>'Buy '+n+' for $'+p+'? The club becomes yours, the money does not come back.',
+  ogBuyMore:n=>'Show all: '+n, ogBuyLess:'Show less', ccNewsClubBought:n=>'Bought '+n+'. It is mine now'});
+['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) Object.keys(I18N.en).filter(k=>/^ogBuy|^ccNewsClubBought$/.test(k)).forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });
 /*@@PART js/career/goals-sponsors-social.js@@*/
 /* ЦЕЛЬ СЕЗОНА — НА ВЫБОР (его слово 20.10, вслед за целями месяца: «сам выбирает реалистичные цели… не в любом кубке,
    а FNCS»). Клуб предлагает три, выбор — до конца сезона один раз; не выбрал — остаётся средняя. Выполнена —
@@ -152602,12 +152677,12 @@ function ccNevPick(optId){
   if(!n || n.day!==careerToday() || n.pick) return;
   const e=CC_NEV.find(x=>x.id===n.id), o=e && e.opts.find(x=>x.id===optId); if(!o) return;
   const fx=o.fx;
-  if(fx.money<0 && (cr.money||0)<-fx.money) return;
+  if(fx.money<0 && (cr.balance||0)<-fx.money) return;
   if(fx.form) cr.form=clamp((cr.form||0)+fx.form, -CC_FORM_MAX, CC_FORM_MAX);
   if(fx.energy) cr.energy=clamp(careerEnergy()+fx.energy, 0, careerEnergyMax());
   if(fx.rep) careerRepAdd(fx.rep);
   if(fx.reach) cr.reach=Math.max(0, (cr.reach||0)+fx.reach);
-  if(fx.money) cr.money=Math.max(0, (cr.money||0)+fx.money);
+  if(fx.money) cr.balance=(cr.balance||0)+fx.money;
   n.pick=optId;
   try{ careerSave(); }catch(err){}
   careerRenderHub(CH_TAB);
@@ -152622,7 +152697,7 @@ function ccNevHTML(){
     return '<div class="cc-nev cc-nev-done"><em>'+esc(T.ccNevTag)+'</em><b>'+esc(T['ccNev_'+e.id+'_'+n.pick]||'')+'</b><i>'+esc(ccNevFxText(o ? o.fx : {}))+'</i></div>';
   }
   return '<div class="cc-nev"><em>'+esc(T.ccNevTag)+'</em><p>'+esc(txt)+'</p><div class="cc-nev-opts">'+e.opts.map(o=>{
-    const poor=o.fx.money<0 && (cr.money||0)<-o.fx.money;
+    const poor=o.fx.money<0 && (cr.balance||0)<-o.fx.money;
     return '<button type="button" class="cc-nev-b" onclick="ccNevPick(\''+o.id+'\')"'+(poor ? ' disabled' : '')+'><b>'+esc(T['ccNev_'+e.id+'_'+o.id]||o.id)+'</b><i>'+esc(ccNevFxText(o.fx))+'</i></button>';
   }).join('')+'</div></div>';
 }
@@ -152631,7 +152706,7 @@ function ccNevHTML(){
    (ccRecapAfter); под перемоткой итог дня не пишется, месяц считается всегда. */
 function ccRecapSnap(){
   const cr=CAREER.career, p=CAREER.player||{};
-  return {day:careerToday(), ovr:Number(p.ovrExact!=null ? p.ovrExact : p.ovr)||0, money:cr.money||0, reach:cr.reach||0, rep:careerRep(), form:careerForm(),
+  return {day:careerToday(), ovr:Number(p.ovrExact!=null ? p.ovrExact : p.ovr)||0, money:cr.balance||0, reach:cr.reach||0, rep:careerRep(), form:careerForm(),
     did:(((cr.did||{})[careerToday()])||[]).slice(), log:(cr.log||[]).length};
 }
 function ccRecapBefore(){ try{ return (CAREER && CAREER.career && !ccMpOn()) ? ccRecapSnap() : null; }catch(e){ return null; } }

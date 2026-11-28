@@ -10718,3 +10718,12 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .cc-rc-month em{color:#ffdd00;}
   .cc-rc-x{flex:none;width:24px;height:24px;margin:-3px -4px -3px 0;border:0;border-radius:6px;background:none;color:#a9bbe3;font:inherit;font-size:16px;line-height:1;cursor:pointer;}
   .cc-rc-x:focus-visible{outline:2px solid #ffdd00;}
+  /* Покупка существующего клуба: строки под формой основания. */
+  .og-buy{display:flex;flex-direction:column;gap:6px;margin:6px 0 8px;}
+  .og-buy-r{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);}
+  .og-buy-l{flex:none;display:grid;place-items:center;width:34px;height:34px;}
+  .og-buy-l img{max-width:34px;max-height:34px;object-fit:contain;}
+  .og-buy-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .og-buy-n b{font-size:14px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .og-buy-n em{font-style:normal;font-size:11.5px;color:#a9bbe3;}
+  .og-buy-r .og-btn{flex:none;white-space:nowrap;}

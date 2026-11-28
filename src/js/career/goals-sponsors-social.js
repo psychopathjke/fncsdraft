@@ -6831,12 +6831,12 @@ function ccNevPick(optId){
   if(!n || n.day!==careerToday() || n.pick) return;
   const e=CC_NEV.find(x=>x.id===n.id), o=e && e.opts.find(x=>x.id===optId); if(!o) return;
   const fx=o.fx;
-  if(fx.money<0 && (cr.money||0)<-fx.money) return;
+  if(fx.money<0 && (cr.balance||0)<-fx.money) return;
   if(fx.form) cr.form=clamp((cr.form||0)+fx.form, -CC_FORM_MAX, CC_FORM_MAX);
   if(fx.energy) cr.energy=clamp(careerEnergy()+fx.energy, 0, careerEnergyMax());
   if(fx.rep) careerRepAdd(fx.rep);
   if(fx.reach) cr.reach=Math.max(0, (cr.reach||0)+fx.reach);
-  if(fx.money) cr.money=Math.max(0, (cr.money||0)+fx.money);
+  if(fx.money) cr.balance=(cr.balance||0)+fx.money;
   n.pick=optId;
   try{ careerSave(); }catch(err){}
   careerRenderHub(CH_TAB);
@@ -6851,7 +6851,7 @@ function ccNevHTML(){
     return '<div class="cc-nev cc-nev-done"><em>'+esc(T.ccNevTag)+'</em><b>'+esc(T['ccNev_'+e.id+'_'+n.pick]||'')+'</b><i>'+esc(ccNevFxText(o ? o.fx : {}))+'</i></div>';
   }
   return '<div class="cc-nev"><em>'+esc(T.ccNevTag)+'</em><p>'+esc(txt)+'</p><div class="cc-nev-opts">'+e.opts.map(o=>{
-    const poor=o.fx.money<0 && (cr.money||0)<-o.fx.money;
+    const poor=o.fx.money<0 && (cr.balance||0)<-o.fx.money;
     return '<button type="button" class="cc-nev-b" onclick="ccNevPick(\''+o.id+'\')"'+(poor ? ' disabled' : '')+'><b>'+esc(T['ccNev_'+e.id+'_'+o.id]||o.id)+'</b><i>'+esc(ccNevFxText(o.fx))+'</i></button>';
   }).join('')+'</div></div>';
 }
@@ -6860,7 +6860,7 @@ function ccNevHTML(){
    (ccRecapAfter); под перемоткой итог дня не пишется, месяц считается всегда. */
 function ccRecapSnap(){
   const cr=CAREER.career, p=CAREER.player||{};
-  return {day:careerToday(), ovr:Number(p.ovrExact!=null ? p.ovrExact : p.ovr)||0, money:cr.money||0, reach:cr.reach||0, rep:careerRep(), form:careerForm(),
+  return {day:careerToday(), ovr:Number(p.ovrExact!=null ? p.ovrExact : p.ovr)||0, money:cr.balance||0, reach:cr.reach||0, rep:careerRep(), form:careerForm(),
     did:(((cr.did||{})[careerToday()])||[]).slice(), log:(cr.log||[]).length};
 }
 function ccRecapBefore(){ try{ return (CAREER && CAREER.career && !ccMpOn()) ? ccRecapSnap() : null; }catch(e){ return null; } }
