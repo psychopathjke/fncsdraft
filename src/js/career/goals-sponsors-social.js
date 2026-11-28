@@ -6932,3 +6932,74 @@ Object.assign(I18N.en, {ccNevTag:'Evening event', ccNevNothing:'no effect', ccNe
   ccRcDay:'Yesterday', ccRcHide:'Hide', ccRcMonth:m=>'Month recap: '+m, ccRcOvr:v=>'rating '+v, ccRcRating:(a, b)=>'rating '+a+' → '+b, ccRcNights:n=>'tournaments: '+n, ccRcPassed:n=>'advanced: '+n,
   ccRcBest:(p, o)=>'place '+p+' of '+o});
 ['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) Object.keys(I18N.en).filter(k=>/^cc(Nev|Rc)/.test(k)).forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });
+
+/* 1V1 НА ДЕНЬГИ (вагер). Плитка во вкладке «Тренировка»: выбираешь соперника из трёх (слабее, равный, сильнее) и ставку,
+   играете серию до трёх раундов. Слабый платит меньше ставки, сильный больше: так выбор соперника это решение, а не
+   очевидный ответ. Шанс раунда из разницы рейтингов (твой с формой против его), как у ранкеда. До трёх серий в день,
+   в командной карьере плитки нет. Занятие даёт полшага клатча. Множители выплат и ставки подобраны, не замерены. */
+const CC_WAGER_DAY=3, CC_WAGER_STAKES=[10, 50, 200, 1000, 5000];
+// Выплаты подогнаны под шанс серии при разнице в пять рейтинга (76%, 50%, 24%): без формы все три ставки около нуля.
+const CC_WAGER_OPPS=[{k:'low', d:-5, pay:0.3}, {k:'even', d:0, pay:1}, {k:'high', d:5, pay:3}];
+let CC_WAGER_PICK={opp:1, stake:50}, CC_WAGER_LAST=null;
+function ccWagersToday(){ const d=(CAREER.career.did||{})[careerToday()]||[]; return d.filter(x=>x==='wager').length; }
+function ccWagerMine(){ return (typeof ccMyShownOvr==='function' ? ccMyShownOvr() : (CAREER.player.ovr||60))+careerForm(); }
+// Соперники дня: настоящие игроки региона около трёх уровней, одни и те же до завтра.
+function ccWagerOpps(){
+  const day=careerToday(), o=Math.round(ccMyShownOvr());
+  if(ccWagerOpps.c && ccWagerOpps.c.key===day+'|'+o) return ccWagerOpps.c.list;
+  const me=hKey({handle:CAREER.player.nick||''}), used=new Set();
+  const list=CC_WAGER_OPPS.map((w, i)=>{
+    let pool=[]; try{ pool=ccRkLobbyPool(clamp(o+w.d, 40, 99)).filter(p=>hKey(p)!==me && !used.has(hKey(p))); }catch(e){ pool=[]; }
+    // Пул лобби шире на четыре рейтинга в обе стороны: берём тех, кто ближе всего к нужному уровню.
+    const near=pool.filter(x=>Math.abs((x._ovr||x.rating||0)-(o+w.d))<=1), from=near.length ? near : pool;
+    const p=from.length ? from[Math.abs(ccHashStr('wg|'+day+'|'+i))%from.length] : null;
+    if(p) used.add(hKey(p));
+    const ovr=p ? Math.round(p._ovr||p.rating||o+w.d) : o+w.d;
+    return {k:w.k, pay:w.pay, name:p ? p.handle : L().wgAnon, nat:p ? p.nat : '', ovr};
+  });
+  ccWagerOpps.c={key:day+'|'+o, list};
+  return list;
+}
+function ccWagerRoundP(opp){ return 1/(1+Math.exp(-(ccWagerMine()-opp.ovr)/8)); }
+// Шанс взять серию до трёх побед при шансе раунда q.
+function ccWagerSeriesP(q){ const r=1-q; return q*q*q*(1+3*r+6*r*r); }
+function ccWagerStakeMax(){ return Math.max(0, Math.floor(CAREER.career.balance||0)); }
+function ccWagerSet(k, v){ CC_WAGER_PICK[k]=v; careerRenderHub('train'); }
+function ccWagerRun(){
+  const cr=CAREER.career, opp=ccWagerOpps()[CC_WAGER_PICK.opp]||ccWagerOpps()[1], stake=Math.min(CC_WAGER_PICK.stake, ccWagerStakeMax());
+  const q=ccWagerRoundP(opp); let a=0, b=0;
+  while(a<3 && b<3){ if(Math.random()<q) a++; else b++; }
+  const won=a>b, usd=won ? Math.round(stake*opp.pay) : -stake;
+  cr.balance=(cr.balance||0)+usd;
+  cr.wager=cr.wager||{n:0, won:0, usd:0}; cr.wager.n++; if(won) cr.wager.won++; cr.wager.usd+=usd;
+  CC_WAGER_LAST={day:careerToday(), won, a, b, usd, name:opp.name};
+}
+function ccWagerGo(){
+  if(ccWagersToday()>=CC_WAGER_DAY || !(Math.min(CC_WAGER_PICK.stake, ccWagerStakeMax())>0)) return false;
+  const r=careerDoAct('wager'); careerSave(); careerRenderHub('train'); return !!r;
+}
+function ccWagerTileHTML(){
+  if(!CAREER || !CAREER.career || ccMpOn()) return '';
+  const T=L(), cr=CAREER.career, act=CC_DAY_ACTS.find(x=>x.id==='wager'); if(!act) return '';
+  const opps=ccWagerOpps(), max=ccWagerStakeMax(), P=CC_WAGER_PICK;
+  if(P.stake>max) P.stake=CC_WAGER_STAKES.filter(s=>s<=max).pop()||0;
+  const full=ccWagersToday()>=CC_WAGER_DAY, pre=!!ccPreEvent(), broke=!(P.stake>0);
+  const can=!full && !pre && !broke && careerEnergy()>=act.energy && !careerDayClosed();
+  const sel=opps[P.opp]||opps[1];
+  const oppB=opps.map((o, i)=>'<button type="button" class="wg-opp'+(i===P.opp ? ' on' : '')+'" aria-pressed="'+(i===P.opp)+'" onclick="ccWagerSet(\'opp\','+i+')">'+
+    '<b>'+(o.nat ? flagImg(o.nat, 14)+' ' : '')+esc(o.name)+'</b><em>'+esc(T.wgOpp(o.ovr, Math.round(ccWagerSeriesP(ccWagerRoundP(o))*100)))+'</em><i>'+esc(T.wgPay(o.pay))+'</i></button>').join('');
+  const stakeB=CC_WAGER_STAKES.map(s=>'<button type="button" class="wg-st'+(s===P.stake ? ' on' : '')+'" aria-pressed="'+(s===P.stake)+'"'+(s<=max ? '' : ' disabled')+' onclick="ccWagerSet(\'stake\','+s+')">$'+ccNum(s)+'</button>').join('');
+  const last=CC_WAGER_LAST && CC_WAGER_LAST.day===careerToday() ? '<p class="mg-note wg-last'+(CC_WAGER_LAST.won ? ' won' : '')+'">'+esc(T.wgDone(CC_WAGER_LAST.name, CC_WAGER_LAST.a, CC_WAGER_LAST.b, (CC_WAGER_LAST.usd>=0 ? '+' : '−')+'$'+ccNum(Math.abs(CC_WAGER_LAST.usd))))+'</p>' : '';
+  const win=Math.round(P.stake*sel.pay);
+  return '<div class="ch-tile cc-wager"><h4>'+esc(T.wgTitle)+'</h4><p class="yt-sub">'+esc(T.wgNote)+'</p>'+last+
+    '<div class="wg-opps">'+oppB+'</div><div class="wg-stakes"><span>'+esc(T.wgStake)+'</span>'+stakeB+'</div>'+
+    '<button class="ch-play"'+(can ? '' : ' disabled')+' onclick="ccWagerGo()">'+esc(full ? T.wgLimit : pre ? T.crNotTourDay : broke ? T.wgBroke : T.wgBtn(ccNum(P.stake), ccNum(win), act.energy))+'</button>'+
+    (cr.wager && cr.wager.n ? '<p class="yt-sub">'+esc(T.wgTotal(cr.wager.n, cr.wager.won, (cr.wager.usd>=0 ? '+' : '−')+'$'+ccNum(Math.abs(cr.wager.usd))))+'</p>' : '')+'</div>';
+}
+Object.assign(I18N.ru, {ccActwager:'1v1 на деньги', wgTitle:'1v1 на деньги', wgNote:'Серия до трёх раундов на ставку. Слабый соперник платит меньше ставки, сильный больше. До трёх серий в день.',
+  wgAnon:'Игрок лестницы', wgOpp:(o, p)=>'рейтинг '+o+' · шанс '+p+'%', wgPay:m=>'выигрыш ×'+m, wgStake:'Ставка', wgLimit:'На сегодня хватит', wgBroke:'Нет денег на ставку',
+  wgBtn:(s, w, e)=>'Играть · ставка $'+s+' · выигрыш $'+w+' · '+e+'⚡', wgDone:(n, a, b, u)=>n+': '+a+':'+b+' · '+u, wgTotal:(n, w, u)=>'Всего серий: '+n+' · побед: '+w+' · итог '+u});
+Object.assign(I18N.en, {ccActwager:'1v1 wager', wgTitle:'1v1 for money', wgNote:'A series to three rounds for a stake. A weaker opponent pays less than the stake, a stronger one more. Up to three series a day.',
+  wgAnon:'Ladder player', wgOpp:(o, p)=>'rating '+o+' · chance '+p+'%', wgPay:m=>'win ×'+m, wgStake:'Stake', wgLimit:'Enough for today', wgBroke:'No money for a stake',
+  wgBtn:(s, w, e)=>'Play · stake $'+s+' · win $'+w+' · '+e+'⚡', wgDone:(n, a, b, u)=>n+': '+a+':'+b+' · '+u, wgTotal:(n, w, u)=>'Series: '+n+' · won: '+w+' · total '+u});
+['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) Object.keys(I18N.en).filter(k=>/^wg[A-Z]|^ccActwager$/.test(k)).forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });

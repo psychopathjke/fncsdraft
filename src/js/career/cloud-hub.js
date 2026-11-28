@@ -4511,6 +4511,8 @@ const CC_DAY_ACTS=[
   {id:'lesson', energy:20, gain:{}, side:true, lesson:true},
   {id:'mentor', energy:20, gain:{}, side:true, mentor:true},
   {id:'patch', energy:20, gain:{}, side:true, patch:true},
+  // 1v1 на деньги (ccWagerTileHTML): своя плитка во вкладке «Тренировка», полшага клатча за серию.
+  {id:'wager', energy:25, gain:{clu:ccStep('clu')/2}, side:true, wager:true},
   // Разминка перед турниром: только в день турнира, форма на вечер (ccPreEvent, CC_WARM_FORM).
   {id:'warm',   energy:15, gain:{}, warm:true},
   /* Discord-тусовка (его «да» на план 21.11, ccCrewHTML): не кнопки дня, а действия из Discord, поэтому в панели дня

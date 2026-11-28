@@ -976,6 +976,7 @@ function careerDoAct(id){
   // Тильт снимают отдых, разговор, войс и игра с друзьями (ccTiltAfterNight).
   if(act.rest || act.talk || act.voice || act.crew) ccTiltClear();
   if(act.lesson) ccLessonRun();
+  if(act.wager) ccWagerRun();
   if(act.mentor) ccMentorRun();
   if(act.patch) ccPatchAdapt();
   // The same taper the cup's own growth uses. Without it training ran at full
