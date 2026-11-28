@@ -6797,11 +6797,14 @@ function ccNevToday(){
   if(!ccNevOn()) return null;
   const cr=CAREER.career, day=careerToday();
   if(cr.nev && cr.nev.day===day) return cr.nev;
-  /* Одно событие на сезон: каждый вечер оно приедалось бы так же, как вопросы в матче. Какой по счёту турнирный
+  /* Одно событие на сезон Fortnite (сезон дня, ccSeasonNumOn; год карьеры это глава, в ней несколько сезонов):
+     каждый вечер оно приедалось бы так же, как вопросы в матче. Какой по счёту турнирный
      день сезона его принесёт (с первого по четвёртый), решает счёт от ника и сезона; дни считаются по одному. */
   const nick=(CAREER.player && CAREER.player.nick)||'';
   let ns=cr.nevSeason;
-  if(!ns || ns.season!==cr.season) ns=cr.nevSeason={season:cr.season, wait:Math.abs(ccHashStr('nevs|'+cr.season+'|'+nick))%4, seen:null, fired:false};
+  // Номер сезона сквозной, сезон через Новый год остаётся одним; дни без сезона в календаре считаются по году.
+  const sn=(()=>{ try{ const n=ccSeasonNumOn(day); return n ? 's'+n : 'y'+String(day).slice(0, 4); }catch(e){ return 'y'+cr.season; } })();
+  if(!ns || ns.season!==sn) ns=cr.nevSeason={season:sn, wait:Math.abs(ccHashStr('nevs|'+sn+'|'+nick))%4, seen:null, fired:false};
   if(ns.fired) return null;
   if(ns.seen!==day){ if(ns.seen!=null) ns.wait--; ns.seen=day; }
   if(ns.wait>0) return null;
