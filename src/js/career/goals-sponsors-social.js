@@ -2051,7 +2051,7 @@ const CC_POST_BY={
   ccPostHosted:'you',
   // Свой клуб говорит своим гербом (by), подписка и SAC — свои строки. Ключи с 11.09,
   // ловил check-career-feed.
-  ccNewsClubAcad:'by', ccNewsClubBuy:'by', ccNewsClubFound:'by', ccNewsClubLeft:'by', ccNewsClubSign:'by',
+  ccNewsClubAcad:'by', ccNewsClubBuy:'by', ccNewsClubBought:'by', ccNewsClubFound:'by', ccNewsClubLeft:'by', ccNewsClubSign:'by',
   ccNewsClubSold:'by', ccNewsClubSour:'by', ccNewsClubUnpaid:'by', ccNewsClubUp:'by', ccNewsClubWant:'by',
   ccNewsSacPay:'you', ccNewsTwSubbed:'you', ccNewsClubClosed:'by',
   ccNewsLeftOrg:'press',
