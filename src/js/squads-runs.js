@@ -3526,7 +3526,7 @@ async function revealStandings(shell, ranked, you, cut, maxRows, qualifiedSet, p
   const wrap=document.createElement('div');
   wrap.style.marginTop='8px';
   wrap.innerHTML=`<div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-dim);margin-bottom:4px;">${L().stageTableTitle}</div>
-    <div class="lobby-wrap" style="max-height:340px;overflow-y:auto;">
+    <div class="lobby-wrap stage-tbl" style="max-height:340px;overflow-y:auto;">
       <table class="lobby-table">
         <thead><tr><th class="num">#</th><th>${L().stageTableTeam}</th><th>${L().stageTableRegion}</th>
           ${showRegion?`<th class="num">${L().regionResultHeader}</th>`:''}

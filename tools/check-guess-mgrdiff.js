@@ -1,0 +1,81 @@
+// «Угадай игрока» (#guess) и сложность менеджера.
+//   node tools/check-guess-mgrdiff.js
+const fs = require('fs'), os = require('os'), path = require('path');
+const { execFileSync } = require('child_process');
+const ROOT = path.resolve(__dirname, '..');
+const CHROME = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(p => p && fs.existsSync(p));
+if (!CHROME) throw new Error('Chrome not found');
+const BOOT = `<pre id="__out" style="display:none"></pre><script>
+window.addEventListener("load", function(){ setTimeout(async function(){
+  const out={fails:[], errs:[]}; window.addEventListener('error', e=>out.errs.push(String(e.message)));
+  const check=(n, ok, d)=>{ if(!ok) out.fails.push(n+(d?': '+d:'')); };
+  const wait=ms=>new Promise(r=>setTimeout(r, ms));
+  try{
+    // ---- Угадай игрока.
+    localStorage.removeItem('fncsdraft_guess');
+    const pool=gpPool(); check('пул', pool.length>400, pool.length);
+    check('ответ дня один', gpAnswer('2026-11-28')===gpAnswer('2026-11-28') && !!gpAnswer('2026-11-28').photo, gpAnswer('2026-11-28').name+' / '+gpAnswer('2026-11-29').name+' / '+gpAnswer('2026-11-30').name);
+    gpOpen(); check('экран', document.querySelector('.screen.active').id==='screen-guess');
+    check('поле ввода', !!document.getElementById('gpIn'));
+    const a=GP.ans, wrong=pool.filter(r=>r!==a).slice(0,3);
+    document.getElementById('gpIn').value='bug'; gpSuggest(); check('подсказки', document.querySelectorAll('#gpSug button').length>0, document.querySelectorAll('#gpSug button').length);
+    gpGuess(wrong[0].k); gpGuess(wrong[0].k); check('повтор не считается', GP.g.length===1);
+    check('шесть ячеек', document.querySelectorAll('.gp-row .gp-cell').length===6);
+    gpGuess(wrong[1].k); gpGuess(a.k);
+    check('угадал', GP.done===1 && !!document.querySelector('.gp-end') && !document.getElementById('gpIn'));
+    let s=gpLoad(); check('серия 1', s.streak===1 && s.wins===1 && s.played===1 && s.done===1, JSON.stringify(s));
+    gpGuess(wrong[2].k); check('после конца не принимает', GP.g.length===3);
+    gpOpen(); check('день восстановился', GP.done===1 && GP.g.length===3);
+    gpOpen(true); check('тренировка', GP.free && !GP.done && GP.g.length===0);
+    for(const r of pool.filter(r=>r!==GP.ans).slice(0,8)) gpGuess(r.k);
+    check('8 мимо = конец', GP.done===2 && GP.g.length===8); s=gpLoad(); check('тренировка серию не трогает', s.streak===1 && s.played===1);
+    // вчерашняя победа продолжает серию
+    s.day='2026-01-01'; s.last=new Date(Date.now()-864e5).toISOString().slice(0,10); s.done=1; gpSave(s); gpOpen(); gpGuess(GP.ans.k); check('серия 2', gpLoad().streak===2, gpLoad().streak);
+    ['ru','en','fr','it','pt'].forEach(lg=>['gpLink','gpTitle','gpCols','gpLegend','gpWin','gpStreak','gpTry','gpDayNo','gpHint'].forEach(k=>{ if(I18N[lg][k]==null) check(lg+' '+k, false); }));
+    check('ссылка на главной', !!document.querySelector('.hero-about a[href="#guess"]'));
+    gpHome(); check('домой', document.querySelector('.screen.active').id==='screen-mode');
+    check('без длинных тире', !(/[—–]/.test(JSON.stringify(['ru','en','fr','it','pt'].map(l=>Object.keys(I18N[l]).filter(k=>/^gp/.test(k)).map(k=>String(I18N[l][k])))))));
+    
+    // ---- Сложность менеджера.
+    Object.keys(localStorage).filter(k=>/^fncsdraft_manager/.test(k)).forEach(k=>localStorage.removeItem(k));
+    setLang('ru');
+    const run=async id=>{
+      Object.keys(localStorage).filter(k=>/^fncsdraft_manager/.test(k)).forEach(k=>localStorage.removeItem(k));
+      mgrStart(); await wait(300);
+      if(!document.querySelector('.mg-newopts')){ try{ mgrOpenNew(); }catch(e){} await wait(200); }
+      MGR_NEW_DIFF=id; mgrOpenNew(); await wait(200);
+      const row=[...document.querySelectorAll('.mg-newopts .mg-mrow')][0];
+      const o={id, rowBtns:row ? row.querySelectorAll('.mg-seg button').length : 0, on:row && (row.querySelector('button.on')||{}).textContent, note:row && row.querySelector('.mg-seg+small') && row.querySelector('.mg-seg+small').textContent};
+      mgrTake(0); await wait(300);
+      o.diff=MGR.diff; o.club=MGR.club.name; o.cash=MGR.club.cash; o.transfer=MGR.club.transfer; o.sp=mgrSponsorBase();
+      const c0=mgrConf(); mgrConfAdd(5); o.up=mgrConf()-c0; mgrConfAdd(-4); o.down=mgrConf()-c0-o.up; mgrConfAdd(1); o.one=mgrConf()-c0-o.up-o.down;
+      o.sub=(document.querySelector('#mgWho .ch-sub')||{}).textContent;
+      mgrSave(); const raw=localStorage.getItem('fncsdraft_manager'); o.saved=!!raw;
+      return o;
+    };
+    const R={easy:await run('easy'), pro:await run('pro'), legend:await run('legend')};
+    check('касса ниже', R.pro.cash<R.easy.cash && R.legend.cash<R.pro.cash);
+    check('спонсор ниже', R.pro.sp<R.easy.sp && R.legend.sp<R.pro.sp);
+    check('доверие', R.easy.up===5 && R.easy.down===-4 && R.pro.up===4 && R.pro.down===-5 && R.legend.up===3 && R.legend.down===-6 && R.legend.one===1);
+    // старый сейв без поля = лёгкая
+    delete MGR.diff; check('старый сейв лёгкая', mgrDiff().id==='easy');
+    
+    check('строка сложности на экране', R.pro.rowBtns===3 && !!R.pro.note && /Про/.test(R.pro.sub||''), JSON.stringify([R.pro.rowBtns, R.pro.sub]));
+    
+  }catch(e){ out.fails.push('ERR '+(e && e.stack || e)); }
+  document.getElementById('__out').textContent='BEGIN'+encodeURIComponent(JSON.stringify(out))+'END';
+}, 800); });<\/script>`;
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'guess-')), tmp = path.join(dir, 'index.html');
+fs.writeFileSync(tmp, '<base href="file:///' + ROOT.split(path.sep).join('/') + '/">' + fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace('</body>', BOOT + '</body>'));
+let dom;
+try {
+  dom = execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--no-sandbox', '--allow-file-access-from-files', '--user-data-dir=' + path.join(dir, 'prof'),
+    '--virtual-time-budget=60000', '--dump-dom', 'file:///' + tmp.split(path.sep).join('/')], { maxBuffer: 1 << 30, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+} finally { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) {} }
+const m = dom.match(/BEGIN([\w%\-.!~*'()]*)END/);
+if (!m) { console.error('no output'); process.exit(2); }
+const out = JSON.parse(decodeURIComponent(m[1]));
+if (out.errs.length) out.fails.push('ошибки страницы: ' + out.errs.join(' | '));
+if (out.fails.length) { out.fails.forEach(f => console.log('FAIL ' + f)); process.exit(1); }
+console.log('OK угадай игрока: день, серия, тренировка; сложность менеджера: касса, спонсоры, доверие');

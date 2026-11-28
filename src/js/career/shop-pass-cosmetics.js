@@ -1148,7 +1148,7 @@ function ccSacPickClose(){ const el=document.getElementById('ccSacModal'); if(el
 function ccSacTileHTML(){
   const T=L(), s=CAREER.sac, own=ccSacOwnOn();
   return '<div class="cc-sac"><span><em>'+esc(T.ccSacTitle||'Support a Creator')+'</em>'+
-    (s ? '<b>'+esc(s.code)+'</b><small>'+esc(T.ccSacGiven ? T.ccSacGiven(ccNum(s.vb||0)) : (s.vb||0)+' V-Bucks')+'</small>' : '<b>—</b>')+'</span>'+
+    (s ? '<b>'+esc(s.code)+'</b><small>'+esc(T.ccSacGiven ? T.ccSacGiven(ccNum(s.vb||0)) : (s.vb||0)+' V-Bucks')+'</small>' : '<b>-</b>')+'</span>'+
     '<button onclick="ccSacPickOpen()">'+esc(s ? (T.ccSacChange||'Change') : (T.ccSacEnter||'Enter code'))+'</button>'+
     '<span class="cc-sac-own"><em>'+esc(T.ccSacOwn||'Your code')+'</em>'+(ccSacOwnCode()
       ? '<b>'+esc(ccSacOwnCode())+'</b><small>'+esc(T.ccSacOwnPay ? T.ccSacOwnPay(ccNum(Math.round(careerReach()*CC_SAC_RATE*ccSacPromoMul(ccMonthKey()))))  : '')+
@@ -1289,7 +1289,7 @@ function ccFnShopHTML(){
   const sacLine='<div class="cc-fn-sacline">'+esc(T.ccFnSacSup||'Creator supported')+': <b>'+esc(sac ? sac.code : (T.ccFnSacNone||'None'))+'</b></div>';
   if(old) top=sacLine+top;
   const foot=old ? '<p class="cc-fn-note">'+esc(T.ccFnNote||'')+'</p>'
-    : (era.v==='d' ? sacLine :'<div class="cc-fn-foot"><span>'+esc(T.ccSacTitle||'Support a Creator')+': '+esc(sac ? sac.code : '—')+'</span><span>'+esc(T.ccFnTomorrow)+'</span></div>');
+    : (era.v==='d' ? sacLine :'<div class="cc-fn-foot"><span>'+esc(T.ccSacTitle||'Support a Creator')+': '+esc(sac ? sac.code : '-')+'</span><span>'+esc(T.ccFnTomorrow)+'</span></div>');
   const grid='<div class="ch-tile cc-fn-shop cc-fs-'+era.v+(era.noRar ? ' norar' : '')+'"><h4><span class="cc-fn-ttl">'+esc(T.ccFnShopH(ccHdrDate(day)))+'</span>'+
     ' <span class="cc-fn-era">'+esc(T.ccFnEra(era.ch))+'</span></h4>'+(list.length ? ccFnBuyAllHTML() : '')+
     (list.length ? top+body+foot : '<div class="ch-empty">'+esc(T.ccFnEmpty)+'</div>')+'</div>';

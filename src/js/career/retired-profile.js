@@ -368,11 +368,11 @@ function ccMeHTML(){
   let streak=0; { let d=dailyDay(); if(!days[d]) d=ccAddDays(d, -1); while(days[d] && days[d].place){ streak++; d=ccAddDays(d, -1); } }
   // Драфт и достижения.
   const hist=loadHistory(), ach=loadAchievements();
-  const gradeOrder='SABCD', bestGrade=hist.map(h=>h.grade).filter(Boolean).sort((a,b)=>gradeOrder.indexOf(a)-gradeOrder.indexOf(b))[0]||'—';
+  const gradeOrder='SABCD', bestGrade=hist.map(h=>h.grade).filter(Boolean).sort((a,b)=>gradeOrder.indexOf(a)-gradeOrder.indexOf(b))[0]||'-';
   const placed=hist.filter(h=>h.place!=null);
   // Ник и аватар: свой профиль (fncsdraft_profile) первым, потом первая карьера и ник драфта дня.
   const prof=ccMeProf(), E=CC_ME_EDIT;
-  const nick=(E ? E.nick : prof.nick) || (cars[0] && cars[0][1].nick) || dailyNick() || '—';
+  const nick=(E ? E.nick : prof.nick) || (cars[0] && cars[0][1].nick) || dailyNick() || '?';
   let ph=E ? ccMeAvaURL(E) : ccMeAvaURL(prof);
   if(!ph){ try{ ph=CAREER && careerCard() ? photoURL(careerCard()) : null; }catch(e){ ph=null; } }
   /* Два отдельных набора (30.10, его «отдельные достижения для карьеры и отдельные для драфта»): карьера — c_*;
@@ -436,7 +436,7 @@ function ccMeHTML(){
       calHTML
     : '<div class="ch-empty">'+esc(T.none)+'</div>';
   const draftHTML=hist.length ? '<div class="me-sts">'+stat(hist.length, T.runs)+stat(placed.filter(h=>h.place===1).length, T.wins)+
-      stat(placed.length ? '#'+Math.min.apply(null, placed.map(h=>h.place)) : '—', T.bestPlace)+stat(bestGrade, T.bestGrade)+
+      stat(placed.length ? '#'+Math.min.apply(null, placed.map(h=>h.place)) : '-', T.bestPlace)+stat(bestGrade, T.bestGrade)+
       stat(hist.filter(h=>h.championMajor).length, T.majors)+'</div>' : '<div class="ch-empty">'+esc(T.none)+'</div>';
   const achHTML='<div class="me-ach">'+ACHIEVEMENTS.map(a=>'<div class="achv-card '+(ach.has(a.id) ? 'unlocked' : 'locked')+'"><div class="achv-icon">'+a.icon+'</div><div><div class="achv-title">'+
       (L()['achv_'+a.id+'_title']||a.id)+'</div><div class="achv-desc">'+(L()['achv_'+a.id+'_desc']||'')+'</div></div></div>').join('')+'</div>';

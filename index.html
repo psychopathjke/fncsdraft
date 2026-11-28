@@ -769,6 +769,29 @@
 .hl-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px;}
 @media (max-width:420px){.hl-ph{width:64px;height:64px;font-size:26px;}.hl-pair{gap:6px;}.hl-card{padding:12px 6px;}.hl-nm{font-size:14px;}}
 /* За всё время: карточки одной высоты, фраза «у X … призовых» внутри карточек, как у сайтов higher/lower. */
+/* Угадай игрока: поле с подсказками ников и строки по шесть ячеек. */
+.gp-in{position:relative;margin:4px 0 14px;}
+.gp-in input{width:100%;box-sizing:border-box;min-height:48px;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:16px;}
+.gp-in input:focus-visible{outline:2px solid var(--go,#ffdd00);outline-offset:2px;}
+.gp-sug{position:absolute;left:0;right:0;top:100%;z-index:5;margin-top:4px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:#101a3a;max-height:320px;overflow-y:auto;}
+.gp-sug:empty{display:none;}
+.gp-sug p{margin:0;padding:12px 14px;font-size:14px;opacity:.65;}
+.gp-sug button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:10px 14px;border:0;border-bottom:1px solid rgba(255,255,255,.08);background:none;color:inherit;font:inherit;font-size:15px;text-align:left;cursor:pointer;}
+.gp-sug button:last-child{border-bottom:0;}
+.gp-sug button:hover,.gp-sug button:focus-visible{background:rgba(255,255,255,.1);outline:none;}
+.gp-head,.gp-cells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;}
+.gp-head span{font-size:10px;line-height:1.2;text-transform:uppercase;letter-spacing:.3px;opacity:.6;text-align:center;align-self:end;overflow-wrap:anywhere;}
+.gp-row{margin-top:10px;}
+.gp-row>b{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:14px;}
+.gp-ph{width:24px;height:24px;border-radius:50%;object-fit:cover;}
+.gp-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:42px;padding:2px;border-radius:8px;background:rgba(255,255,255,.07);font-size:12px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.gp-cell.ok{background:#1f9d55;color:#fff;}
+.gp-cell.near{background:#d9a514;color:#111;}
+.gp-cell.na{opacity:.5;}
+.gp-legend{margin:12px 0 0;font-size:12px;opacity:.6;}
+.gp-end{margin:0 0 16px;padding:16px;border-radius:14px;background:rgba(255,255,255,.05);}
+.gp-face{width:84px;height:84px;border-radius:50%;object-fit:cover;}
+.gp-next{font-size:12px;opacity:.6;}
 .hl-wrap.hl-big{max-width:760px;}
 .hl-big .hl-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.05);}
 .hl-big .hl-tab{border:0;border-radius:9px;min-height:40px;padding:6px 4px;}
@@ -10738,6 +10761,45 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
     #screen-career-hub .ch-tab.on{background:rgba(255,214,0,.16) !important;color:#ffd600 !important;}
     #screen-career-hub{padding-bottom:calc(86px + env(safe-area-inset-bottom)) !important;}
   }
+  /* Телефон: шесть вкладок карьеры влезают в ширину без прокрутки (минимум 68 px на вкладку давал 444 px на 430).
+     В менеджере вкладок восемь, там панель листается, активную подводит mgrTabsReveal. */
+  @media (max-width:700px){
+    #screen-career-hub .ch-tab,#screen-manager#screen-manager .ch-tab{flex:1 0 auto !important;min-width:44px !important;padding:6px 4px !important;}
+    .ch-grp-tabs{flex-wrap:wrap;justify-content:center;overflow:visible;}
+    /* Шапка клуба: герб с названием и рейтинг делят строку, полосы и касса вторую; ничего не уходит за край. */
+    #screen-manager #mgTop .ch-who{flex:1 1 0;min-width:0;padding:10px 12px;}
+    #screen-manager #mgTop .ch-who>div{min-width:0;}
+    #screen-manager #mgTop .ch-sub{max-width:none;}
+    #screen-manager #mgTop .ch-ovr{flex:none;padding:0 12px 0 18px;font-size:26px;}
+    #screen-manager #mgTop .ch-ovr-side small{white-space:normal;max-width:62px;line-height:1.1;font-size:9px;}
+    #screen-manager #mgTop .ch-purse-now{flex:1 1 0;min-width:0;gap:10px;padding:8px 12px;}
+    #screen-manager #mgTop .ch-purse-now .ch-en{flex:1 1 0;min-width:0;}
+    #screen-manager #mgTop .ch-purse-now .ch-en em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    #screen-manager #mgTop .ch-purse-now .ch-en-bar{flex:1 1 auto;min-width:0;width:auto;}
+    #screen-manager #mgTop #mgPurse{flex:none;padding:8px 12px;}
+    #screen-manager .mfc-play-ev .mfc-play-r,#screen-manager .mfc-play-ev .mfc-play-main{width:100%;max-width:none;}
+    #screen-manager .mfc-play-ev .mfc-play-main button{flex:1 1 0;min-width:0;padding-left:8px;padding-right:8px;white-space:nowrap;}
+    /* Рынок: кнопки строки игрока уходят под его имя. */
+    #screen-manager .mg-clubs .mg-club{flex-wrap:wrap;}
+    #screen-manager .mg-clubs .mg-club .mg-cname{flex:1 1 60%;}
+    #screen-manager .mg-clubs .mg-club .mg-take{flex:1 1 auto;}
+    .mgm-filters .mgm-fold>summary{display:inline-flex;}
+    #screen-manager .mfc-play-ev .mfc-play-main{flex-direction:column;}
+    /* Таблица этапа: место, состав, киллы и очки; остальные колонки на узком экране прячутся. */
+    .lobby-wrap.stage-tbl tr>:nth-child(n+3):nth-last-child(n+3){display:none;}
+    .lobby-wrap.stage-tbl .lobby-table{min-width:0;}
+    .lobby-wrap.stage-tbl .lobby-table td:nth-child(2){overflow-wrap:anywhere;}
+    .lobby-wrap.stage-tbl .lobby-table td:first-child{white-space:nowrap;width:auto;}
+  }
+  .mgm-fold{flex:1 1 100%;}
+  .mgm-fold>summary{display:none;list-style:none;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.06);font-size:13px;font-weight:700;cursor:pointer;}
+  .mgm-fold>summary::-webkit-details-marker{display:none;}
+  .mgm-fold>summary::after{content:'▾';opacity:.7;}
+  .mgm-fold[open]>summary::after{content:'▴';}
+  .mgm-fold>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .mgm-fold[open]>summary+div{margin-top:8px;}
+  @media (min-width:701px){ .mgm-fold>summary+div{margin-top:0;} }
 
   /* Экран создания карьеры в стиле карьеры и сайта (28.10, его «изменить дизайн выбора игроков, там же другой,
      чем от карьеры и от сайта»). Список карточек был белыми строками с чёрным рейтингом, чипы — бирюзовыми
@@ -11105,7 +11167,7 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
      в index.html только точки врезки. ?v= — тот же кэш-предохранитель, что и
      у соседей: поменял mp.js — переставь хеш, иначе браузер возьмёт старый
      файл и разойдётся с напарником. -->
-<script src="mp.js?v=3a25fa75"></script>
+<script src="mp.js?v=c307fe11"></script>
 <!-- Дополнительные реплики лички и реплаев (tools/build-lines-more.js), грузятся после страницы. -->
 <script src="lines-more.js?v=5aebca09" defer></script>
 <!-- lz-string 1.5.0 (MIT, (c) 2013 pieroxy) — сжатие сейва карьеры, когда браузеру не хватает места (Safari: 5 МБ на сайт). -->
@@ -11209,7 +11271,7 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
             <button class="cstrip-btn cstrip-btn-code" id="cstripCode" type="button" onclick="careerMpJoinNew()" data-i18n="ccMpEnter"></button>
           </span>
         </div>
-        <div class="hero-about"><a href="about.html"><span data-i18n="aboutLink"></span></a><a href="/players"><span data-i18n="playersLink"></span></a><a href="#hl" onclick="event.preventDefault();hlOpen()"><span data-i18n="hlLink"></span></a></div>
+        <div class="hero-about"><a href="about.html"><span data-i18n="aboutLink"></span></a><a href="/players"><span data-i18n="playersLink"></span></a><a href="#hl" onclick="event.preventDefault();hlOpen()"><span data-i18n="hlLink"></span></a><a href="#guess" onclick="event.preventDefault();gpOpen()"><span data-i18n="gpLink"></span></a></div>
         <div class="hero-cta">
           <button class="hero-btn hero-btn-go" type="button" onclick="careerStart()"><span data-i18n="heroCareer"></span></button>
           <button class="hero-btn hero-btn-alt hero-mgr-btn" type="button" onclick="mgrStart()"><span id="mgCareerBtn" data-i18n="hmMgrCareer"></span></button>
@@ -112920,7 +112982,7 @@ async function revealStandings(shell, ranked, you, cut, maxRows, qualifiedSet, p
   const wrap=document.createElement('div');
   wrap.style.marginTop='8px';
   wrap.innerHTML=`<div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-dim);margin-bottom:4px;">${L().stageTableTitle}</div>
-    <div class="lobby-wrap" style="max-height:340px;overflow-y:auto;">
+    <div class="lobby-wrap stage-tbl" style="max-height:340px;overflow-y:auto;">
       <table class="lobby-table">
         <thead><tr><th class="num">#</th><th>${L().stageTableTeam}</th><th>${L().stageTableRegion}</th>
           ${showRegion?`<th class="num">${L().regionResultHeader}</th>`:''}
@@ -124398,7 +124460,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='4f5b8a79';
+const CC_BUILD='e0988fce';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
@@ -126172,6 +126234,12 @@ function ccRaceMxSpots(v, path, out){
   else if(v && typeof v==='object') Object.keys(v).forEach(k=>{ if(path.length<60) ccRaceMxSpots(v[k], path+'.'+k, out); });
   return out;
 }
+/* Запись старшего, не взятая при книге (CC_RACE_MX_HIS), и записи, оставленные своими на этот вечер (CC_RACE_MX_OWN):
+   хит и финал по своей записи играются врозь (ccRaceMxApart). */
+let CC_RACE_MX_OWN={}, CC_RACE_MX_HIS={};
+function ccRaceMxTake(k, m, o){
+  CC_RACE_MX[k].forEach(p=>{ if(o[p]==null && p!=='heats' && p!=='surgeTop' && p!=='reboot') return; m[p]=o[p]==null ? o[p] : JSON.parse(JSON.stringify(o[p])); });
+}
 function ccRaceMxApply(mx){
   if(!mx || typeof mx!=='object') return;
   ccRaceMxList().forEach(([k, id, m])=>{
@@ -126180,10 +126248,23 @@ function ccRaceMxApply(mx){
     const own={}; CC_RACE_MX[k].forEach(p=>{ own[p]=m[p]; });
     const pick=x=>({heats:x.heats, semi:x.semi});
     const his=ccRaceMxSpots(pick(o), '', []);
-    if(ccRaceMxSpots(pick(own), '', []).some(p=>his.indexOf(p)<0)) return;
-    if(m.youKey && m.series && m.series[m.youKey]!=null && !(o.series && o.series[m.youKey]!=null)) return;
-    CC_RACE_MX[k].forEach(p=>{ if(o[p]==null && p!=='heats' && p!=='surgeTop' && p!=='reboot') return; m[p]=o[p]; });
+    if(ccRaceMxSpots(pick(own), '', []).some(p=>his.indexOf(p)<0)){ CC_RACE_MX_HIS[k+'|'+id]=o; return; }
+    if(m.youKey && m.series && m.series[m.youKey]!=null && !(o.series && o.series[m.youKey]!=null)){ CC_RACE_MX_HIS[k+'|'+id]=o; return; }
+    ccRaceMxTake(k, m, o);
   });
+}
+/* Вечер хита или финала: запись старшего, не взятая при книге, примеряется к этой стадии. Я в ней есть - она берётся
+   целиком, и поле у всех одно. Меня нет - играю по своей, врозь; старший видит то же самое (меня нет в его списке)
+   и тоже уходит врозь. Решать по одному своему отказу нельзя: прогон 2020, финал 31.10 - ведомый ушёл врозь, а старший,
+   у которого он был в финале, ждал его ответов. */
+function ccRaceMxStage(key, k, m, rowsOf){
+  if(typeof ccRaceLock!=='function' || !ccRaceLock()) return;
+  const o=CC_RACE_MX_HIS[key]; if(!o) return;
+  delete CC_RACE_MX_HIS[key];
+  let rows=null;
+  try{ const t=Object.assign({}, m); t.q=JSON.parse(JSON.stringify(m.q||{})); ccRaceMxTake(k, t, o); rows=rowsOf(t); }catch(e){ rows=null; }
+  if(rows && ccSeedHasMe(rows)) ccRaceMxTake(k, m, o);
+  else CC_RACE_MX_OWN[key]=true;
 }
 function ccRaceWorldPack(){
   /* ТРОЙКИ ГОДА — ДО КНИГИ. Посев третьих (careerPools, cr.triosSeeded) идёт при первой сборке пула,
@@ -126375,7 +126456,19 @@ function ccTeamWorldAskOn(){
    при одинаковом пуле, а в книге на этом месте стояло 'world' против 'lob~'.
    Список вечера знает сервер (st.evening.room) и присылает его со стартом (who). Старший —
    наименьший адрес в нём, одинаково у всех. Старого воркера (who нет) держим прежним путём. */
+/* Хит или финал Мейджора в гонке: играю по своей записи (меня нет в записи старшего, потому что хвост недели я
+   играл один), или кого-то из комнаты нет в моём списке. Поля тогда разные, и вечер играется врозь у всех, а не двумя
+   разными турнирами в одной комнате (ночной прогон 26.11, 2019-12-08 Heat 2: 25 строк из 25). */
+function ccRaceMxApart(key, rows){
+  if(typeof ccRaceLock!=='function' || !ccRaceLock()) return false;
+  const has=k=>(rows||[]).some(r=>Array.isArray(r) && r.some(x=>hKey(typeof x==='string' ? x : (x && x.h) || '')===k));
+  const room=(typeof ccRaceNightRoom==='function') ? ccRaceNightRoom() : [];
+  if(!CC_RACE_MX_OWN[key] && !room.some(p=>p && p.card && !has(hKey(p.card)))) return false;
+  ccRaceNightApart();
+  return true;
+}
 function ccRaceWorldSync(n, who){
+  CC_RACE_MX_OWN={}; CC_RACE_MX_HIS={};
   if(typeof ccRaceLock!=='function' || !ccRaceLock() || typeof MP==='undefined' || !MP.act) return Promise.resolve(false);
   const me=careerCard(); if(!me) return Promise.resolve(false);
   let lead, leadId=null;
@@ -159751,7 +159844,7 @@ function ccSacPickClose(){ const el=document.getElementById('ccSacModal'); if(el
 function ccSacTileHTML(){
   const T=L(), s=CAREER.sac, own=ccSacOwnOn();
   return '<div class="cc-sac"><span><em>'+esc(T.ccSacTitle||'Support a Creator')+'</em>'+
-    (s ? '<b>'+esc(s.code)+'</b><small>'+esc(T.ccSacGiven ? T.ccSacGiven(ccNum(s.vb||0)) : (s.vb||0)+' V-Bucks')+'</small>' : '<b>—</b>')+'</span>'+
+    (s ? '<b>'+esc(s.code)+'</b><small>'+esc(T.ccSacGiven ? T.ccSacGiven(ccNum(s.vb||0)) : (s.vb||0)+' V-Bucks')+'</small>' : '<b>-</b>')+'</span>'+
     '<button onclick="ccSacPickOpen()">'+esc(s ? (T.ccSacChange||'Change') : (T.ccSacEnter||'Enter code'))+'</button>'+
     '<span class="cc-sac-own"><em>'+esc(T.ccSacOwn||'Your code')+'</em>'+(ccSacOwnCode()
       ? '<b>'+esc(ccSacOwnCode())+'</b><small>'+esc(T.ccSacOwnPay ? T.ccSacOwnPay(ccNum(Math.round(careerReach()*CC_SAC_RATE*ccSacPromoMul(ccMonthKey()))))  : '')+
@@ -159892,7 +159985,7 @@ function ccFnShopHTML(){
   const sacLine='<div class="cc-fn-sacline">'+esc(T.ccFnSacSup||'Creator supported')+': <b>'+esc(sac ? sac.code : (T.ccFnSacNone||'None'))+'</b></div>';
   if(old) top=sacLine+top;
   const foot=old ? '<p class="cc-fn-note">'+esc(T.ccFnNote||'')+'</p>'
-    : (era.v==='d' ? sacLine :'<div class="cc-fn-foot"><span>'+esc(T.ccSacTitle||'Support a Creator')+': '+esc(sac ? sac.code : '—')+'</span><span>'+esc(T.ccFnTomorrow)+'</span></div>');
+    : (era.v==='d' ? sacLine :'<div class="cc-fn-foot"><span>'+esc(T.ccSacTitle||'Support a Creator')+': '+esc(sac ? sac.code : '-')+'</span><span>'+esc(T.ccFnTomorrow)+'</span></div>');
   const grid='<div class="ch-tile cc-fn-shop cc-fs-'+era.v+(era.noRar ? ' norar' : '')+'"><h4><span class="cc-fn-ttl">'+esc(T.ccFnShopH(ccHdrDate(day)))+'</span>'+
     ' <span class="cc-fn-era">'+esc(T.ccFnEra(era.ch))+'</span></h4>'+(list.length ? ccFnBuyAllHTML() : '')+
     (list.length ? top+body+foot : '<div class="ch-empty">'+esc(T.ccFnEmpty)+'</div>')+'</div>';
@@ -170766,9 +170859,11 @@ async function ccMXRun(ev, sp, soloTeam){
       }
     }
   } else if(ev.stage==='heat'){
+    if(typeof ccRaceMxStage==='function') ccRaceMxStage('majorxs|'+m.y+'|'+m.n, 'majorxs', m, t=>{ const h=ccMXHeats(t).find(h=>h.day===ev.r && ccSeedHasMe(h.rows)); return h ? h.rows : null; });
     ccMXSettleHeats(m);
     const hi=ccMXYourHeat(m, ev.r), heat=ccMXHeats(m)[hi];
     spec={games:sp.heatGames||6, cut:heat.cut};
+    if(typeof ccRaceMxApart==='function') ccRaceMxApart('majorxs|'+m.y+'|'+m.n, heat.rows);
     field=rowsOf(heat.rows);
     if(field.indexOf(you)<0) field.push(you);
     stageLabel=L().ccYrXHeatN(ev.label, hi+1);
@@ -170809,7 +170904,10 @@ async function ccMXRun(ev, sp, soloTeam){
   }
   if(ev.stage==='final' && !wildOut){
     spec={games:sp.finalGames||12, cut:0};
-    field=rowsOf(ccMXGfRows(ev.yx, ev.n, m));
+    if(typeof ccRaceMxStage==='function') ccRaceMxStage('majorxs|'+m.y+'|'+m.n, 'majorxs', m, t=>ccMXGfRows(ev.yx, ev.n, t));
+    { const gf=ccMXGfRows(ev.yx, ev.n, m);
+      if(typeof ccRaceMxApart==='function') ccRaceMxApart('majorxs|'+m.y+'|'+m.n, gf);
+      field=rowsOf(gf); }
     // Отпечаток записи Мейджора — в сверку поля: разошлось поле финала — видно, на чём (хиты, их итоги, серия).
     try{ const h=v=>String(ccHashStr(JSON.stringify(v||null))).slice(0,6);
       CC_MP_FIELD_FP='mx h'+h(m.heats)+' r'+h(m.heatRes)+' s'+h(m.series)+' q'+h(m.q)+' w'+h(m.wf)+' tw'+CC_TW_APPLIED; }catch(e){}
@@ -171274,9 +171372,11 @@ async function runCareerMajor2021(){
       }
     }
   } else if(ev.stage==='semi'){
+    if(typeof ccRaceMxStage==='function') ccRaceMxStage('major21|'+m.n, 'major21', m, t=>{ const i=ccM21YourHeat(t, ev.r); return i>=0 ? ccM21Heats(t)[i].rows : null; });
     ccM21SettleHeats(m);
     const hi=ccM21YourHeat(m, ev.r), heat=ccM21Heats(m)[hi];
     spec={games:CC_M21.semi.games, cut:heat.cut};
+    if(typeof ccRaceMxApart==='function') ccRaceMxApart('major21|'+m.n, heat.rows);
     field=rowsOf(heat.rows);
     if(field.indexOf(you)<0) field.push(you);
     stageLabel=L().ccYrXHeatN(ev.label, hi+1);
@@ -171292,7 +171392,8 @@ async function runCareerMajor2021(){
   } else if(ev.stage==='reboot'){
     const cut=ccM21RebootCut(ev.n);
     spec={games:ccM21RebootGames(ev.n), cut:cut};
-    field=rowsOf(ccM21RebootRoom(m));
+    if(typeof ccRaceMxStage==='function') ccRaceMxStage('major21|'+m.n, 'major21', m, t=>ccM21RebootRoom(t));
+    { const rr=ccM21RebootRoom(m); if(typeof ccRaceMxApart==='function') ccRaceMxApart('major21|'+m.n, rr); field=rowsOf(rr); }
     if(field.indexOf(you)<0) field.push(you);
     ranked=await play(field, spec, stageLabel, false);
     place=ranked.indexOf(you)+1;
@@ -171302,7 +171403,8 @@ async function runCareerMajor2021(){
     note=through ? L().ccYr22SemiUp : L().ccRelFail(cut);
   } else {
     spec=CC_M21.final;
-    field=rowsOf(ccM21GfRows(m));
+    if(typeof ccRaceMxStage==='function') ccRaceMxStage('major21|'+m.n, 'major21', m, t=>ccM21GfRows(t));
+    { const gf=ccM21GfRows(m); if(typeof ccRaceMxApart==='function') ccRaceMxApart('major21|'+m.n, gf); field=rowsOf(gf); }
     if(field.indexOf(you)<0) field.unshift(you);
     field=field.slice(0, F);
     if(field.indexOf(you)<0) field[field.length-1]=you;
@@ -177006,7 +177108,7 @@ function careerCupResultCard(r){
     <div class="stage-detail">
       <div>${r.passed ? (r.from>1 ? L().ccResPromoted(r.from-1) : L().ccResWfIn)
                        : L().ccResStay(r.from)}</div>
-      <div>${L().ccResGrowth}: ${Math.round(r.growth.before)} ${arrow} ${CAREER.player.ovr} — ${word}</div>
+      <div>${L().ccResGrowth}: ${Math.round(r.growth.before)} ${arrow} ${CAREER.player.ovr}, ${word}</div>
       <div>${L().ccResEarned}: ${r.cash ? ccMoney(r.cash) : cr.division===1 ? L().ccResD1NoFinal : L().ccResNoMoney}</div>
       ${r.morale ? `<div>${L().ccResPartner}: ${r.morale.left ? ccSay('ccNewsPartnerLeft', r.morale.name)
           : L()[careerMoodKey(r.morale.after)]+' ('+r.morale.before+' '+(r.morale.move>=0?'▲':'▼')+' '+r.morale.after+')'}</div>` : ''}
@@ -177799,6 +177901,165 @@ function hlCopy(){
   try{ navigator.clipboard.writeText(t).then(done, done); }catch(e){ done(); }
 }
 window.addEventListener('load', ()=>{ if(location.hash==='#hl') setTimeout(()=>{ try{ hlOpen(); }catch(e){} }, 300); });
+/* Угадай игрока (#guess): один загаданный в день, общий для всех (день по UTC), восемь попыток.
+   После попытки шесть подсказок против загаданного: страна, регион, призовые за всё время (HL_ALL_P),
+   год первого финала и лучшее место по карточкам, год рождения (ccBornOf, есть не у всех).
+   Тренировка со случайным игроком в серию дней не идёт. */
+const GP_KEY='fncsdraft_guess', GP_EPOCH='2026-11-28', GP_TRIES=8;
+let GP=null;
+function gpPool(){
+  if(gpPool.c) return gpPool.c;
+  const by=new Map(), seen=new Set(), out=[];
+  PLAYERS_BASE.forEach(p=>{ if(p && p.handle){ const k=hKey(p); let a=by.get(k); if(!a) by.set(k, a=[]); a.push(p); } });
+  HL_ALL_P.forEach(x=>{
+    const k=hKey({handle:x.n}), cs=by.get(k); if(!cs || seen.has(k)) return;
+    seen.add(k);
+    const cnt={}; cs.forEach(c=>{ cnt[c.region]=(cnt[c.region]||0)+1; });
+    const reg=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+    const years=cs.map(c=>+(String(c.date||'').match(/20\d\d/)||[])[0]).filter(Boolean);
+    const places=cs.filter(c=>c.tier!=='qualifier' && c.placement>0).map(c=>c.placement);
+    let born=null; try{ born=ccBornOf(x.n, reg); }catch(e){}
+    const ph=cs.find(c=>hlPhoto(c));
+    out.push({k, name:x.n, c:x.c||'', reg, earn:x.e, first:years.length ? Math.min(...years) : 0, best:places.length ? Math.min(...places) : 0,
+      born:born ? +String(born).slice(0, 4) : 0, photo:ph ? hlPhoto(ph) : null});
+  });
+  return gpPool.c=out;
+}
+function gpFind(k){ return gpPool().find(r=>r.k===k) || null; }
+function gpDay(){ return new Date().toISOString().slice(0, 10); }
+function gpNo(day){ return Math.floor((Date.parse(day)-Date.parse(GP_EPOCH))/864e5)+1; }
+// Загаданный дня: из узнаваемых (с фото), один на всех.
+function gpAnswer(day){
+  const p=gpPool(), known=p.filter(r=>r.photo), a=known.length>=50 ? known : p;
+  return a.length ? a[ccHashStr('gp|'+day)%a.length] : null;
+}
+function gpLoad(){ try{ return JSON.parse(localStorage.getItem(GP_KEY))||{}; }catch(e){ return {}; } }
+function gpSave(s){ try{ localStorage.setItem(GP_KEY, JSON.stringify(s)); }catch(e){} }
+function gpOpen(free){
+  const day=gpDay(), s=gpLoad(), pool=gpPool();
+  if(free) GP={free:true, ans:pool[Math.floor(Math.random()*pool.length)]||null, g:[], done:0};
+  else { const keep=s.day===day;
+    GP={free:false, day, ans:gpAnswer(day), g:keep ? (s.g||[]).map(gpFind).filter(Boolean) : [], done:keep ? (s.done||0) : 0}; }
+  let el=document.getElementById('screen-guess');
+  if(!el){ el=document.createElement('div'); el.className='screen'; el.id='screen-guess'; el.innerHTML='<div class="hl-wrap" id="gpBody"></div>';
+    const ref=document.getElementById('screen-profile'); (ref ? ref.parentNode : document.body).insertBefore(el, ref ? ref.nextSibling : null); }
+  show('screen-guess');
+  try{ if(location.hash!=='#guess') history.replaceState(null, '', '#guess'); }catch(e){}
+  gpDraw();
+}
+function gpHome(){
+  try{ if(location.hash==='#guess') history.replaceState(null, '', location.pathname+location.search); }catch(e){}
+  show('screen-mode');
+}
+function gpMoney(v){ return v>=1e6 ? '$'+(Math.round(v/1e4)/100)+'M' : '$'+Math.round(v/1000)+'k'; }
+function gpFlag(c){ return c ? '<img src="flags/w20/'+esc(c)+'.png" alt="" width="18" height="13" onerror="this.remove()">' : ''; }
+/* Подсказки строки: ok совпало, near рядом (призовые в пределах четверти, годы ±1, место ±2, регионы Северной
+   Америки между собой), стрелка показывает, куда от названного лежит загаданное. */
+function gpCells(r, a){
+  const num=(v, w, near, fmt)=>(!v || !w) ? {t:v ? fmt(v) : '?', s:'na'}
+    : {t:fmt(v)+(v===w ? '' : w>v ? ' ▲' : ' ▼'), s:v===w ? 'ok' : Math.abs(v-w)<=near ? 'near' : 'no'};
+  const na=x=>x==='NAC' || x==='NAW' || x==='NAE';
+  return [
+    {h:gpFlag(r.c)+'<span>'+esc(String(r.c||'?').toUpperCase())+'</span>', s:r.c && r.c===a.c ? 'ok' : 'no'},
+    {t:r.reg||'?', s:r.reg===a.reg ? 'ok' : (na(r.reg) && na(a.reg)) ? 'near' : 'no'},
+    num(r.earn, a.earn, a.earn*0.25, gpMoney),
+    num(r.first, a.first, 1, String),
+    num(r.born, a.born, 1, String),
+    num(r.best, a.best, 2, v=>'#'+v)];
+}
+function gpGuess(k){
+  if(!GP || GP.done || !GP.ans) return;
+  const r=gpFind(k); if(!r || GP.g.includes(r)) return;
+  GP.g.push(r);
+  GP.done=r===GP.ans ? 1 : GP.g.length>=GP_TRIES ? 2 : 0;
+  if(!GP.free){
+    const s=gpLoad(), fresh=s.day!==GP.day || !s.done;
+    s.day=GP.day; s.g=GP.g.map(x=>x.k); s.done=GP.done;
+    if(GP.done && fresh){
+      s.played=(s.played||0)+1;
+      if(GP.done===1){ const y=new Date(Date.parse(GP.day)-864e5).toISOString().slice(0, 10);
+        s.wins=(s.wins||0)+1; s.streak=s.last===y ? (s.streak||0)+1 : 1; s.last=GP.day; s.best=Math.max(s.best||0, s.streak); }
+      else s.streak=0;
+    }
+    gpSave(s);
+  }
+  gpDraw();
+}
+function gpSuggest(){
+  const inp=document.getElementById('gpIn'), box=document.getElementById('gpSug'); if(!inp || !box || !GP) return;
+  const q=inp.value.trim().toLowerCase();
+  if(!q){ box.innerHTML=''; return; }
+  const list=gpPool().filter(r=>!GP.g.includes(r) && r.name.toLowerCase().includes(q))
+    .sort((a,b)=>(a.name.toLowerCase().startsWith(q) ? 0 : 1)-(b.name.toLowerCase().startsWith(q) ? 0 : 1)).slice(0, 8);
+  box.innerHTML=list.length ? list.map(r=>'<button type="button" data-k="'+esc(r.k)+'" onclick="gpGuess(this.dataset.k)">'+gpFlag(r.c)+'<span>'+esc(r.name)+'</span></button>').join('')
+    : '<p>'+esc(L().gpNone)+'</p>';
+}
+function gpKey(e){
+  if(e.key!=='Enter') return;
+  const b=document.querySelector('#gpSug button'); if(b){ e.preventDefault(); gpGuess(b.dataset.k); }
+}
+function gpRowHTML(r){
+  return '<div class="gp-row"><b>'+(r.photo ? '<img class="gp-ph" src="'+esc(r.photo)+'" alt="" loading="lazy" onerror="this.remove()">' : '')+esc(r.name)+'</b>'+
+    '<div class="gp-cells">'+gpCells(r, GP.ans).map(c=>'<span class="gp-cell '+c.s+'">'+(c.h || esc(c.t))+'</span>').join('')+'</div></div>';
+}
+function gpDraw(){
+  const box=document.getElementById('gpBody'); if(!box || !GP) return;
+  const T=L(), s=gpLoad(), a=GP.ans;
+  const top='<div class="hl-top"><button type="button" class="hl-back" onclick="gpHome()">‹ '+esc(T.hlBack)+'</button>'+
+    '<span class="hl-score"><b>'+esc(T.gpStreak(s.streak||0))+'</b><small>'+esc(T.hlBest(s.best||0))+'</small></span></div>';
+  if(!a){ box.innerHTML=top+'<p class="hl-q">'+esc(T.hlEmpty)+'</p>'; return; }
+  const sub='<p class="hl-q">'+esc(T.gpAsk)+'<small>'+esc(GP.free ? T.gpFreeTag : T.gpDayNo(gpNo(GP.day)))+' · '+
+    esc(T.gpTry(Math.min(GP.g.length+(GP.done ? 0 : 1), GP_TRIES), GP_TRIES))+'</small></p>';
+  const inp=GP.done ? '' : '<div class="gp-in"><input id="gpIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" '+
+    'placeholder="'+esc(T.gpPh)+'" aria-label="'+esc(T.gpPh)+'" oninput="gpSuggest()" onkeydown="gpKey(event)"><div class="gp-sug" id="gpSug"></div></div>';
+  let end='';
+  if(GP.done){
+    end='<div class="hl-end gp-end">'+(a.photo ? '<img class="gp-face" src="'+esc(a.photo)+'" alt="" onerror="this.remove()">' : '')+
+      '<b>'+gpFlag(a.c)+' '+esc(a.name)+'</b><small>'+esc(GP.done===1 ? T.gpWin(GP.g.length) : T.gpLose)+'</small>'+
+      (GP.free ? '' : '<span class="gp-next">'+esc(T.gpTomorrow)+'</span>')+
+      '<div class="hl-btns">'+(GP.free ? '' : '<button type="button" class="hero-btn hero-btn-go" id="gpCopyBtn" onclick="gpCopy()">'+esc(T.hlCopy)+'</button>')+
+      '<button type="button" class="hero-btn '+(GP.free ? 'hero-btn-go' : 'hero-btn-alt')+'" onclick="gpOpen(true)">'+esc(GP.free ? T.gpMore : T.gpFree)+'</button>'+
+      (GP.free ? '<button type="button" class="hero-btn hero-btn-alt" onclick="gpOpen()">'+esc(T.gpDaily)+'</button>' : '')+'</div></div>';
+  }
+  const rows=GP.g.length ? '<div class="gp-head">'+T.gpCols.map(c=>'<span>'+esc(c)+'</span>').join('')+'</div>'+
+    GP.g.slice().reverse().map(gpRowHTML).join('')+'<p class="gp-legend">'+esc(T.gpLegend)+'</p>' : '<p class="hl-hint">'+esc(T.gpHint(GP_TRIES))+'</p>';
+  box.innerHTML=top+'<h1 class="hl-title">'+esc(T.gpTitle)+'</h1>'+sub+end+inp+rows;
+  const f=document.getElementById('gpIn'); if(f && GP.g.length) try{ f.focus({preventScroll:true}); }catch(e){}
+}
+function gpCopy(){
+  if(!GP || GP.free) return;
+  const sq={ok:'🟩', near:'🟨'};
+  const t='fncsdraft guess the player #'+gpNo(GP.day)+' '+(GP.done===1 ? GP.g.length : 'X')+'/'+GP_TRIES+'\n'+
+    GP.g.map(r=>gpCells(r, GP.ans).map(c=>sq[c.s]||'⬛').join('')).join('\n')+'\nfncsdraft.com/#guess';
+  const done=()=>{ const b=document.getElementById('gpCopyBtn'); if(b) b.textContent=L().hlCopied; };
+  try{ navigator.clipboard.writeText(t).then(done, done); }catch(e){ done(); }
+}
+window.addEventListener('load', ()=>{ if(location.hash==='#guess') setTimeout(()=>{ try{ gpOpen(); }catch(e){} }, 300); });
+Object.assign(I18N.ru, {gpLink:'Угадай игрока', gpTitle:'Угадай игрока', gpAsk:'Кто загадан сегодня?', gpDayNo:n=>'Игрок дня #'+n, gpTry:(k,m)=>'попытка '+k+' из '+m,
+  gpPh:'Ник игрока', gpNone:'Никого не нашлось', gpCols:['Страна','Регион','Призовые','Первый финал','Год рождения','Лучшее место'],
+  gpLegend:'Зелёный: совпало. Жёлтый: близко. ▲ у загаданного больше, ▼ меньше.', gpHint:m=>'Назови любого игрока: подсказки покажут, чем он похож на загаданного. Попыток: '+m,
+  gpWin:n=>'Угадано с попытки '+n, gpLose:'Не угадано', gpTomorrow:'Новый игрок завтра', gpFree:'Тренировка', gpFreeTag:'Тренировка, в серию не идёт',
+  gpMore:'Ещё один', gpDaily:'Игрок дня', gpStreak:n=>'Дней подряд: '+n});
+Object.assign(I18N.en, {gpLink:'Guess the player', gpTitle:'Guess the player', gpAsk:'Who is today’s player?', gpDayNo:n=>'Daily player #'+n, gpTry:(k,m)=>'try '+k+' of '+m,
+  gpPh:'Player name', gpNone:'Nobody found', gpCols:['Country','Region','Earnings','First final','Born','Best place'],
+  gpLegend:'Green: match. Yellow: close. ▲ the answer is higher, ▼ lower.', gpHint:m=>'Name any player: the hints show how close they are to the answer. Tries: '+m,
+  gpWin:n=>'Got it on try '+n, gpLose:'Not this time', gpTomorrow:'New player tomorrow', gpFree:'Practice', gpFreeTag:'Practice, does not count for the streak',
+  gpMore:'Another one', gpDaily:'Daily player', gpStreak:n=>'Day streak: '+n});
+Object.assign(I18N.fr, {gpLink:'Devine le joueur', gpTitle:'Devine le joueur', gpAsk:'Qui est le joueur du jour ?', gpDayNo:n=>'Joueur du jour #'+n, gpTry:(k,m)=>'essai '+k+' sur '+m,
+  gpPh:'Pseudo du joueur', gpNone:'Personne trouvé', gpCols:['Pays','Région','Gains','Première finale','Naissance','Meilleure place'],
+  gpLegend:'Vert : identique. Jaune : proche. ▲ la réponse est plus haute, ▼ plus basse.', gpHint:m=>'Propose un joueur : les indices montrent s’il ressemble à la réponse. Essais : '+m,
+  gpWin:n=>'Trouvé à l’essai '+n, gpLose:'Pas trouvé', gpTomorrow:'Nouveau joueur demain', gpFree:'Entraînement', gpFreeTag:'Entraînement, hors série',
+  gpMore:'Encore un', gpDaily:'Joueur du jour', gpStreak:n=>'Jours de suite : '+n});
+Object.assign(I18N.it, {gpLink:'Indovina il giocatore', gpTitle:'Indovina il giocatore', gpAsk:'Chi è il giocatore di oggi?', gpDayNo:n=>'Giocatore del giorno #'+n, gpTry:(k,m)=>'tentativo '+k+' di '+m,
+  gpPh:'Nick del giocatore', gpNone:'Nessuno trovato', gpCols:['Paese','Regione','Guadagni','Prima finale','Nascita','Miglior posto'],
+  gpLegend:'Verde: uguale. Giallo: vicino. ▲ la risposta è più alta, ▼ più bassa.', gpHint:m=>'Scrivi un giocatore: gli indizi mostrano quanto somiglia alla risposta. Tentativi: '+m,
+  gpWin:n=>'Indovinato al tentativo '+n, gpLose:'Non indovinato', gpTomorrow:'Nuovo giocatore domani', gpFree:'Allenamento', gpFreeTag:'Allenamento, non conta per la serie',
+  gpMore:'Un altro', gpDaily:'Giocatore del giorno', gpStreak:n=>'Giorni di fila: '+n});
+Object.assign(I18N.pt, {gpLink:'Adivinhe o jogador', gpTitle:'Adivinhe o jogador', gpAsk:'Quem é o jogador de hoje?', gpDayNo:n=>'Jogador do dia #'+n, gpTry:(k,m)=>'tentativa '+k+' de '+m,
+  gpPh:'Nick do jogador', gpNone:'Ninguém encontrado', gpCols:['País','Região','Prêmios','Primeira final','Nascimento','Melhor lugar'],
+  gpLegend:'Verde: igual. Amarelo: perto. ▲ a resposta é maior, ▼ menor.', gpHint:m=>'Diga um jogador: as dicas mostram o quanto ele se parece com a resposta. Tentativas: '+m,
+  gpWin:n=>'Acertou na tentativa '+n, gpLose:'Não foi dessa vez', gpTomorrow:'Novo jogador amanhã', gpFree:'Treino', gpFreeTag:'Treino, não conta para a sequência',
+  gpMore:'Mais um', gpDaily:'Jogador do dia', gpStreak:n=>'Dias seguidos: '+n});
 // Плашка на главной: числа таблиц, рекорд и настоящая пара (обе с фото), у второго вопрос.
 function homeHlDraw(){
   const T=L(), set=(id, v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
@@ -178359,19 +178620,52 @@ function mgrOpenNew(year){
   show('screen-manager');
 }
 let MGR_NEW_LIST=[];
+/* Сложность менеджера: меняет деньги и терпение совета, силу игроков не трогает.
+   sp спонсоры, cash стартовая касса и трансферный бюджет, wage запрос зарплаты на переговорах,
+   up/down рост и падение доверия, sack порог увольнения. Числа подобраны, не замерены. */
+const MGR_DIFFS=[{id:'easy', sp:1, cash:1, wage:1, up:1, down:1, sack:10},
+  {id:'pro', sp:0.85, cash:0.85, wage:1.1, up:0.8, down:1.25, sack:15},
+  {id:'legend', sp:0.7, cash:0.7, wage:1.2, up:0.6, down:1.5, sack:20}];
+let MGR_NEW_DIFF='easy';
+function mgrDiff(){ return MGR_DIFFS.find(d=>d.id===(MGR && MGR.diff)) || MGR_DIFFS[0]; }
+function mgrDiffName(id){ const T=L(); return {easy:T.ccDiffEasy, pro:T.ccDiffPro, legend:T.ccDiffLegend}[id] || id; }
+// Новый клуб получает кассу и трансферный бюджет по сложности.
+function mgrDiffCash(){
+  const k=mgrDiff().cash, c=MGR && MGR.club; if(!c || k===1) return;
+  c.cash=Math.round((c.cash||0)*k/100)*100;
+  if(c.transfer!=null) c.transfer=Math.round(c.transfer*k/100)*100;
+}
+const MGR_DIFF_TX={
+  ru:{easy:'Обычные деньги, совет терпелив', hard:(m,w)=>'Спонсоры и стартовый бюджет '+m+', зарплаты на переговорах '+w+', совет теряет доверие быстрее'},
+  en:{easy:'Normal money, a patient board', hard:(m,w)=>'Sponsors and starting budget '+m+', wage demands '+w+', the board loses trust faster'},
+  fr:{easy:'Argent normal, direction patiente', hard:(m,w)=>'Sponsors et budget de départ '+m+', salaires demandés '+w+', la direction perd confiance plus vite'},
+  it:{easy:'Soldi normali, dirigenza paziente', hard:(m,w)=>'Sponsor e budget iniziale '+m+', stipendi richiesti '+w+', la dirigenza perde fiducia più in fretta'},
+  pt:{easy:'Dinheiro normal, diretoria paciente', hard:(m,w)=>'Patrocínios e orçamento inicial '+m+', salários pedidos '+w+', a diretoria perde confiança mais rápido'},
+  de:{easy:'Normales Geld, geduldiger Vorstand', hard:(m,w)=>'Sponsoren und Startbudget '+m+', Gehaltsforderungen '+w+', der Vorstand verliert schneller das Vertrauen'},
+  es:{easy:'Dinero normal, directiva paciente', hard:(m,w)=>'Patrocinios y presupuesto inicial '+m+', salarios pedidos '+w+', la directiva pierde confianza más rápido'}};
+function mgrDiffNote(id){
+  const X=MGR_DIFF_TX[(typeof LANG!=='undefined' && MGR_DIFF_TX[LANG]) ? LANG : 'en'], d=MGR_DIFFS.find(x=>x.id===id) || MGR_DIFFS[0];
+  const pct=v=>(v>1 ? '+' : '−')+Math.round(Math.abs(v-1)*100)+'%';
+  return d.sp===1 ? X.easy : X.hard(pct(d.sp), pct(d.wage));
+}
+function mgrDiffRowHTML(){
+  return '<div class="mg-mrow"><small>'+esc(L().ccDiff)+'</small><div class="mg-seg">'+MGR_DIFFS.map(d=>'<button class="'+(d.id===MGR_NEW_DIFF?'on':'')+
+    '" onclick="MGR_NEW_DIFF=\''+d.id+'\';mgrOpenNew()">'+esc(mgrDiffName(d.id))+'</button>').join('')+'</div>'+
+    '<small>'+esc(mgrDiffNote(MGR_NEW_DIFF))+'</small></div>';
+}
 function mgrNewOptsHTML(){
   const T7=mgrT7();
   if(MGR_CARRY) return '';   // после увольнения — с того же дня, без выбора точки
   let pts=[]; try{ pts=mgrStartPoints(MGR_NEW_YEAR, MGR_NEW_REGION); }catch(e){ pts=[]; }
   if(!pts.some(p=>p.k===MGR_NEW_START)) MGR_NEW_START=0;
-  return '<div class="mg-newopts"><div class="mg-mrow"><small>'+T7.start+'</small><div class="mg-seg">'+pts.map(p=>'<button class="'+(p.k===MGR_NEW_START?'on':'')+'" onclick="MGR_NEW_START='+p.k+';mgrOpenNew()">'+esc(p.label)+(p.day ? ' <small>'+esc(ccDayLabel(p.day))+'</small>' : '')+'</button>').join('')+'</div></div>'+
+  return '<div class="mg-newopts">'+mgrDiffRowHTML()+'<div class="mg-mrow"><small>'+T7.start+'</small><div class="mg-seg">'+pts.map(p=>'<button class="'+(p.k===MGR_NEW_START?'on':'')+'" onclick="MGR_NEW_START='+p.k+';mgrOpenNew()">'+esc(p.label)+(p.day ? ' <small>'+esc(ccDayLabel(p.day))+'</small>' : '')+'</button>').join('')+'</div></div>'+
     '<label class="mg-mrow"><small>'+T7.ch+'</small><select class="mg-move" onchange="MGR_NEW_CH=this.value"><option value="">'+T7.chNone+'</option>'+
       MGR_CHALLENGES.map(id=>'<option value="'+id+'"'+(MGR_NEW_CH===id?' selected':'')+'>'+esc(T7.chNames[id])+'</option>').join('')+'</select></label></div>';
 }
 function mgrTake(i){
   const c=MGR_NEW_LIST[i]; if(!c) return;
   const sh=mgrShadow(MGR_NEW_YEAR, MGR_NEW_REGION);
-  MGR={v:1, year:MGR_NEW_YEAR, region:MGR_NEW_REGION, shadow:sh,
+  MGR={v:1, year:MGR_NEW_YEAR, region:MGR_NEW_REGION, shadow:sh, diff:MGR_CARRY ? (MGR_CARRY.diff||'easy') : MGR_NEW_DIFF,
        club:{name:c.name, avg:c.avg, cash:Math.round(20000+Math.max(0, c.avg-70)*4000), earned:0, paidMonth:sh.career.day.slice(0, 7)},
        teams:[], bench:[], log:[], skipped:[]};
   mgrEnter();
@@ -178385,6 +178679,7 @@ function mgrTake(i){
     return k.handle; });
   { const b=mgrClubBudget(c.name, mgrWageBill(), c.avg);
     Object.assign(MGR.club, {turnover:b.turnover, transfer:b.transfer, wageCap:b.wageCap, cash:Math.max(MGR.club.cash, b.transfer)}); }
+  mgrDiffCash();
   MGR.fncsCal=mgrFncsDays().map(x=>x.day);
   MGR.inbox=[]; MGR.morale={}; mgrBoardInit();
   mgrRivalsInit();
@@ -178429,7 +178724,7 @@ function mgrCreateOwn(o){
   const tier=MGR_OWN_TIERS[o.tier]||MGR_OWN_TIERS.rookie, region=o.region||MGR_NEW_REGION;
   const sh=mgrShadow(MGR_NEW_YEAR, region);
   const ini=name.split(' ').map(w=>w[0]||'').join('').slice(0, 3) || name.slice(0, 2);
-  MGR={v:1, year:MGR_NEW_YEAR, region:region, shadow:sh,
+  MGR={v:1, year:MGR_NEW_YEAR, region:region, shadow:sh, diff:MGR_CARRY ? (MGR_CARRY.diff||'easy') : MGR_NEW_DIFF,
        club:{name:name, own:true, crest:{color:o.color, shape:o.shape, ini:ini}, avg:0, cash:tier.cash, earned:0, paidMonth:sh.career.day.slice(0, 7), rep:30},
        teams:[], bench:[], log:[], skipped:[]};
   mgrEnter();
@@ -178443,6 +178738,7 @@ function mgrCreateOwn(o){
   MGR.contracts={}; mgrAll().forEach(h=>mgrContract(h));
   { const b=mgrClubBudget("", mgrWageBill(), MGR.club.avg);
     Object.assign(MGR.club, {turnover:Math.round(b.turnover*tier.k), transfer:Math.round(b.transfer*tier.k), wageCap:Math.max(b.wageCap, Math.round(b.wageCap*tier.k))}); }
+  mgrDiffCash();
   MGR.fncsCal=mgrFncsDays().map(x=>x.day);
   MGR.inbox=[]; MGR.morale={}; mgrBoardInit();
   mgrRivalsInit();
@@ -178996,7 +179292,7 @@ function mgrSponsor(){
   const legacy=(MGR.deal && MGR.deal.year===MGR.year) ? Math.round(mgrSponsorBase()*mgrDealMul()/100)*100 : 0;
   return brands || legacy ? brands+legacy : 0;
 }
-function mgrSponsorBase(){ const base=Math.max(3000, Math.max(0, (MGR.club.avg||70)-60)*600); const rep=(MGR.club.rep!=null ? MGR.club.rep : 50); return Math.round(base*mgrFansMul()*(0.8+rep/250)*(1+0.08*mgrStaff('smm'))/100)*100; }
+function mgrSponsorBase(){ const base=Math.max(3000, Math.max(0, (MGR.club.avg||70)-60)*600); const rep=(MGR.club.rep!=null ? MGR.club.rep : 50); return Math.round(base*mgrFansMul()*(0.8+rep/250)*(1+0.08*mgrStaff('smm'))*mgrDiff().sp/100)*100; }
 function mgrPayMonths(toDay){
   const c=MGR.club, cards=mgrAllAcad().concat(MGR.loanOut||[]);
   let m=c.paidMonth||toDay.slice(0, 7), paid=0;
@@ -179094,7 +179390,7 @@ function mgrHdrHTML(){
   const net=mgrNetMonth();
   document.getElementById('mgWho').innerHTML='<span class="ch-face mgh-crest">'+mgrLogo(c.name, true)+'</span>'+
     '<div><div class="ch-name">'+esc(c.name)+'</div><div class="ch-sub">'+
-    [String(MGR.year), esc(MGR.region), esc(T.rep)+' '+(c.rep!=null ? c.rep : 50), '👥 '+(c.fansEst ? '≈' : '')+ccNum(mgrFans()), esc(T9.board)+' '+mgrGrade(mgrConf()), esc(ccDayLabel(cr.day))].join(' · ')+'</div></div>';
+    [String(MGR.year), esc(MGR.region), esc(T.rep)+' '+(c.rep!=null ? c.rep : 50), '👥 '+(c.fansEst ? '≈' : '')+ccNum(mgrFans()), esc(T9.board)+' '+mgrGrade(mgrConf()), esc(ccDayLabel(cr.day))].concat(mgrDiff().id==='easy' ? [] : [esc(mgrDiffName(mgrDiff().id))]).join(' · ')+'</div></div>';
   document.getElementById('mgOvr').innerHTML=mgrTeamAvg()+'<span class="ch-ovr-side"><small>'+esc(T9.teamOvr)+'</small></span>';
   document.getElementById('mgPurseNow').innerHTML=mgrBar(T9.conf, '🏛', mgrConf(), 35)+mgrBar(T9.morale, '🤝', mor, 35);
   document.getElementById('mgPurse').innerHTML='<div class="mgh-money"><em>'+esc(T.cash)+'</em><b>'+mgrMoney(c.cash)+'</b>'+
@@ -179135,6 +179431,8 @@ function mgrRenderHub(tab){
   const tabBtn=k=>'<button class="ch-tab'+(MGR_TAB===k ? ' on' : '')+'" data-tab="'+k+'" onclick="mgrRenderHub(\''+k+'\')">'+
     esc(k==='discord' ? mgrT22().discord : T9.tabs[k])+(k==='inbox' && unread ? '<i class="ch-dot on"></i>' : '')+'</button>';
   tabs.innerHTML=MGR_TABS_MAIN.map(tabBtn).join('')+'<span class="mg22-gap"></span>'+MGR_TABS_SIDE.map(tabBtn).join('');
+  // Панель на телефоне листается: активная вкладка должна быть в кадре.
+  { const on=tabs.querySelector('.ch-tab.on'); if(on && tabs.scrollWidth>tabs.clientWidth) tabs.scrollLeft=Math.max(0, on.offsetLeft-(tabs.clientWidth-on.offsetWidth)/2); }
   try{ mgrHdrHTML(); body.innerHTML=mgrTabBody(MGR_TAB); }
   catch(e){
     console.error('mgrRenderHub сломался на вкладке '+MGR_TAB+':', e);
@@ -180467,7 +180765,7 @@ function mgrToast(text){ try{ if(typeof ccMpTell==='function') ccMpTell(text); }
    переговорах), страна, роль, рейтинг от–до, возраст до, потенциал от, клуб, только свободные,
    таланты ≤75, ник; сортировка — по близости к уровню клуба, рейтингу, потенциалу, возрасту,
    зарплате, отступным. */
-let MGR_MKT={};
+let MGR_MKT={}, MGR_MKT_FOLD=false;
 function mgrMktReset(){ MGR_MKT={q:'', reg:'', nat:'', role:'', omin:0, omax:0, amax:0, pmin:0, club:'', free:false, young:false, sort:'ovr'}; MGR_MKT_Q=''; MGR_MKT_FREE=false; MGR_MKT_YOUNG=false; }
 MGR_MKT={q:'', reg:'', nat:'', role:'', omin:0, omax:0, amax:0, pmin:0, club:'', free:false, young:false, sort:'ovr'};
 function mgrMktRegion(){ return MGR_MKT.reg && MGR_REGIONS.indexOf(MGR_MKT.reg)>=0 ? MGR_MKT.reg : MGR.region; }
@@ -180518,6 +180816,9 @@ function mgrMktFiltersHTML(){
   const nums=(from, to, step)=>{ const o=[]; for(let v=from; v<=to; v+=step) o.push([v, String(v)]); return o; };
   return '<div class="mgm-filters">'+
     '<input class="mg-q" placeholder="'+esc(mgrT2().search)+'" value="'+esc(m.q||'')+'" onchange="MGR_MKT.q=this.value;mgrRenderHub()">'+
+    // На телефоне фильтры свёрнуты под одну кнопку, на широком экране раскрыты всегда.
+    '<details class="mgm-fold"'+((window.innerWidth>700 || MGR_MKT_FOLD) ? ' open' : '')+' ontoggle="MGR_MKT_FOLD=this.open"><summary>'+
+      esc(({ru:'Фильтры', fr:'Filtres', it:'Filtri', pt:'Filtros', de:'Filter', es:'Filtros'})[typeof LANG!=='undefined' ? LANG : 'en'] || 'Filters')+'</summary><div>'+
     sel('reg', [['', T9.fReg+': '+regionName(MGR.region)]].concat(MGR_REGIONS.filter(r=>r!==MGR.region).map(r=>[r, regionName(r)])))+
     sel('nat', [['', T9.fNat]].concat(nats.map(n=>[n, n])))+
     sel('role', [['', T9.anyRole], ['roleIGL', L().roleIGL], ['roleFRG', L().roleFRG]])+
@@ -180529,7 +180830,7 @@ function mgrMktFiltersHTML(){
     sel('sort', [['fit', T9.sFit], ['ovr', T9.sOvr], ['pot', T9.sPot], ['age', T9.sAge], ['wage', T9.sWage], ['buyout', T9.sBuyout]])+
     '<label class="mg-chk"><input type="checkbox"'+(m.free ? ' checked' : '')+' onchange="MGR_MKT.free=this.checked;mgrRenderHub()"> '+esc(mgrT2().onlyFree)+'</label>'+
     '<label class="mg-chk"><input type="checkbox"'+(m.young ? ' checked' : '')+' onchange="MGR_MKT.young=this.checked;mgrRenderHub()"> '+esc(mgrT().talents)+'</label>'+
-    '<button class="hg-go" onclick="mgrMktReset();mgrRenderHub()">'+esc(T9.fReset)+'</button></div>';
+    '<button class="hg-go" onclick="mgrMktReset();mgrRenderHub()">'+esc(T9.fReset)+'</button></div></details></div>';
 }
 function mgrBuyout(c){ const o=mgrOrgOf(c); return o && o!==MGR.club.name ? Math.round(mgrSalary(c)*8*((MGR.dlDeal||{})[hKey(c)]||1)) : 0; }
 function mgrSign(h){ mgrMktEnsure(h); mgrNegotiate(h, false); }
@@ -181353,7 +181654,7 @@ function mgrNegotiate(h, acad){
   if(acad && (MGR.academy||[]).length>=MGR_ACAD_MAX){ mgrToast(mgrT().acadFull); return; }
   if(acad && r>75){ mgrToast(mgrT().acadOnly); return; }
   const rnd=careerRng(ccHashStr('mgrneg|'+hKey(h)+'|'+CAREER.career.day));
-  const base=mgrSalary(c)*(acad ? MGR_ACAD_WAGE : 1);
+  const base=mgrSalary(c)*(acad ? MGR_ACAD_WAGE : 1)*mgrDiff().wage;
   MGR_NEG={h:c.handle, acad:!!acad, owned, club:corg, step:owned ? 'club' : 'player',
     buyAsk:owned ? Math.round(mgrSalary(c)*8*(0.85+rnd()*0.5)*((MGR.dlDeal||{})[hKey(c)]||1)*(1-0.05*mgrStaff('agent'))/500)*500 : 0, buyCounter:false, buyDeal:0,
     wageAsk:Math.max(100, Math.round(base*(0.95+rnd()*0.3)*(1-0.03*mgrStaff('agent'))/50)*50), wageCounter:false, years:2, clause:true, msg:''};
@@ -181967,7 +182268,10 @@ function mgrChallengeHTML(){
 // ---- 4) Характер клуба и доверие.
 function mgrIdentity(){ const a=MGR.club.avg||75; return a>=86 ? 'results' : a<=76 ? 'youth' : 'business'; }
 function mgrConf(){ const b=MGR.board||{}; return b.conf==null ? 60 : b.conf; }
-function mgrConfAdd(d){ MGR.board=MGR.board||{}; MGR.board.conf=Math.max(0, Math.min(100, mgrConf()+d)); }
+function mgrConfAdd(d){ MGR.board=MGR.board||{};
+  // Сложность: рост слабее, падение сильнее; ненулевая правка не округляется в ноль.
+  { const f=mgrDiff(), k=d>0 ? f.up : f.down; if(d && k!==1) d=Math.round(d*k) || Math.sign(d); }
+  MGR.board.conf=Math.max(0, Math.min(100, mgrConf()+d)); }
 /* Бюджет совета не запрещает сделку: «подписать всё равно?» проводит её, а доверие падает на 5…25 по размеру перерасхода
    против оборота клуба. Денег в кассе это не добавляет. Оборот в формуле не ниже 100 тыс.: у клуба новичка он 40 тыс.,
    и перерасход на $13 тыс. стоил максимальные 25, так что двух подписей хватало до увольнения с 60 до 10. */
@@ -182043,16 +182347,16 @@ function mgrConfHTML(){
 }
 // Проверка увольнения — после вечера и раз в месяц. Первые 30 дней совет терпит.
 function mgrSackCheck(){
-  if(mgrConf()>10 || !MGR.season0 || CAREER.career.day<ccAddDays(MGR.season0, 30) || MGR.sackShown) return false;
+  if(mgrConf()>mgrDiff().sack || !MGR.season0 || CAREER.career.day<ccAddDays(MGR.season0, 30) || MGR.sackShown) return false;
   MGR.sackShown=true;
   const T7=mgrT7(), old=MGR.club.name;
   MGR.history=(MGR.history||[]).concat([{year:MGR.year, club:old, earned:(MGR.club.earned||0)-((MGR.board||{}).earned0||0), best:(MGR.board||{}).best, fired:true, mid:true}]);
   mgrSave();
   mgrModal('<h3>'+esc(T7.sacked(old))+'</h3><button class="hero-btn hero-btn-go" data-mg="go">'+T7.sackedBtn+'</button>').then(()=>{
-    const hist=MGR.history, troph=MGR.trophies||[], y=MGR.year, day=CAREER.career.day, reg=MGR.region;
+    const hist=MGR.history, troph=MGR.trophies||[], y=MGR.year, day=CAREER.career.day, reg=MGR.region, diff=MGR.diff;
     const slotKey=MGR_LS_SLOT(mgrSlot());
     MGR=null; try{ localStorage.removeItem(slotKey); }catch(e){} mgrLeave();
-    MGR_CARRY={history:hist, trophies:troph, day};
+    MGR_CARRY={history:hist, trophies:troph, day, diff};
     MGR_NEW_YEAR=y; MGR_NEW_REGION=reg; mgrOpenNew(y);
   });
   return true;
@@ -182107,6 +182411,7 @@ function mgrSwitchClub(name){
   MGR.contracts={}; mgrAll().forEach(h=>mgrContract(h));
   { const b=mgrClubBudget(c.name, mgrWageBill(), c.avg);
     Object.assign(MGR.club, {turnover:b.turnover, transfer:b.transfer, wageCap:b.wageCap, cash:Math.max(MGR.club.cash, b.transfer)}); }
+  mgrDiffCash();
   mgrBoardInit(); mgrRivalsInit();
   mgrToast(mgrT7().moved(c.name));
 }
@@ -185925,11 +186230,11 @@ function ccMeHTML(){
   let streak=0; { let d=dailyDay(); if(!days[d]) d=ccAddDays(d, -1); while(days[d] && days[d].place){ streak++; d=ccAddDays(d, -1); } }
   // Драфт и достижения.
   const hist=loadHistory(), ach=loadAchievements();
-  const gradeOrder='SABCD', bestGrade=hist.map(h=>h.grade).filter(Boolean).sort((a,b)=>gradeOrder.indexOf(a)-gradeOrder.indexOf(b))[0]||'—';
+  const gradeOrder='SABCD', bestGrade=hist.map(h=>h.grade).filter(Boolean).sort((a,b)=>gradeOrder.indexOf(a)-gradeOrder.indexOf(b))[0]||'-';
   const placed=hist.filter(h=>h.place!=null);
   // Ник и аватар: свой профиль (fncsdraft_profile) первым, потом первая карьера и ник драфта дня.
   const prof=ccMeProf(), E=CC_ME_EDIT;
-  const nick=(E ? E.nick : prof.nick) || (cars[0] && cars[0][1].nick) || dailyNick() || '—';
+  const nick=(E ? E.nick : prof.nick) || (cars[0] && cars[0][1].nick) || dailyNick() || '?';
   let ph=E ? ccMeAvaURL(E) : ccMeAvaURL(prof);
   if(!ph){ try{ ph=CAREER && careerCard() ? photoURL(careerCard()) : null; }catch(e){ ph=null; } }
   /* Два отдельных набора (30.10, его «отдельные достижения для карьеры и отдельные для драфта»): карьера — c_*;
@@ -185993,7 +186298,7 @@ function ccMeHTML(){
       calHTML
     : '<div class="ch-empty">'+esc(T.none)+'</div>';
   const draftHTML=hist.length ? '<div class="me-sts">'+stat(hist.length, T.runs)+stat(placed.filter(h=>h.place===1).length, T.wins)+
-      stat(placed.length ? '#'+Math.min.apply(null, placed.map(h=>h.place)) : '—', T.bestPlace)+stat(bestGrade, T.bestGrade)+
+      stat(placed.length ? '#'+Math.min.apply(null, placed.map(h=>h.place)) : '-', T.bestPlace)+stat(bestGrade, T.bestGrade)+
       stat(hist.filter(h=>h.championMajor).length, T.majors)+'</div>' : '<div class="ch-empty">'+esc(T.none)+'</div>';
   const achHTML='<div class="me-ach">'+ACHIEVEMENTS.map(a=>'<div class="achv-card '+(ach.has(a.id) ? 'unlocked' : 'locked')+'"><div class="achv-icon">'+a.icon+'</div><div><div class="achv-title">'+
       (L()['achv_'+a.id+'_title']||a.id)+'</div><div class="achv-desc">'+(L()['achv_'+a.id+'_desc']||'')+'</div></div></div>').join('')+'</div>';

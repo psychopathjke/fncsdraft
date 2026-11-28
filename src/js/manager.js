@@ -373,19 +373,52 @@ function mgrOpenNew(year){
   show('screen-manager');
 }
 let MGR_NEW_LIST=[];
+/* Сложность менеджера: меняет деньги и терпение совета, силу игроков не трогает.
+   sp спонсоры, cash стартовая касса и трансферный бюджет, wage запрос зарплаты на переговорах,
+   up/down рост и падение доверия, sack порог увольнения. Числа подобраны, не замерены. */
+const MGR_DIFFS=[{id:'easy', sp:1, cash:1, wage:1, up:1, down:1, sack:10},
+  {id:'pro', sp:0.85, cash:0.85, wage:1.1, up:0.8, down:1.25, sack:15},
+  {id:'legend', sp:0.7, cash:0.7, wage:1.2, up:0.6, down:1.5, sack:20}];
+let MGR_NEW_DIFF='easy';
+function mgrDiff(){ return MGR_DIFFS.find(d=>d.id===(MGR && MGR.diff)) || MGR_DIFFS[0]; }
+function mgrDiffName(id){ const T=L(); return {easy:T.ccDiffEasy, pro:T.ccDiffPro, legend:T.ccDiffLegend}[id] || id; }
+// Новый клуб получает кассу и трансферный бюджет по сложности.
+function mgrDiffCash(){
+  const k=mgrDiff().cash, c=MGR && MGR.club; if(!c || k===1) return;
+  c.cash=Math.round((c.cash||0)*k/100)*100;
+  if(c.transfer!=null) c.transfer=Math.round(c.transfer*k/100)*100;
+}
+const MGR_DIFF_TX={
+  ru:{easy:'Обычные деньги, совет терпелив', hard:(m,w)=>'Спонсоры и стартовый бюджет '+m+', зарплаты на переговорах '+w+', совет теряет доверие быстрее'},
+  en:{easy:'Normal money, a patient board', hard:(m,w)=>'Sponsors and starting budget '+m+', wage demands '+w+', the board loses trust faster'},
+  fr:{easy:'Argent normal, direction patiente', hard:(m,w)=>'Sponsors et budget de départ '+m+', salaires demandés '+w+', la direction perd confiance plus vite'},
+  it:{easy:'Soldi normali, dirigenza paziente', hard:(m,w)=>'Sponsor e budget iniziale '+m+', stipendi richiesti '+w+', la dirigenza perde fiducia più in fretta'},
+  pt:{easy:'Dinheiro normal, diretoria paciente', hard:(m,w)=>'Patrocínios e orçamento inicial '+m+', salários pedidos '+w+', a diretoria perde confiança mais rápido'},
+  de:{easy:'Normales Geld, geduldiger Vorstand', hard:(m,w)=>'Sponsoren und Startbudget '+m+', Gehaltsforderungen '+w+', der Vorstand verliert schneller das Vertrauen'},
+  es:{easy:'Dinero normal, directiva paciente', hard:(m,w)=>'Patrocinios y presupuesto inicial '+m+', salarios pedidos '+w+', la directiva pierde confianza más rápido'}};
+function mgrDiffNote(id){
+  const X=MGR_DIFF_TX[(typeof LANG!=='undefined' && MGR_DIFF_TX[LANG]) ? LANG : 'en'], d=MGR_DIFFS.find(x=>x.id===id) || MGR_DIFFS[0];
+  const pct=v=>(v>1 ? '+' : '−')+Math.round(Math.abs(v-1)*100)+'%';
+  return d.sp===1 ? X.easy : X.hard(pct(d.sp), pct(d.wage));
+}
+function mgrDiffRowHTML(){
+  return '<div class="mg-mrow"><small>'+esc(L().ccDiff)+'</small><div class="mg-seg">'+MGR_DIFFS.map(d=>'<button class="'+(d.id===MGR_NEW_DIFF?'on':'')+
+    '" onclick="MGR_NEW_DIFF=\''+d.id+'\';mgrOpenNew()">'+esc(mgrDiffName(d.id))+'</button>').join('')+'</div>'+
+    '<small>'+esc(mgrDiffNote(MGR_NEW_DIFF))+'</small></div>';
+}
 function mgrNewOptsHTML(){
   const T7=mgrT7();
   if(MGR_CARRY) return '';   // после увольнения — с того же дня, без выбора точки
   let pts=[]; try{ pts=mgrStartPoints(MGR_NEW_YEAR, MGR_NEW_REGION); }catch(e){ pts=[]; }
   if(!pts.some(p=>p.k===MGR_NEW_START)) MGR_NEW_START=0;
-  return '<div class="mg-newopts"><div class="mg-mrow"><small>'+T7.start+'</small><div class="mg-seg">'+pts.map(p=>'<button class="'+(p.k===MGR_NEW_START?'on':'')+'" onclick="MGR_NEW_START='+p.k+';mgrOpenNew()">'+esc(p.label)+(p.day ? ' <small>'+esc(ccDayLabel(p.day))+'</small>' : '')+'</button>').join('')+'</div></div>'+
+  return '<div class="mg-newopts">'+mgrDiffRowHTML()+'<div class="mg-mrow"><small>'+T7.start+'</small><div class="mg-seg">'+pts.map(p=>'<button class="'+(p.k===MGR_NEW_START?'on':'')+'" onclick="MGR_NEW_START='+p.k+';mgrOpenNew()">'+esc(p.label)+(p.day ? ' <small>'+esc(ccDayLabel(p.day))+'</small>' : '')+'</button>').join('')+'</div></div>'+
     '<label class="mg-mrow"><small>'+T7.ch+'</small><select class="mg-move" onchange="MGR_NEW_CH=this.value"><option value="">'+T7.chNone+'</option>'+
       MGR_CHALLENGES.map(id=>'<option value="'+id+'"'+(MGR_NEW_CH===id?' selected':'')+'>'+esc(T7.chNames[id])+'</option>').join('')+'</select></label></div>';
 }
 function mgrTake(i){
   const c=MGR_NEW_LIST[i]; if(!c) return;
   const sh=mgrShadow(MGR_NEW_YEAR, MGR_NEW_REGION);
-  MGR={v:1, year:MGR_NEW_YEAR, region:MGR_NEW_REGION, shadow:sh,
+  MGR={v:1, year:MGR_NEW_YEAR, region:MGR_NEW_REGION, shadow:sh, diff:MGR_CARRY ? (MGR_CARRY.diff||'easy') : MGR_NEW_DIFF,
        club:{name:c.name, avg:c.avg, cash:Math.round(20000+Math.max(0, c.avg-70)*4000), earned:0, paidMonth:sh.career.day.slice(0, 7)},
        teams:[], bench:[], log:[], skipped:[]};
   mgrEnter();
@@ -399,6 +432,7 @@ function mgrTake(i){
     return k.handle; });
   { const b=mgrClubBudget(c.name, mgrWageBill(), c.avg);
     Object.assign(MGR.club, {turnover:b.turnover, transfer:b.transfer, wageCap:b.wageCap, cash:Math.max(MGR.club.cash, b.transfer)}); }
+  mgrDiffCash();
   MGR.fncsCal=mgrFncsDays().map(x=>x.day);
   MGR.inbox=[]; MGR.morale={}; mgrBoardInit();
   mgrRivalsInit();
@@ -443,7 +477,7 @@ function mgrCreateOwn(o){
   const tier=MGR_OWN_TIERS[o.tier]||MGR_OWN_TIERS.rookie, region=o.region||MGR_NEW_REGION;
   const sh=mgrShadow(MGR_NEW_YEAR, region);
   const ini=name.split(' ').map(w=>w[0]||'').join('').slice(0, 3) || name.slice(0, 2);
-  MGR={v:1, year:MGR_NEW_YEAR, region:region, shadow:sh,
+  MGR={v:1, year:MGR_NEW_YEAR, region:region, shadow:sh, diff:MGR_CARRY ? (MGR_CARRY.diff||'easy') : MGR_NEW_DIFF,
        club:{name:name, own:true, crest:{color:o.color, shape:o.shape, ini:ini}, avg:0, cash:tier.cash, earned:0, paidMonth:sh.career.day.slice(0, 7), rep:30},
        teams:[], bench:[], log:[], skipped:[]};
   mgrEnter();
@@ -457,6 +491,7 @@ function mgrCreateOwn(o){
   MGR.contracts={}; mgrAll().forEach(h=>mgrContract(h));
   { const b=mgrClubBudget("", mgrWageBill(), MGR.club.avg);
     Object.assign(MGR.club, {turnover:Math.round(b.turnover*tier.k), transfer:Math.round(b.transfer*tier.k), wageCap:Math.max(b.wageCap, Math.round(b.wageCap*tier.k))}); }
+  mgrDiffCash();
   MGR.fncsCal=mgrFncsDays().map(x=>x.day);
   MGR.inbox=[]; MGR.morale={}; mgrBoardInit();
   mgrRivalsInit();
@@ -1010,7 +1045,7 @@ function mgrSponsor(){
   const legacy=(MGR.deal && MGR.deal.year===MGR.year) ? Math.round(mgrSponsorBase()*mgrDealMul()/100)*100 : 0;
   return brands || legacy ? brands+legacy : 0;
 }
-function mgrSponsorBase(){ const base=Math.max(3000, Math.max(0, (MGR.club.avg||70)-60)*600); const rep=(MGR.club.rep!=null ? MGR.club.rep : 50); return Math.round(base*mgrFansMul()*(0.8+rep/250)*(1+0.08*mgrStaff('smm'))/100)*100; }
+function mgrSponsorBase(){ const base=Math.max(3000, Math.max(0, (MGR.club.avg||70)-60)*600); const rep=(MGR.club.rep!=null ? MGR.club.rep : 50); return Math.round(base*mgrFansMul()*(0.8+rep/250)*(1+0.08*mgrStaff('smm'))*mgrDiff().sp/100)*100; }
 function mgrPayMonths(toDay){
   const c=MGR.club, cards=mgrAllAcad().concat(MGR.loanOut||[]);
   let m=c.paidMonth||toDay.slice(0, 7), paid=0;
@@ -1108,7 +1143,7 @@ function mgrHdrHTML(){
   const net=mgrNetMonth();
   document.getElementById('mgWho').innerHTML='<span class="ch-face mgh-crest">'+mgrLogo(c.name, true)+'</span>'+
     '<div><div class="ch-name">'+esc(c.name)+'</div><div class="ch-sub">'+
-    [String(MGR.year), esc(MGR.region), esc(T.rep)+' '+(c.rep!=null ? c.rep : 50), '👥 '+(c.fansEst ? '≈' : '')+ccNum(mgrFans()), esc(T9.board)+' '+mgrGrade(mgrConf()), esc(ccDayLabel(cr.day))].join(' · ')+'</div></div>';
+    [String(MGR.year), esc(MGR.region), esc(T.rep)+' '+(c.rep!=null ? c.rep : 50), '👥 '+(c.fansEst ? '≈' : '')+ccNum(mgrFans()), esc(T9.board)+' '+mgrGrade(mgrConf()), esc(ccDayLabel(cr.day))].concat(mgrDiff().id==='easy' ? [] : [esc(mgrDiffName(mgrDiff().id))]).join(' · ')+'</div></div>';
   document.getElementById('mgOvr').innerHTML=mgrTeamAvg()+'<span class="ch-ovr-side"><small>'+esc(T9.teamOvr)+'</small></span>';
   document.getElementById('mgPurseNow').innerHTML=mgrBar(T9.conf, '🏛', mgrConf(), 35)+mgrBar(T9.morale, '🤝', mor, 35);
   document.getElementById('mgPurse').innerHTML='<div class="mgh-money"><em>'+esc(T.cash)+'</em><b>'+mgrMoney(c.cash)+'</b>'+
@@ -1149,6 +1184,8 @@ function mgrRenderHub(tab){
   const tabBtn=k=>'<button class="ch-tab'+(MGR_TAB===k ? ' on' : '')+'" data-tab="'+k+'" onclick="mgrRenderHub(\''+k+'\')">'+
     esc(k==='discord' ? mgrT22().discord : T9.tabs[k])+(k==='inbox' && unread ? '<i class="ch-dot on"></i>' : '')+'</button>';
   tabs.innerHTML=MGR_TABS_MAIN.map(tabBtn).join('')+'<span class="mg22-gap"></span>'+MGR_TABS_SIDE.map(tabBtn).join('');
+  // Панель на телефоне листается: активная вкладка должна быть в кадре.
+  { const on=tabs.querySelector('.ch-tab.on'); if(on && tabs.scrollWidth>tabs.clientWidth) tabs.scrollLeft=Math.max(0, on.offsetLeft-(tabs.clientWidth-on.offsetWidth)/2); }
   try{ mgrHdrHTML(); body.innerHTML=mgrTabBody(MGR_TAB); }
   catch(e){
     console.error('mgrRenderHub сломался на вкладке '+MGR_TAB+':', e);
@@ -2481,7 +2518,7 @@ function mgrToast(text){ try{ if(typeof ccMpTell==='function') ccMpTell(text); }
    переговорах), страна, роль, рейтинг от–до, возраст до, потенциал от, клуб, только свободные,
    таланты ≤75, ник; сортировка — по близости к уровню клуба, рейтингу, потенциалу, возрасту,
    зарплате, отступным. */
-let MGR_MKT={};
+let MGR_MKT={}, MGR_MKT_FOLD=false;
 function mgrMktReset(){ MGR_MKT={q:'', reg:'', nat:'', role:'', omin:0, omax:0, amax:0, pmin:0, club:'', free:false, young:false, sort:'ovr'}; MGR_MKT_Q=''; MGR_MKT_FREE=false; MGR_MKT_YOUNG=false; }
 MGR_MKT={q:'', reg:'', nat:'', role:'', omin:0, omax:0, amax:0, pmin:0, club:'', free:false, young:false, sort:'ovr'};
 function mgrMktRegion(){ return MGR_MKT.reg && MGR_REGIONS.indexOf(MGR_MKT.reg)>=0 ? MGR_MKT.reg : MGR.region; }
@@ -2532,6 +2569,9 @@ function mgrMktFiltersHTML(){
   const nums=(from, to, step)=>{ const o=[]; for(let v=from; v<=to; v+=step) o.push([v, String(v)]); return o; };
   return '<div class="mgm-filters">'+
     '<input class="mg-q" placeholder="'+esc(mgrT2().search)+'" value="'+esc(m.q||'')+'" onchange="MGR_MKT.q=this.value;mgrRenderHub()">'+
+    // На телефоне фильтры свёрнуты под одну кнопку, на широком экране раскрыты всегда.
+    '<details class="mgm-fold"'+((window.innerWidth>700 || MGR_MKT_FOLD) ? ' open' : '')+' ontoggle="MGR_MKT_FOLD=this.open"><summary>'+
+      esc(({ru:'Фильтры', fr:'Filtres', it:'Filtri', pt:'Filtros', de:'Filter', es:'Filtros'})[typeof LANG!=='undefined' ? LANG : 'en'] || 'Filters')+'</summary><div>'+
     sel('reg', [['', T9.fReg+': '+regionName(MGR.region)]].concat(MGR_REGIONS.filter(r=>r!==MGR.region).map(r=>[r, regionName(r)])))+
     sel('nat', [['', T9.fNat]].concat(nats.map(n=>[n, n])))+
     sel('role', [['', T9.anyRole], ['roleIGL', L().roleIGL], ['roleFRG', L().roleFRG]])+
@@ -2543,7 +2583,7 @@ function mgrMktFiltersHTML(){
     sel('sort', [['fit', T9.sFit], ['ovr', T9.sOvr], ['pot', T9.sPot], ['age', T9.sAge], ['wage', T9.sWage], ['buyout', T9.sBuyout]])+
     '<label class="mg-chk"><input type="checkbox"'+(m.free ? ' checked' : '')+' onchange="MGR_MKT.free=this.checked;mgrRenderHub()"> '+esc(mgrT2().onlyFree)+'</label>'+
     '<label class="mg-chk"><input type="checkbox"'+(m.young ? ' checked' : '')+' onchange="MGR_MKT.young=this.checked;mgrRenderHub()"> '+esc(mgrT().talents)+'</label>'+
-    '<button class="hg-go" onclick="mgrMktReset();mgrRenderHub()">'+esc(T9.fReset)+'</button></div>';
+    '<button class="hg-go" onclick="mgrMktReset();mgrRenderHub()">'+esc(T9.fReset)+'</button></div></details></div>';
 }
 function mgrBuyout(c){ const o=mgrOrgOf(c); return o && o!==MGR.club.name ? Math.round(mgrSalary(c)*8*((MGR.dlDeal||{})[hKey(c)]||1)) : 0; }
 function mgrSign(h){ mgrMktEnsure(h); mgrNegotiate(h, false); }
@@ -3367,7 +3407,7 @@ function mgrNegotiate(h, acad){
   if(acad && (MGR.academy||[]).length>=MGR_ACAD_MAX){ mgrToast(mgrT().acadFull); return; }
   if(acad && r>75){ mgrToast(mgrT().acadOnly); return; }
   const rnd=careerRng(ccHashStr('mgrneg|'+hKey(h)+'|'+CAREER.career.day));
-  const base=mgrSalary(c)*(acad ? MGR_ACAD_WAGE : 1);
+  const base=mgrSalary(c)*(acad ? MGR_ACAD_WAGE : 1)*mgrDiff().wage;
   MGR_NEG={h:c.handle, acad:!!acad, owned, club:corg, step:owned ? 'club' : 'player',
     buyAsk:owned ? Math.round(mgrSalary(c)*8*(0.85+rnd()*0.5)*((MGR.dlDeal||{})[hKey(c)]||1)*(1-0.05*mgrStaff('agent'))/500)*500 : 0, buyCounter:false, buyDeal:0,
     wageAsk:Math.max(100, Math.round(base*(0.95+rnd()*0.3)*(1-0.03*mgrStaff('agent'))/50)*50), wageCounter:false, years:2, clause:true, msg:''};
@@ -3981,7 +4021,10 @@ function mgrChallengeHTML(){
 // ---- 4) Характер клуба и доверие.
 function mgrIdentity(){ const a=MGR.club.avg||75; return a>=86 ? 'results' : a<=76 ? 'youth' : 'business'; }
 function mgrConf(){ const b=MGR.board||{}; return b.conf==null ? 60 : b.conf; }
-function mgrConfAdd(d){ MGR.board=MGR.board||{}; MGR.board.conf=Math.max(0, Math.min(100, mgrConf()+d)); }
+function mgrConfAdd(d){ MGR.board=MGR.board||{};
+  // Сложность: рост слабее, падение сильнее; ненулевая правка не округляется в ноль.
+  { const f=mgrDiff(), k=d>0 ? f.up : f.down; if(d && k!==1) d=Math.round(d*k) || Math.sign(d); }
+  MGR.board.conf=Math.max(0, Math.min(100, mgrConf()+d)); }
 /* Бюджет совета не запрещает сделку: «подписать всё равно?» проводит её, а доверие падает на 5…25 по размеру перерасхода
    против оборота клуба. Денег в кассе это не добавляет. Оборот в формуле не ниже 100 тыс.: у клуба новичка он 40 тыс.,
    и перерасход на $13 тыс. стоил максимальные 25, так что двух подписей хватало до увольнения с 60 до 10. */
@@ -4057,16 +4100,16 @@ function mgrConfHTML(){
 }
 // Проверка увольнения — после вечера и раз в месяц. Первые 30 дней совет терпит.
 function mgrSackCheck(){
-  if(mgrConf()>10 || !MGR.season0 || CAREER.career.day<ccAddDays(MGR.season0, 30) || MGR.sackShown) return false;
+  if(mgrConf()>mgrDiff().sack || !MGR.season0 || CAREER.career.day<ccAddDays(MGR.season0, 30) || MGR.sackShown) return false;
   MGR.sackShown=true;
   const T7=mgrT7(), old=MGR.club.name;
   MGR.history=(MGR.history||[]).concat([{year:MGR.year, club:old, earned:(MGR.club.earned||0)-((MGR.board||{}).earned0||0), best:(MGR.board||{}).best, fired:true, mid:true}]);
   mgrSave();
   mgrModal('<h3>'+esc(T7.sacked(old))+'</h3><button class="hero-btn hero-btn-go" data-mg="go">'+T7.sackedBtn+'</button>').then(()=>{
-    const hist=MGR.history, troph=MGR.trophies||[], y=MGR.year, day=CAREER.career.day, reg=MGR.region;
+    const hist=MGR.history, troph=MGR.trophies||[], y=MGR.year, day=CAREER.career.day, reg=MGR.region, diff=MGR.diff;
     const slotKey=MGR_LS_SLOT(mgrSlot());
     MGR=null; try{ localStorage.removeItem(slotKey); }catch(e){} mgrLeave();
-    MGR_CARRY={history:hist, trophies:troph, day};
+    MGR_CARRY={history:hist, trophies:troph, day, diff};
     MGR_NEW_YEAR=y; MGR_NEW_REGION=reg; mgrOpenNew(y);
   });
   return true;
@@ -4121,6 +4164,7 @@ function mgrSwitchClub(name){
   MGR.contracts={}; mgrAll().forEach(h=>mgrContract(h));
   { const b=mgrClubBudget(c.name, mgrWageBill(), c.avg);
     Object.assign(MGR.club, {turnover:b.turnover, transfer:b.transfer, wageCap:b.wageCap, cash:Math.max(MGR.club.cash, b.transfer)}); }
+  mgrDiffCash();
   mgrBoardInit(); mgrRivalsInit();
   mgrToast(mgrT7().moved(c.name));
 }

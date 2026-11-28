@@ -289,7 +289,7 @@ async function runOne(who, port){
     '--remote-debugging-port='+port, '--remote-allow-origins=*', '--user-data-dir='+path.join(dir, 'profile'), '--window-size='+(WIDTHS[who.nick==='LiveB'?1:0]||1440)+',900', 'about:blank'], {stdio:'ignore'});
   const c=await client(await cdp(port));
   await c.send('Page.navigate', {url:'file:///' + page.split(SLASH).join('/')});
-  const t0=Date.now(); let out=null, lastProg='', lastAt=0;
+  const t0=Date.now(); let out=null, lastProg='', lastAt=0, badOut=0;
   while(Date.now()-t0 < BUDGET_MS + 300000){
     await new Promise(r=>setTimeout(r, 2000));
     const r=await c.send('Runtime.evaluate', {expression:"JSON.stringify([(document.getElementById('__out')||{}).textContent||'', (document.getElementById('__prog')||{}).textContent||''])", returnByValue:true});
@@ -297,7 +297,15 @@ async function runOne(who, port){
     try{ [txt, prog]=JSON.parse((r.result && r.result.result && r.result.result.value) || '["",""]'); }catch(e){}
     if(prog && prog!==lastProg && Date.now()-lastAt>120000){ console.log('  ['+stamp()+'] '+who.nick+' · '+prog); lastProg=prog; lastAt=Date.now(); }
     const m=txt.match(/PBEGIN([\w%\-.!~*'()]*)PEND/);
-    if(m){ out=JSON.parse(decodeURIComponent(m[1])); break; }
+    /* Ночной прогон 26.11, команда 2019: «Unterminated string in JSON at position 1471890» на готовом выводе — сезон
+       прошёл, а проверка упала. Чтение повторяется; не вышло трижды — вывод ложится в файл, чтобы было что смотреть. */
+    if(m){
+      try{ out=JSON.parse(decodeURIComponent(m[1])); break; }
+      catch(e){
+        badOut=(badOut||0)+1;
+        if(badOut>=3){ const f=path.join(os.tmpdir(), 'mpteam-out-'+who.nick+'-'+Date.now()+'.txt'); try{ fs.writeFileSync(f, txt); }catch(e2){} throw new Error(e.message+' · длина '+m[1].length+' · вывод '+f); }
+      }
+    }
   }
   c.close();
   try{ require('child_process').execSync('taskkill /PID '+chrome.pid+' /T /F', {stdio:'ignore'}); }catch(e){ chrome.kill(); }

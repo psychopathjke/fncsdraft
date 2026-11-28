@@ -3510,7 +3510,7 @@ function careerCupResultCard(r){
     <div class="stage-detail">
       <div>${r.passed ? (r.from>1 ? L().ccResPromoted(r.from-1) : L().ccResWfIn)
                        : L().ccResStay(r.from)}</div>
-      <div>${L().ccResGrowth}: ${Math.round(r.growth.before)} ${arrow} ${CAREER.player.ovr} — ${word}</div>
+      <div>${L().ccResGrowth}: ${Math.round(r.growth.before)} ${arrow} ${CAREER.player.ovr}, ${word}</div>
       <div>${L().ccResEarned}: ${r.cash ? ccMoney(r.cash) : cr.division===1 ? L().ccResD1NoFinal : L().ccResNoMoney}</div>
       ${r.morale ? `<div>${L().ccResPartner}: ${r.morale.left ? ccSay('ccNewsPartnerLeft', r.morale.name)
           : L()[careerMoodKey(r.morale.after)]+' ('+r.morale.before+' '+(r.morale.move>=0?'▲':'▼')+' '+r.morale.after+')'}</div>` : ''}

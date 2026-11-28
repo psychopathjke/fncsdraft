@@ -2974,9 +2974,11 @@ async function ccMXRun(ev, sp, soloTeam){
       }
     }
   } else if(ev.stage==='heat'){
+    if(typeof ccRaceMxStage==='function') ccRaceMxStage('majorxs|'+m.y+'|'+m.n, 'majorxs', m, t=>{ const h=ccMXHeats(t).find(h=>h.day===ev.r && ccSeedHasMe(h.rows)); return h ? h.rows : null; });
     ccMXSettleHeats(m);
     const hi=ccMXYourHeat(m, ev.r), heat=ccMXHeats(m)[hi];
     spec={games:sp.heatGames||6, cut:heat.cut};
+    if(typeof ccRaceMxApart==='function') ccRaceMxApart('majorxs|'+m.y+'|'+m.n, heat.rows);
     field=rowsOf(heat.rows);
     if(field.indexOf(you)<0) field.push(you);
     stageLabel=L().ccYrXHeatN(ev.label, hi+1);
@@ -3017,7 +3019,10 @@ async function ccMXRun(ev, sp, soloTeam){
   }
   if(ev.stage==='final' && !wildOut){
     spec={games:sp.finalGames||12, cut:0};
-    field=rowsOf(ccMXGfRows(ev.yx, ev.n, m));
+    if(typeof ccRaceMxStage==='function') ccRaceMxStage('majorxs|'+m.y+'|'+m.n, 'majorxs', m, t=>ccMXGfRows(ev.yx, ev.n, t));
+    { const gf=ccMXGfRows(ev.yx, ev.n, m);
+      if(typeof ccRaceMxApart==='function') ccRaceMxApart('majorxs|'+m.y+'|'+m.n, gf);
+      field=rowsOf(gf); }
     // Отпечаток записи Мейджора — в сверку поля: разошлось поле финала — видно, на чём (хиты, их итоги, серия).
     try{ const h=v=>String(ccHashStr(JSON.stringify(v||null))).slice(0,6);
       CC_MP_FIELD_FP='mx h'+h(m.heats)+' r'+h(m.heatRes)+' s'+h(m.series)+' q'+h(m.q)+' w'+h(m.wf)+' tw'+CC_TW_APPLIED; }catch(e){}
@@ -3482,9 +3487,11 @@ async function runCareerMajor2021(){
       }
     }
   } else if(ev.stage==='semi'){
+    if(typeof ccRaceMxStage==='function') ccRaceMxStage('major21|'+m.n, 'major21', m, t=>{ const i=ccM21YourHeat(t, ev.r); return i>=0 ? ccM21Heats(t)[i].rows : null; });
     ccM21SettleHeats(m);
     const hi=ccM21YourHeat(m, ev.r), heat=ccM21Heats(m)[hi];
     spec={games:CC_M21.semi.games, cut:heat.cut};
+    if(typeof ccRaceMxApart==='function') ccRaceMxApart('major21|'+m.n, heat.rows);
     field=rowsOf(heat.rows);
     if(field.indexOf(you)<0) field.push(you);
     stageLabel=L().ccYrXHeatN(ev.label, hi+1);
@@ -3500,7 +3507,8 @@ async function runCareerMajor2021(){
   } else if(ev.stage==='reboot'){
     const cut=ccM21RebootCut(ev.n);
     spec={games:ccM21RebootGames(ev.n), cut:cut};
-    field=rowsOf(ccM21RebootRoom(m));
+    if(typeof ccRaceMxStage==='function') ccRaceMxStage('major21|'+m.n, 'major21', m, t=>ccM21RebootRoom(t));
+    { const rr=ccM21RebootRoom(m); if(typeof ccRaceMxApart==='function') ccRaceMxApart('major21|'+m.n, rr); field=rowsOf(rr); }
     if(field.indexOf(you)<0) field.push(you);
     ranked=await play(field, spec, stageLabel, false);
     place=ranked.indexOf(you)+1;
@@ -3510,7 +3518,8 @@ async function runCareerMajor2021(){
     note=through ? L().ccYr22SemiUp : L().ccRelFail(cut);
   } else {
     spec=CC_M21.final;
-    field=rowsOf(ccM21GfRows(m));
+    if(typeof ccRaceMxStage==='function') ccRaceMxStage('major21|'+m.n, 'major21', m, t=>ccM21GfRows(t));
+    { const gf=ccM21GfRows(m); if(typeof ccRaceMxApart==='function') ccRaceMxApart('major21|'+m.n, gf); field=rowsOf(gf); }
     if(field.indexOf(you)<0) field.unshift(you);
     field=field.slice(0, F);
     if(field.indexOf(you)<0) field[field.length-1]=you;

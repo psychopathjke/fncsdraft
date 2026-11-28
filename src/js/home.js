@@ -701,6 +701,165 @@ function hlCopy(){
   try{ navigator.clipboard.writeText(t).then(done, done); }catch(e){ done(); }
 }
 window.addEventListener('load', ()=>{ if(location.hash==='#hl') setTimeout(()=>{ try{ hlOpen(); }catch(e){} }, 300); });
+/* Угадай игрока (#guess): один загаданный в день, общий для всех (день по UTC), восемь попыток.
+   После попытки шесть подсказок против загаданного: страна, регион, призовые за всё время (HL_ALL_P),
+   год первого финала и лучшее место по карточкам, год рождения (ccBornOf, есть не у всех).
+   Тренировка со случайным игроком в серию дней не идёт. */
+const GP_KEY='fncsdraft_guess', GP_EPOCH='2026-11-28', GP_TRIES=8;
+let GP=null;
+function gpPool(){
+  if(gpPool.c) return gpPool.c;
+  const by=new Map(), seen=new Set(), out=[];
+  PLAYERS_BASE.forEach(p=>{ if(p && p.handle){ const k=hKey(p); let a=by.get(k); if(!a) by.set(k, a=[]); a.push(p); } });
+  HL_ALL_P.forEach(x=>{
+    const k=hKey({handle:x.n}), cs=by.get(k); if(!cs || seen.has(k)) return;
+    seen.add(k);
+    const cnt={}; cs.forEach(c=>{ cnt[c.region]=(cnt[c.region]||0)+1; });
+    const reg=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+    const years=cs.map(c=>+(String(c.date||'').match(/20\d\d/)||[])[0]).filter(Boolean);
+    const places=cs.filter(c=>c.tier!=='qualifier' && c.placement>0).map(c=>c.placement);
+    let born=null; try{ born=ccBornOf(x.n, reg); }catch(e){}
+    const ph=cs.find(c=>hlPhoto(c));
+    out.push({k, name:x.n, c:x.c||'', reg, earn:x.e, first:years.length ? Math.min(...years) : 0, best:places.length ? Math.min(...places) : 0,
+      born:born ? +String(born).slice(0, 4) : 0, photo:ph ? hlPhoto(ph) : null});
+  });
+  return gpPool.c=out;
+}
+function gpFind(k){ return gpPool().find(r=>r.k===k) || null; }
+function gpDay(){ return new Date().toISOString().slice(0, 10); }
+function gpNo(day){ return Math.floor((Date.parse(day)-Date.parse(GP_EPOCH))/864e5)+1; }
+// Загаданный дня: из узнаваемых (с фото), один на всех.
+function gpAnswer(day){
+  const p=gpPool(), known=p.filter(r=>r.photo), a=known.length>=50 ? known : p;
+  return a.length ? a[ccHashStr('gp|'+day)%a.length] : null;
+}
+function gpLoad(){ try{ return JSON.parse(localStorage.getItem(GP_KEY))||{}; }catch(e){ return {}; } }
+function gpSave(s){ try{ localStorage.setItem(GP_KEY, JSON.stringify(s)); }catch(e){} }
+function gpOpen(free){
+  const day=gpDay(), s=gpLoad(), pool=gpPool();
+  if(free) GP={free:true, ans:pool[Math.floor(Math.random()*pool.length)]||null, g:[], done:0};
+  else { const keep=s.day===day;
+    GP={free:false, day, ans:gpAnswer(day), g:keep ? (s.g||[]).map(gpFind).filter(Boolean) : [], done:keep ? (s.done||0) : 0}; }
+  let el=document.getElementById('screen-guess');
+  if(!el){ el=document.createElement('div'); el.className='screen'; el.id='screen-guess'; el.innerHTML='<div class="hl-wrap" id="gpBody"></div>';
+    const ref=document.getElementById('screen-profile'); (ref ? ref.parentNode : document.body).insertBefore(el, ref ? ref.nextSibling : null); }
+  show('screen-guess');
+  try{ if(location.hash!=='#guess') history.replaceState(null, '', '#guess'); }catch(e){}
+  gpDraw();
+}
+function gpHome(){
+  try{ if(location.hash==='#guess') history.replaceState(null, '', location.pathname+location.search); }catch(e){}
+  show('screen-mode');
+}
+function gpMoney(v){ return v>=1e6 ? '$'+(Math.round(v/1e4)/100)+'M' : '$'+Math.round(v/1000)+'k'; }
+function gpFlag(c){ return c ? '<img src="flags/w20/'+esc(c)+'.png" alt="" width="18" height="13" onerror="this.remove()">' : ''; }
+/* Подсказки строки: ok совпало, near рядом (призовые в пределах четверти, годы ±1, место ±2, регионы Северной
+   Америки между собой), стрелка показывает, куда от названного лежит загаданное. */
+function gpCells(r, a){
+  const num=(v, w, near, fmt)=>(!v || !w) ? {t:v ? fmt(v) : '?', s:'na'}
+    : {t:fmt(v)+(v===w ? '' : w>v ? ' ▲' : ' ▼'), s:v===w ? 'ok' : Math.abs(v-w)<=near ? 'near' : 'no'};
+  const na=x=>x==='NAC' || x==='NAW' || x==='NAE';
+  return [
+    {h:gpFlag(r.c)+'<span>'+esc(String(r.c||'?').toUpperCase())+'</span>', s:r.c && r.c===a.c ? 'ok' : 'no'},
+    {t:r.reg||'?', s:r.reg===a.reg ? 'ok' : (na(r.reg) && na(a.reg)) ? 'near' : 'no'},
+    num(r.earn, a.earn, a.earn*0.25, gpMoney),
+    num(r.first, a.first, 1, String),
+    num(r.born, a.born, 1, String),
+    num(r.best, a.best, 2, v=>'#'+v)];
+}
+function gpGuess(k){
+  if(!GP || GP.done || !GP.ans) return;
+  const r=gpFind(k); if(!r || GP.g.includes(r)) return;
+  GP.g.push(r);
+  GP.done=r===GP.ans ? 1 : GP.g.length>=GP_TRIES ? 2 : 0;
+  if(!GP.free){
+    const s=gpLoad(), fresh=s.day!==GP.day || !s.done;
+    s.day=GP.day; s.g=GP.g.map(x=>x.k); s.done=GP.done;
+    if(GP.done && fresh){
+      s.played=(s.played||0)+1;
+      if(GP.done===1){ const y=new Date(Date.parse(GP.day)-864e5).toISOString().slice(0, 10);
+        s.wins=(s.wins||0)+1; s.streak=s.last===y ? (s.streak||0)+1 : 1; s.last=GP.day; s.best=Math.max(s.best||0, s.streak); }
+      else s.streak=0;
+    }
+    gpSave(s);
+  }
+  gpDraw();
+}
+function gpSuggest(){
+  const inp=document.getElementById('gpIn'), box=document.getElementById('gpSug'); if(!inp || !box || !GP) return;
+  const q=inp.value.trim().toLowerCase();
+  if(!q){ box.innerHTML=''; return; }
+  const list=gpPool().filter(r=>!GP.g.includes(r) && r.name.toLowerCase().includes(q))
+    .sort((a,b)=>(a.name.toLowerCase().startsWith(q) ? 0 : 1)-(b.name.toLowerCase().startsWith(q) ? 0 : 1)).slice(0, 8);
+  box.innerHTML=list.length ? list.map(r=>'<button type="button" data-k="'+esc(r.k)+'" onclick="gpGuess(this.dataset.k)">'+gpFlag(r.c)+'<span>'+esc(r.name)+'</span></button>').join('')
+    : '<p>'+esc(L().gpNone)+'</p>';
+}
+function gpKey(e){
+  if(e.key!=='Enter') return;
+  const b=document.querySelector('#gpSug button'); if(b){ e.preventDefault(); gpGuess(b.dataset.k); }
+}
+function gpRowHTML(r){
+  return '<div class="gp-row"><b>'+(r.photo ? '<img class="gp-ph" src="'+esc(r.photo)+'" alt="" loading="lazy" onerror="this.remove()">' : '')+esc(r.name)+'</b>'+
+    '<div class="gp-cells">'+gpCells(r, GP.ans).map(c=>'<span class="gp-cell '+c.s+'">'+(c.h || esc(c.t))+'</span>').join('')+'</div></div>';
+}
+function gpDraw(){
+  const box=document.getElementById('gpBody'); if(!box || !GP) return;
+  const T=L(), s=gpLoad(), a=GP.ans;
+  const top='<div class="hl-top"><button type="button" class="hl-back" onclick="gpHome()">‹ '+esc(T.hlBack)+'</button>'+
+    '<span class="hl-score"><b>'+esc(T.gpStreak(s.streak||0))+'</b><small>'+esc(T.hlBest(s.best||0))+'</small></span></div>';
+  if(!a){ box.innerHTML=top+'<p class="hl-q">'+esc(T.hlEmpty)+'</p>'; return; }
+  const sub='<p class="hl-q">'+esc(T.gpAsk)+'<small>'+esc(GP.free ? T.gpFreeTag : T.gpDayNo(gpNo(GP.day)))+' · '+
+    esc(T.gpTry(Math.min(GP.g.length+(GP.done ? 0 : 1), GP_TRIES), GP_TRIES))+'</small></p>';
+  const inp=GP.done ? '' : '<div class="gp-in"><input id="gpIn" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" '+
+    'placeholder="'+esc(T.gpPh)+'" aria-label="'+esc(T.gpPh)+'" oninput="gpSuggest()" onkeydown="gpKey(event)"><div class="gp-sug" id="gpSug"></div></div>';
+  let end='';
+  if(GP.done){
+    end='<div class="hl-end gp-end">'+(a.photo ? '<img class="gp-face" src="'+esc(a.photo)+'" alt="" onerror="this.remove()">' : '')+
+      '<b>'+gpFlag(a.c)+' '+esc(a.name)+'</b><small>'+esc(GP.done===1 ? T.gpWin(GP.g.length) : T.gpLose)+'</small>'+
+      (GP.free ? '' : '<span class="gp-next">'+esc(T.gpTomorrow)+'</span>')+
+      '<div class="hl-btns">'+(GP.free ? '' : '<button type="button" class="hero-btn hero-btn-go" id="gpCopyBtn" onclick="gpCopy()">'+esc(T.hlCopy)+'</button>')+
+      '<button type="button" class="hero-btn '+(GP.free ? 'hero-btn-go' : 'hero-btn-alt')+'" onclick="gpOpen(true)">'+esc(GP.free ? T.gpMore : T.gpFree)+'</button>'+
+      (GP.free ? '<button type="button" class="hero-btn hero-btn-alt" onclick="gpOpen()">'+esc(T.gpDaily)+'</button>' : '')+'</div></div>';
+  }
+  const rows=GP.g.length ? '<div class="gp-head">'+T.gpCols.map(c=>'<span>'+esc(c)+'</span>').join('')+'</div>'+
+    GP.g.slice().reverse().map(gpRowHTML).join('')+'<p class="gp-legend">'+esc(T.gpLegend)+'</p>' : '<p class="hl-hint">'+esc(T.gpHint(GP_TRIES))+'</p>';
+  box.innerHTML=top+'<h1 class="hl-title">'+esc(T.gpTitle)+'</h1>'+sub+end+inp+rows;
+  const f=document.getElementById('gpIn'); if(f && GP.g.length) try{ f.focus({preventScroll:true}); }catch(e){}
+}
+function gpCopy(){
+  if(!GP || GP.free) return;
+  const sq={ok:'🟩', near:'🟨'};
+  const t='fncsdraft guess the player #'+gpNo(GP.day)+' '+(GP.done===1 ? GP.g.length : 'X')+'/'+GP_TRIES+'\n'+
+    GP.g.map(r=>gpCells(r, GP.ans).map(c=>sq[c.s]||'⬛').join('')).join('\n')+'\nfncsdraft.com/#guess';
+  const done=()=>{ const b=document.getElementById('gpCopyBtn'); if(b) b.textContent=L().hlCopied; };
+  try{ navigator.clipboard.writeText(t).then(done, done); }catch(e){ done(); }
+}
+window.addEventListener('load', ()=>{ if(location.hash==='#guess') setTimeout(()=>{ try{ gpOpen(); }catch(e){} }, 300); });
+Object.assign(I18N.ru, {gpLink:'Угадай игрока', gpTitle:'Угадай игрока', gpAsk:'Кто загадан сегодня?', gpDayNo:n=>'Игрок дня #'+n, gpTry:(k,m)=>'попытка '+k+' из '+m,
+  gpPh:'Ник игрока', gpNone:'Никого не нашлось', gpCols:['Страна','Регион','Призовые','Первый финал','Год рождения','Лучшее место'],
+  gpLegend:'Зелёный: совпало. Жёлтый: близко. ▲ у загаданного больше, ▼ меньше.', gpHint:m=>'Назови любого игрока: подсказки покажут, чем он похож на загаданного. Попыток: '+m,
+  gpWin:n=>'Угадано с попытки '+n, gpLose:'Не угадано', gpTomorrow:'Новый игрок завтра', gpFree:'Тренировка', gpFreeTag:'Тренировка, в серию не идёт',
+  gpMore:'Ещё один', gpDaily:'Игрок дня', gpStreak:n=>'Дней подряд: '+n});
+Object.assign(I18N.en, {gpLink:'Guess the player', gpTitle:'Guess the player', gpAsk:'Who is today’s player?', gpDayNo:n=>'Daily player #'+n, gpTry:(k,m)=>'try '+k+' of '+m,
+  gpPh:'Player name', gpNone:'Nobody found', gpCols:['Country','Region','Earnings','First final','Born','Best place'],
+  gpLegend:'Green: match. Yellow: close. ▲ the answer is higher, ▼ lower.', gpHint:m=>'Name any player: the hints show how close they are to the answer. Tries: '+m,
+  gpWin:n=>'Got it on try '+n, gpLose:'Not this time', gpTomorrow:'New player tomorrow', gpFree:'Practice', gpFreeTag:'Practice, does not count for the streak',
+  gpMore:'Another one', gpDaily:'Daily player', gpStreak:n=>'Day streak: '+n});
+Object.assign(I18N.fr, {gpLink:'Devine le joueur', gpTitle:'Devine le joueur', gpAsk:'Qui est le joueur du jour ?', gpDayNo:n=>'Joueur du jour #'+n, gpTry:(k,m)=>'essai '+k+' sur '+m,
+  gpPh:'Pseudo du joueur', gpNone:'Personne trouvé', gpCols:['Pays','Région','Gains','Première finale','Naissance','Meilleure place'],
+  gpLegend:'Vert : identique. Jaune : proche. ▲ la réponse est plus haute, ▼ plus basse.', gpHint:m=>'Propose un joueur : les indices montrent s’il ressemble à la réponse. Essais : '+m,
+  gpWin:n=>'Trouvé à l’essai '+n, gpLose:'Pas trouvé', gpTomorrow:'Nouveau joueur demain', gpFree:'Entraînement', gpFreeTag:'Entraînement, hors série',
+  gpMore:'Encore un', gpDaily:'Joueur du jour', gpStreak:n=>'Jours de suite : '+n});
+Object.assign(I18N.it, {gpLink:'Indovina il giocatore', gpTitle:'Indovina il giocatore', gpAsk:'Chi è il giocatore di oggi?', gpDayNo:n=>'Giocatore del giorno #'+n, gpTry:(k,m)=>'tentativo '+k+' di '+m,
+  gpPh:'Nick del giocatore', gpNone:'Nessuno trovato', gpCols:['Paese','Regione','Guadagni','Prima finale','Nascita','Miglior posto'],
+  gpLegend:'Verde: uguale. Giallo: vicino. ▲ la risposta è più alta, ▼ più bassa.', gpHint:m=>'Scrivi un giocatore: gli indizi mostrano quanto somiglia alla risposta. Tentativi: '+m,
+  gpWin:n=>'Indovinato al tentativo '+n, gpLose:'Non indovinato', gpTomorrow:'Nuovo giocatore domani', gpFree:'Allenamento', gpFreeTag:'Allenamento, non conta per la serie',
+  gpMore:'Un altro', gpDaily:'Giocatore del giorno', gpStreak:n=>'Giorni di fila: '+n});
+Object.assign(I18N.pt, {gpLink:'Adivinhe o jogador', gpTitle:'Adivinhe o jogador', gpAsk:'Quem é o jogador de hoje?', gpDayNo:n=>'Jogador do dia #'+n, gpTry:(k,m)=>'tentativa '+k+' de '+m,
+  gpPh:'Nick do jogador', gpNone:'Ninguém encontrado', gpCols:['País','Região','Prêmios','Primeira final','Nascimento','Melhor lugar'],
+  gpLegend:'Verde: igual. Amarelo: perto. ▲ a resposta é maior, ▼ menor.', gpHint:m=>'Diga um jogador: as dicas mostram o quanto ele se parece com a resposta. Tentativas: '+m,
+  gpWin:n=>'Acertou na tentativa '+n, gpLose:'Não foi dessa vez', gpTomorrow:'Novo jogador amanhã', gpFree:'Treino', gpFreeTag:'Treino, não conta para a sequência',
+  gpMore:'Mais um', gpDaily:'Jogador do dia', gpStreak:n=>'Dias seguidos: '+n});
 // Плашка на главной: числа таблиц, рекорд и настоящая пара (обе с фото), у второго вопрос.
 function homeHlDraw(){
   const T=L(), set=(id, v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };

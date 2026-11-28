@@ -1681,6 +1681,12 @@ function ccRaceMxSpots(v, path, out){
   else if(v && typeof v==='object') Object.keys(v).forEach(k=>{ if(path.length<60) ccRaceMxSpots(v[k], path+'.'+k, out); });
   return out;
 }
+/* Запись старшего, не взятая при книге (CC_RACE_MX_HIS), и записи, оставленные своими на этот вечер (CC_RACE_MX_OWN):
+   хит и финал по своей записи играются врозь (ccRaceMxApart). */
+let CC_RACE_MX_OWN={}, CC_RACE_MX_HIS={};
+function ccRaceMxTake(k, m, o){
+  CC_RACE_MX[k].forEach(p=>{ if(o[p]==null && p!=='heats' && p!=='surgeTop' && p!=='reboot') return; m[p]=o[p]==null ? o[p] : JSON.parse(JSON.stringify(o[p])); });
+}
 function ccRaceMxApply(mx){
   if(!mx || typeof mx!=='object') return;
   ccRaceMxList().forEach(([k, id, m])=>{
@@ -1689,10 +1695,23 @@ function ccRaceMxApply(mx){
     const own={}; CC_RACE_MX[k].forEach(p=>{ own[p]=m[p]; });
     const pick=x=>({heats:x.heats, semi:x.semi});
     const his=ccRaceMxSpots(pick(o), '', []);
-    if(ccRaceMxSpots(pick(own), '', []).some(p=>his.indexOf(p)<0)) return;
-    if(m.youKey && m.series && m.series[m.youKey]!=null && !(o.series && o.series[m.youKey]!=null)) return;
-    CC_RACE_MX[k].forEach(p=>{ if(o[p]==null && p!=='heats' && p!=='surgeTop' && p!=='reboot') return; m[p]=o[p]; });
+    if(ccRaceMxSpots(pick(own), '', []).some(p=>his.indexOf(p)<0)){ CC_RACE_MX_HIS[k+'|'+id]=o; return; }
+    if(m.youKey && m.series && m.series[m.youKey]!=null && !(o.series && o.series[m.youKey]!=null)){ CC_RACE_MX_HIS[k+'|'+id]=o; return; }
+    ccRaceMxTake(k, m, o);
   });
+}
+/* Вечер хита или финала: запись старшего, не взятая при книге, примеряется к этой стадии. Я в ней есть - она берётся
+   целиком, и поле у всех одно. Меня нет - играю по своей, врозь; старший видит то же самое (меня нет в его списке)
+   и тоже уходит врозь. Решать по одному своему отказу нельзя: прогон 2020, финал 31.10 - ведомый ушёл врозь, а старший,
+   у которого он был в финале, ждал его ответов. */
+function ccRaceMxStage(key, k, m, rowsOf){
+  if(typeof ccRaceLock!=='function' || !ccRaceLock()) return;
+  const o=CC_RACE_MX_HIS[key]; if(!o) return;
+  delete CC_RACE_MX_HIS[key];
+  let rows=null;
+  try{ const t=Object.assign({}, m); t.q=JSON.parse(JSON.stringify(m.q||{})); ccRaceMxTake(k, t, o); rows=rowsOf(t); }catch(e){ rows=null; }
+  if(rows && ccSeedHasMe(rows)) ccRaceMxTake(k, m, o);
+  else CC_RACE_MX_OWN[key]=true;
 }
 function ccRaceWorldPack(){
   /* ТРОЙКИ ГОДА — ДО КНИГИ. Посев третьих (careerPools, cr.triosSeeded) идёт при первой сборке пула,
@@ -1884,7 +1903,19 @@ function ccTeamWorldAskOn(){
    при одинаковом пуле, а в книге на этом месте стояло 'world' против 'lob~'.
    Список вечера знает сервер (st.evening.room) и присылает его со стартом (who). Старший —
    наименьший адрес в нём, одинаково у всех. Старого воркера (who нет) держим прежним путём. */
+/* Хит или финал Мейджора в гонке: играю по своей записи (меня нет в записи старшего, потому что хвост недели я
+   играл один), или кого-то из комнаты нет в моём списке. Поля тогда разные, и вечер играется врозь у всех, а не двумя
+   разными турнирами в одной комнате (ночной прогон 26.11, 2019-12-08 Heat 2: 25 строк из 25). */
+function ccRaceMxApart(key, rows){
+  if(typeof ccRaceLock!=='function' || !ccRaceLock()) return false;
+  const has=k=>(rows||[]).some(r=>Array.isArray(r) && r.some(x=>hKey(typeof x==='string' ? x : (x && x.h) || '')===k));
+  const room=(typeof ccRaceNightRoom==='function') ? ccRaceNightRoom() : [];
+  if(!CC_RACE_MX_OWN[key] && !room.some(p=>p && p.card && !has(hKey(p.card)))) return false;
+  ccRaceNightApart();
+  return true;
+}
 function ccRaceWorldSync(n, who){
+  CC_RACE_MX_OWN={}; CC_RACE_MX_HIS={};
   if(typeof ccRaceLock!=='function' || !ccRaceLock() || typeof MP==='undefined' || !MP.act) return Promise.resolve(false);
   const me=careerCard(); if(!me) return Promise.resolve(false);
   let lead, leadId=null;
