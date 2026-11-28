@@ -36,6 +36,8 @@ window.addEventListener("load", function(){ setTimeout(async function(){
     check('ссылка на главной', !!document.querySelector('.hero-about a[href="#games"]'));
     // ---- Мини-игры и «Кто выиграл финал».
     gmOpen(); check('мини-игры: шесть плиток', document.querySelector('.screen.active').id==='screen-games' && document.querySelectorAll('.gm-tile').length===6, document.querySelectorAll('.gm-tile').length);
+    check('мини-игры: картинка в каждой плитке', document.querySelectorAll('.gm-tile > .gm-pv').length===6 && new Set([...document.querySelectorAll('.gm-pv')].map(p=>p.className)).size===6);
+    check('мини-игры: загаданного в картинках нет', ![...document.querySelectorAll('.gm-pv img')].some(i=>i.getAttribute('src')===gpAnswer(gpDay()).photo));
     // ---- Викторины с четырьмя вариантами: напарник, клубы, финал.
     for(const m of QZ_MODES){
       localStorage.removeItem('fncsdraft_qz_'+m); qzOpen(m);

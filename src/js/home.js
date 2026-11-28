@@ -1047,6 +1047,24 @@ Object.assign(I18N.it, {qzTitle_mate:'Quale compagno', qzTitle_clubs:'Indovina d
 Object.assign(I18N.pt, {qzTitle_mate:'Qual parceiro', qzTitle_clubs:'Adivinhe pelos clubes', qzTitle_year:'Qual final', qzMateAsk:n=>'Com quem '+n+' jogou nesta final?',
   qzClubsAsk:'De quem é este caminho de clubes?', qzClubsSub:'Ano da primeira aparição no clube nas nossas cartas', qzYearAsk:p=>'Em qual final este time ficou em '+p+'?',
   gmSubMate:'Um jogador e uma final: lembre com quem ele jogou', gmSubClubs:'Uma cadeia de clubes por ano, diga o jogador', gmSubYear:'Um time e uma posição: ache aquela final'});
+/* Картинка плитки мини-игры: собрана из лиц и гербов, что уже есть на сайте, по смыслу режима. Загаданного дня в лицах нет. */
+function gmPreview(fn){
+  const pool=gpPool(), ans=gpAnswer(gpDay()), faces=pool.filter(r=>r.photo && r!==ans);
+  const face=i=>{ const r=faces.length ? faces[i%faces.length] : null;
+    return '<span class="gm-face">'+(r ? '<img src="'+esc(r.photo)+'" alt="" loading="lazy" onerror="this.remove()">' : '')+'</span>'; };
+  const wrap=(k, h)=>'<span class="gm-pv gm-pv-'+k+'" aria-hidden="true">'+h+'</span>';
+  if(/^gp/.test(fn)) return wrap('guess', '<span class="gm-face gm-q">?</span><span class="gm-cells"><i class="g"></i><i class="y"></i><i></i><i class="g"></i><i></i><i class="y"></i></span>');
+  if(/^hl/.test(fn)) return wrap('hl', face(0)+'<span class="gm-ar"><i></i><i></i></span>'+face(1));
+  if(/^wq/.test(fn)) return wrap('wq', '<i></i><i class="top">1</i><i></i>');
+  if(/mate/.test(fn)) return wrap('mate', face(2)+'<span class="gm-face gm-q">?</span>');
+  if(/clubs/.test(fn)){
+    const crest=o=>{ const f=clubLogoFile(o); return ccHasCrest(f) ? LOGO_DIR+f : ''; };
+    // Гербы с квадратным знаком: у словесных логотипов в 22 px ничего не видно.
+    const a=['FaZe Clan', 'NRG', 'Team Falcons', 'Team Liquid', 'G2 Esports', 'TSM'].map(crest).filter(Boolean).slice(0, 3);
+    return wrap('clubs', a.length===3 ? a.map(u=>'<img src="'+esc(u)+'" alt="" loading="lazy" onerror="this.remove()">').join('<i></i>') : '<span class="gm-face gm-q">?</span>');
+  }
+  return wrap('year', '<i>2021</i><i class="on">2024</i><i>2026</i>');
+}
 /* Мини-игры (#games): один экран со всеми играми и рекордом в каждой. */
 function gmOpen(){
   let el=document.getElementById('screen-games');
@@ -1055,8 +1073,8 @@ function gmOpen(){
   show('screen-games');
   try{ if(location.hash!=='#games') history.replaceState(null, '', '#games'); }catch(e){}
   const T=L(), gs=gpLoad(), hb=Math.max(hlBest('pl'), hlBest('org'), hlBest('mix'));
-  const tile=(fn, name, sub, rec, tag)=>'<button type="button" class="gm-tile" onclick="'+fn+'"><span class="gm-txt"><b>'+esc(name)+(tag ? ' <i>'+esc(tag)+'</i>' : '')+'</b>'+
-    '<small>'+esc(sub)+'</small></span><span class="gm-rec">'+esc(rec)+'</span></button>';
+  const tile=(fn, name, sub, rec, tag)=>'<button type="button" class="gm-tile" onclick="'+fn+'">'+gmPreview(fn)+'<span class="gm-txt"><b>'+esc(name)+(tag ? ' <i>'+esc(tag)+'</i>' : '')+'</b>'+
+    '<small>'+esc(sub)+'</small><span class="gm-rec">'+esc(rec)+'</span></span></button>';
   document.getElementById('gmBody').innerHTML='<div class="hl-top"><button type="button" class="hl-back" onclick="gmHome()">‹ '+esc(T.hlBack)+'</button></div>'+
     '<h1 class="hl-title">'+esc(T.gmTitle)+'</h1><div class="gm-list">'+
     tile('gpOpen()', T.gpTitle, T.gmSubGuess, T.gpStreak(gs.streak||0), gs.day===gpDay() && gs.done ? '' : T.gmToday)+
