@@ -129991,7 +129991,7 @@ function ccLobbyHTML(card, btn, next, when, strip, ex){
     /* Лобби как в Fortnite (27.10): справа составы; кнопки Media / Item Shop / Locker повторяли вкладки — сняты, кольцо
        LVL осталось. Карточка новостей слева сверху — ВОЗВРАЩЕНА (27.10, его «новости в карьере на главной вернуть
        дизайн, который был, он точно лишним не был»): снимал её как повтор турнира, а она — лента новостей карьеры. */
-    left=(ccLobbyNewsCardHTML() || '<div class="cc-lb-news cc-lb-card" onclick="careerTab(\'calendar\')"'+(nextArt ? ' style="--card-art:url('+nextArt+')"' : '')+'>'+
+    left=(ccLobbyNewsCardHTML() || '<div class="cc-lb-news cc-lb-card" onclick="careerTab(\'calendar\')"'+(nextArt ? ' style="--card-art:url('+esc(nextArt)+')"' : '')+'>'+
         '<em>'+esc(newsWhen)+'</em><b>'+esc(newsEv ? (newsEv.label||evName) : (evName||sn.s))+'</b></div>')+playBox;
     right='<div class="cc-lb-stack">'+(ex.side||'')+'</div>'+
       '<div class="cc-lb-ringrow">'+
@@ -130030,14 +130030,14 @@ function ccNewsZoom(i){
   let shot=''; try{ shot=n.tbl ? ccShotHTML(n.tbl) : ''; }catch(e){}
   let av=''; try{ av=who ? ccAvatar(who) : ''; }catch(e){}
   const thumbs=list.map((m, k)=>{ let a=null; try{ a=ccNewsArtOf(m); }catch(e){}
-    return '<button type="button" class="cc-nz-th'+(k===CC_NZ_I ? ' on' : '')+'" onclick="ccNewsZoom('+k+')"'+(a ? ' style="--card-art:url('+a.src+')"' : '')+' aria-label="'+(k+1)+'"></button>'; }).join('');
+    return '<button type="button" class="cc-nz-th'+(k===CC_NZ_I ? ' on' : '')+'" onclick="ccNewsZoom('+k+')"'+(a ? ' style="--card-art:url('+esc(a.src)+')"' : '')+' aria-label="'+(k+1)+'"></button>'; }).join('');
   let el=document.getElementById('ccNz');
   if(!el){ el=document.createElement('div'); el.id='ccNz'; el.className='cc-nz'; document.body.appendChild(el);
     el.addEventListener('click', e=>{ if(e.target===el) ccNewsZoomClose(); });
     document.addEventListener('keydown', ccNewsZoomKey); }
   el.innerHTML='<div class="cc-nz-box" role="dialog" aria-modal="true">'+
     '<button type="button" class="cc-nz-x" onclick="ccNewsZoomClose()" aria-label="Close">×</button>'+
-    '<div class="cc-nz-art'+(art && art.kind!=='art' ? ' face' : '')+'"'+(art ? ' style="--card-art:url('+art.src+')"' : '')+'>'+
+    '<div class="cc-nz-art'+(art && art.kind!=='art' ? ' face' : '')+'"'+(art ? ' style="--card-art:url('+esc(art.src)+')"' : '')+'>'+
       (list.length>1 ? '<button type="button" class="cc-nz-nav prev" onclick="ccNewsZoom('+(CC_NZ_I-1)+')" aria-label="Prev">‹</button>'+
                        '<button type="button" class="cc-nz-nav next" onclick="ccNewsZoom('+(CC_NZ_I+1)+')" aria-label="Next">›</button>' : '')+
       '<em>'+esc(cat || '')+'</em></div>'+
@@ -130063,7 +130063,7 @@ function ccLobbyNewsCardHTML(){
     let art=null; try{ art=ccNewsArtOf(n); }catch(e){}
     let txt=''; try{ txt=ccText(n); }catch(e){}
     let cat=''; try{ cat=T['ccNewsCat'+ccNewsCat(n)]||''; }catch(e){}
-    return '<div class="cc-lb-slide'+(i===0 ? ' on' : '')+'"'+(art ? ' style="--card-art:url('+art.src+')"' : '')+'>'+
+    return '<div class="cc-lb-slide'+(i===0 ? ' on' : '')+'"'+(art ? ' style="--card-art:url('+esc(art.src)+')"' : '')+'>'+
       '<em>'+esc(cat)+(cat ? ' · ' : '')+ccStamp(n)+'</em><b>'+esc(txt)+'</b></div>';
   }).join('');
   clearInterval(CC_LB_NEWS_T);
@@ -139576,7 +139576,7 @@ function careerCalendarHTML(){
         `${art?` style="background-image:url(${art});"`:(lanFlag?` style="${lanFlag}"`:'')}`+
         `${ahead?` onclick="careerFfAsk(\'${k}\')" title="${esc(L().calGoHere)}"`:''}>`+
         `<span class="cal-n">${d}</span>`+
-        list.map(x=>`<span class="cal-ev cal-${x.kind}">${x.label}</span>`).join('')+
+        list.map(x=>`<span class="cal-ev cal-${esc(x.kind)}">${esc(x.label)}</span>`).join('')+
         // Плашка: место уже твоё (квалификация) или ЛАН зовёт тебя (приглашение).
         (list.some(ccQualOn) ? `<span class="cal-badge ok">✓ ${esc(L().lfCalQual)}</span>`
           : (k>=careerToday() && list.some(x=>x.kind==='victory' && (()=>{ const v=careerVictoryOn(k); return v && v.invite && ccVictoryInvited(v); })()))
@@ -148770,7 +148770,8 @@ function ccPostAuthor(e){
                    verified:!!e.by.verified, card:e.by.card||null, ovr:e.by.ovr, f:e.by.f||0,
                    // Герб клуба едет с автором: без этой строки аватарка
                    // организации оставалась кружком с инициалами.
-                   logo:e.by.logo||null};
+                   // Герб из сейва: только имя файла, без кавычек и путей.
+                   logo:(typeof e.by.logo==='string' && /^[^"'<>\\\/]+\.(png|jpe?g|webp|svg)$/i.test(e.by.logo)) ? e.by.logo : null};
   // Запись клуба без автора — это запись, написанная до правки. Клуб в ней
   // назван, и подписать её им же честнее, чем отдать прессе.
   {
@@ -150645,7 +150646,7 @@ function careerNotesHTML(){
   // else posted.
   picked.slice(0, CC_NOTES_ROWS-1).forEach(t=>{
     const last=t.msgs[t.msgs.length-1];
-    rows.push(`<button class="cc-note cc-note-dm cc-note-${kindKey(t)}" onclick="careerOpenNote(\'${t.id}\')">
+    rows.push(`<button class="cc-note cc-note-dm cc-note-${kindKey(t)}" onclick="careerOpenNote(\'${jsq(t.id)}\')">
       <i>${kindOf(t)}</i><b>${esc(ccDmName(t.who))}</b>
       <span>${esc(last?ccText(last):'')}</span></button>`);
   });
@@ -154675,7 +154676,7 @@ function careerSocialHTML(){
     // inside it — they are siblings under a wrapper, and the cross stops the
     // click before it reaches the row underneath.
     return `<div class="dm-line">
-      <button class="dm-item${t===open?' on':''}${t.unread?' new':''}" onclick="careerDmOpen(\'${t.id}\')">
+      <button class="dm-item${t===open?' on':''}${t.unread?' new':''}" onclick="careerDmOpen(\'${jsq(t.id)}\')">
       ${avatar(t.who,34)}
       <span class="dm-item-in">
         <b>${esc(ccDmName(t.who))}${t.who.staff?`<em class="dm-tag-agent">${esc((L().ccStaffRole||{})[t.who.staff]||'')}</em>`
@@ -154686,7 +154687,7 @@ function careerSocialHTML(){
         <span>${last?esc(ccText(last)):''}</span>
       </span></button>
       <button class="dm-x" title="${esc(L().dmClose)}" aria-label="${esc(L().dmClose)}"
-        onclick="event.stopPropagation();careerDmClose('${t.id}')">×</button>
+        onclick="event.stopPropagation();careerDmClose('${jsq(t.id)}')">×</button>
     </div>`;
   };
   // Which pile a conversation belongs in, read off what it is rather than

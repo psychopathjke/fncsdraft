@@ -2266,7 +2266,7 @@ function careerCalendarHTML(){
         `${art?` style="background-image:url(${art});"`:(lanFlag?` style="${lanFlag}"`:'')}`+
         `${ahead?` onclick="careerFfAsk(\'${k}\')" title="${esc(L().calGoHere)}"`:''}>`+
         `<span class="cal-n">${d}</span>`+
-        list.map(x=>`<span class="cal-ev cal-${x.kind}">${x.label}</span>`).join('')+
+        list.map(x=>`<span class="cal-ev cal-${esc(x.kind)}">${esc(x.label)}</span>`).join('')+
         // Плашка: место уже твоё (квалификация) или ЛАН зовёт тебя (приглашение).
         (list.some(ccQualOn) ? `<span class="cal-badge ok">✓ ${esc(L().lfCalQual)}</span>`
           : (k>=careerToday() && list.some(x=>x.kind==='victory' && (()=>{ const v=careerVictoryOn(k); return v && v.invite && ccVictoryInvited(v); })()))

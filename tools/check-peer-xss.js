@@ -58,7 +58,23 @@ const BOOT = `
     } else check('ccRacePeerClean есть', false);
     const d4=document.createElement('div'); document.body.appendChild(d4);
     d4.innerHTML=ccAvatar({name:'N', card:{handle:'N', _photo:'x" onerror="window.__x6=1'}});
+    // Чужой сейв (код облака): имя своего турнира в календаре, герб автора новости, id переписки.
+    window.__x7=0;
+    try{
+      localStorage.setItem('fncsdraft_career', JSON.stringify({v:1,
+        player:{nick:'H', age:19, source:'rookie', country:'de', countryPing:15, closeRangeEdge:6, region:'EU', ovr:88, role:'roleIGL', attrs:null, ageEdge:4},
+        career:{year:2026, season:1, day:'2026-03-11', division:1, earnings:0, balance:900000, reach:50000, tokens:[], log:[],
+          news:[{day:'2026-03-10', kind:'good', k:'ccNewsSigned', a:['A','B','C'], id:'n1', by:{name:'Org', handle:'org', logo:'x" onerror="window.__x7=1" data-sv="logo'}}],
+          ownCups:[{own:true, mode:'solo', n:'', pool:10000, entry:'invite', shape:'top', roster:[], games:6, logo:'', day:'2026-03-20', id:'OWN_1',
+            name:IMG(7), lan:'L<i data-sv=lan></i>'+IMG(7), invite:50, payT:{EU:[[1, 5000]]}, paid:50}], ownV:1, ownN:1},
+        dms:[{id:'x" data-sv="dm" x="', who:{name:'W', org:'O', handle:'w'}, state:'offer', msgs:[{t:'hi', me:false}]}], partner:null}));
+      CC_VICTORY_LIST=null; CC_YEAR_DAYS=null; careerEntry();
+      for(const t of ['centre','calendar','social']){ CH_TAB=t; careerRenderHub(t); await new Promise(r=>setTimeout(r, 50));
+        const sv=[...document.querySelectorAll('[data-sv]')].map(x=>x.getAttribute('data-sv')).join(',');
+        check('сейв: разметка не доехала до вкладки '+t, !sv, sv); }
+    }catch(e){ check('сейв с разметкой открывается', false, String(e).slice(0, 120)); }
     await new Promise(r=>setTimeout(r, 1500));
+    check('сейв: код из сейва не выполнился', window.__x7===0);
     check('профиль по ссылке', window.__x4===0);
     check('аватарка с чужим фото', window.__x6===0);
     check('ник разметкой на карточке', window.__x1===0);

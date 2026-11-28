@@ -1929,7 +1929,7 @@ function ccLobbyHTML(card, btn, next, when, strip, ex){
     /* Лобби как в Fortnite (27.10): справа составы; кнопки Media / Item Shop / Locker повторяли вкладки — сняты, кольцо
        LVL осталось. Карточка новостей слева сверху — ВОЗВРАЩЕНА (27.10, его «новости в карьере на главной вернуть
        дизайн, который был, он точно лишним не был»): снимал её как повтор турнира, а она — лента новостей карьеры. */
-    left=(ccLobbyNewsCardHTML() || '<div class="cc-lb-news cc-lb-card" onclick="careerTab(\'calendar\')"'+(nextArt ? ' style="--card-art:url('+nextArt+')"' : '')+'>'+
+    left=(ccLobbyNewsCardHTML() || '<div class="cc-lb-news cc-lb-card" onclick="careerTab(\'calendar\')"'+(nextArt ? ' style="--card-art:url('+esc(nextArt)+')"' : '')+'>'+
         '<em>'+esc(newsWhen)+'</em><b>'+esc(newsEv ? (newsEv.label||evName) : (evName||sn.s))+'</b></div>')+playBox;
     right='<div class="cc-lb-stack">'+(ex.side||'')+'</div>'+
       '<div class="cc-lb-ringrow">'+
@@ -1968,14 +1968,14 @@ function ccNewsZoom(i){
   let shot=''; try{ shot=n.tbl ? ccShotHTML(n.tbl) : ''; }catch(e){}
   let av=''; try{ av=who ? ccAvatar(who) : ''; }catch(e){}
   const thumbs=list.map((m, k)=>{ let a=null; try{ a=ccNewsArtOf(m); }catch(e){}
-    return '<button type="button" class="cc-nz-th'+(k===CC_NZ_I ? ' on' : '')+'" onclick="ccNewsZoom('+k+')"'+(a ? ' style="--card-art:url('+a.src+')"' : '')+' aria-label="'+(k+1)+'"></button>'; }).join('');
+    return '<button type="button" class="cc-nz-th'+(k===CC_NZ_I ? ' on' : '')+'" onclick="ccNewsZoom('+k+')"'+(a ? ' style="--card-art:url('+esc(a.src)+')"' : '')+' aria-label="'+(k+1)+'"></button>'; }).join('');
   let el=document.getElementById('ccNz');
   if(!el){ el=document.createElement('div'); el.id='ccNz'; el.className='cc-nz'; document.body.appendChild(el);
     el.addEventListener('click', e=>{ if(e.target===el) ccNewsZoomClose(); });
     document.addEventListener('keydown', ccNewsZoomKey); }
   el.innerHTML='<div class="cc-nz-box" role="dialog" aria-modal="true">'+
     '<button type="button" class="cc-nz-x" onclick="ccNewsZoomClose()" aria-label="Close">×</button>'+
-    '<div class="cc-nz-art'+(art && art.kind!=='art' ? ' face' : '')+'"'+(art ? ' style="--card-art:url('+art.src+')"' : '')+'>'+
+    '<div class="cc-nz-art'+(art && art.kind!=='art' ? ' face' : '')+'"'+(art ? ' style="--card-art:url('+esc(art.src)+')"' : '')+'>'+
       (list.length>1 ? '<button type="button" class="cc-nz-nav prev" onclick="ccNewsZoom('+(CC_NZ_I-1)+')" aria-label="Prev">‹</button>'+
                        '<button type="button" class="cc-nz-nav next" onclick="ccNewsZoom('+(CC_NZ_I+1)+')" aria-label="Next">›</button>' : '')+
       '<em>'+esc(cat || '')+'</em></div>'+
@@ -2001,7 +2001,7 @@ function ccLobbyNewsCardHTML(){
     let art=null; try{ art=ccNewsArtOf(n); }catch(e){}
     let txt=''; try{ txt=ccText(n); }catch(e){}
     let cat=''; try{ cat=T['ccNewsCat'+ccNewsCat(n)]||''; }catch(e){}
-    return '<div class="cc-lb-slide'+(i===0 ? ' on' : '')+'"'+(art ? ' style="--card-art:url('+art.src+')"' : '')+'>'+
+    return '<div class="cc-lb-slide'+(i===0 ? ' on' : '')+'"'+(art ? ' style="--card-art:url('+esc(art.src)+')"' : '')+'>'+
       '<em>'+esc(cat)+(cat ? ' · ' : '')+ccStamp(n)+'</em><b>'+esc(txt)+'</b></div>';
   }).join('');
   clearInterval(CC_LB_NEWS_T);

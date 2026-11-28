@@ -2898,7 +2898,8 @@ function ccPostAuthor(e){
                    verified:!!e.by.verified, card:e.by.card||null, ovr:e.by.ovr, f:e.by.f||0,
                    // Герб клуба едет с автором: без этой строки аватарка
                    // организации оставалась кружком с инициалами.
-                   logo:e.by.logo||null};
+                   // Герб из сейва: только имя файла, без кавычек и путей.
+                   logo:(typeof e.by.logo==='string' && /^[^"'<>\\\/]+\.(png|jpe?g|webp|svg)$/i.test(e.by.logo)) ? e.by.logo : null};
   // Запись клуба без автора — это запись, написанная до правки. Клуб в ней
   // назван, и подписать её им же честнее, чем отдать прессе.
   {
@@ -4773,7 +4774,7 @@ function careerNotesHTML(){
   // else posted.
   picked.slice(0, CC_NOTES_ROWS-1).forEach(t=>{
     const last=t.msgs[t.msgs.length-1];
-    rows.push(`<button class="cc-note cc-note-dm cc-note-${kindKey(t)}" onclick="careerOpenNote(\'${t.id}\')">
+    rows.push(`<button class="cc-note cc-note-dm cc-note-${kindKey(t)}" onclick="careerOpenNote(\'${jsq(t.id)}\')">
       <i>${kindOf(t)}</i><b>${esc(ccDmName(t.who))}</b>
       <span>${esc(last?ccText(last):'')}</span></button>`);
   });

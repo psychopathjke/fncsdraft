@@ -1789,7 +1789,7 @@ function careerSocialHTML(){
     // inside it — they are siblings under a wrapper, and the cross stops the
     // click before it reaches the row underneath.
     return `<div class="dm-line">
-      <button class="dm-item${t===open?' on':''}${t.unread?' new':''}" onclick="careerDmOpen(\'${t.id}\')">
+      <button class="dm-item${t===open?' on':''}${t.unread?' new':''}" onclick="careerDmOpen(\'${jsq(t.id)}\')">
       ${avatar(t.who,34)}
       <span class="dm-item-in">
         <b>${esc(ccDmName(t.who))}${t.who.staff?`<em class="dm-tag-agent">${esc((L().ccStaffRole||{})[t.who.staff]||'')}</em>`
@@ -1800,7 +1800,7 @@ function careerSocialHTML(){
         <span>${last?esc(ccText(last)):''}</span>
       </span></button>
       <button class="dm-x" title="${esc(L().dmClose)}" aria-label="${esc(L().dmClose)}"
-        onclick="event.stopPropagation();careerDmClose('${t.id}')">×</button>
+        onclick="event.stopPropagation();careerDmClose('${jsq(t.id)}')">×</button>
     </div>`;
   };
   // Which pile a conversation belongs in, read off what it is rather than
