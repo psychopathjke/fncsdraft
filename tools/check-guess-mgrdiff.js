@@ -57,6 +57,17 @@ window.addEventListener("load", function(){ setTimeout(async function(){
     }
     ['ru','en','fr','it','pt'].forEach(lg=>['qzTitle_mate','qzTitle_clubs','qzTitle_year','qzMateAsk','qzClubsAsk','qzClubsSub','qzYearAsk','gmSubMate','gmSubClubs','gmSubYear'].forEach(k=>{ if(I18N[lg][k]==null) check(lg+' '+k, false); }));
     check('только решающие финалы', qzFinals().length>=100 && !qzFinals().some(f=>/semi|week|heat|qualif|play.?in/i.test(f.ev)) && hlIsFinal('FNCS 2024 Major 2: Grand Finals (Europe)') && !hlIsFinal('FNCS 2024 Major 2: Semi-Finals (Europe)'), qzFinals().length);
+    // ---- Регионы пула: выбор сужает финалы, клубы и тренировку «Угадай игрока», игрок дня не меняется.
+    { const dayAns=gpAnswer(gpDay()).k; gmOpen(); check('регионы: ряд кнопок', document.querySelectorAll('#gmBody .gm-reg').length===8 && !!document.querySelector('#gmBody .gm-reg.on'));
+      gmRegToggle('BR'); check('регионы: выбран BR', gmRegs().join()==='BR' && document.querySelector('#gmBody .gm-reg.on').textContent==='BR');
+      check('регионы: финалы только BR', qzFinals().length>=8 && qzFinals().every(f=>f.reg==='BR'), qzFinals().length);
+      QZ={mode:'clubs', seen:new Set()}; let okc=true; for(let i=0;i<20;i++){ const r=qzRoundClubs(); if(!r) { okc=false; break; } const a=qzClubPool().find(x=>x.r.k===r.key); if(!a || a.r.reg!=='BR') okc=false; } check('регионы: клубы только BR', okc);
+      let okg=true; for(let i=0;i<20;i++){ gpOpen(true); if(GP.ans.reg!=='BR') okg=false; } check('регионы: тренировка только BR', okg);
+      WQ=null; let okw=''; for(let i=0;i<20;i++){ const r=wqRound(); if(!r){ okw='пусто'; break; } if(!r.opts.every(o=>o.rows.every(p=>p.region==='BR'))) okw=r.ev; } check('регионы: финал только BR', !okw, okw);
+      check('регионы: игрок дня тот же', gpAnswer(gpDay()).k===dayAns);
+      gmRegToggle('EU'); check('регионы: два региона', gmRegs().join()==='BR,EU' && qzFinals().every(f=>f.reg==='BR' || f.reg==='EU'));
+      gmRegToggle('*'); check('регионы: все', gmRegs().length===0 && qzFinals().length>=100);
+      ['ru','en','fr','it','pt'].forEach(lg=>['gmRegs','gmRegAll'].forEach(k=>{ if(I18N[lg][k]==null) check(lg+' '+k, false); })); gmHome(); }
     check('клубы: пул', qzClubPool().length>=40, qzClubPool().length);
     localStorage.removeItem('fncsdraft_wq_best'); wqOpen();
     check('финал: четыре состава, один чемпион', WQ.round && WQ.round.opts.length===4 && WQ.round.opts.filter(o=>o.win).length===1 && !/[—–]/.test(WQ.round.ev));

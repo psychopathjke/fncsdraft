@@ -503,7 +503,7 @@ function hlAllPool(m){
     const by=new Map(); PLAYERS_BASE.forEach(p=>{ if(p && p.handle){ const k=hKey(p); if(!by.has(k) || (!by.get(k).photo && p.photo)) by.set(k, p); } });
     out=HL_ALL_P.map(x=>{ const c=by.get(hKey({handle:x.n}));
       return {name:x.n, flag:x.c ? '<img src="flags/w20/'+esc(x.c)+'.png" alt="" width="18" height="13" style="vertical-align:-1px;margin-right:4px" onerror="this.remove()">' : '',
-              photo:c ? hlPhoto(c) : null, org:(c && c.org)||'', val:x.e, rank:0}; });
+              photo:c ? hlPhoto(c) : null, org:(c && c.org)||'', reg:(c && c.region)||'', val:x.e, rank:0}; });
   } else {
     out=HL_ALL_T.map(x=>{ const fl=clubLogoFile(x.n);
       return {name:x.n, flag:'', photo:ccHasCrest(fl) ? LOGO_DIR+fl : null, logo:true, org:'', val:x.e, rank:0}; });
@@ -513,7 +513,7 @@ function hlAllPool(m){
 }
 // Следующий соперник: чаще узнаваемый (с фото/гербом), не тот же и не с той же суммой.
 function hlAllNext(m, a){
-  const all=hlAllPool(m); if(all.length<2) return null;
+  const all=m==='pl' ? gmRegPool(hlAllPool(m), r=>r.reg, 12) : hlAllPool(m); if(all.length<2) return null;
   const known=all.filter(r=>r.photo);
   for(let t=0; t<40; t++){
     const pool=known.length>=2 && Math.random()<0.8 ? known : all;
@@ -743,7 +743,8 @@ function gpLoad(){ try{ return JSON.parse(localStorage.getItem(GP_KEY))||{}; }ca
 function gpSave(s){ try{ localStorage.setItem(GP_KEY, JSON.stringify(s)); }catch(e){} }
 function gpOpen(free){
   const day=gpDay(), s=gpLoad(), pool=gpPool();
-  if(free) GP={free:true, ans:pool[Math.floor(Math.random()*pool.length)]||null, g:[], done:0};
+  const fp=gmRegPool(pool, r=>r.reg, 8);
+  if(free) GP={free:true, ans:fp[Math.floor(Math.random()*fp.length)]||null, g:[], done:0};
   else { const keep=s.day===day;
     GP={free:false, day, ans:gpAnswer(day), g:keep ? (s.g||[]).map(gpFind).filter(Boolean) : [], done:keep ? (s.done||0) : 0}; }
   let el=document.getElementById('screen-guess');
@@ -871,10 +872,36 @@ Object.assign(I18N.pt, {gpLink:'Adivinhe o jogador', gpTitle:'Adivinhe o jogador
 const WQ_KEY='fncsdraft_wq_best';
 let WQ=null;
 function wqBest(){ try{ return +(localStorage.getItem(WQ_KEY)||0)||0; }catch(e){ return 0; } }
+/* Регионы мини-игр: какие регионы в пуле, пусто значит все. Игрок дня один на всех и от выбора не зависит. */
+const GM_REGS=['EU', 'NAC', 'NAW', 'BR', 'ASIA', 'ME', 'OCE'], GM_REG_KEY='fncsdraft_gm_regs';
+function gmRegs(){ try{ const a=JSON.parse(localStorage.getItem(GM_REG_KEY)||'[]'); return Array.isArray(a) ? a.filter(r=>GM_REGS.includes(r)) : []; }catch(e){ return []; } }
+// Пул под выбранные регионы; если после отбора почти пусто, играем на всех.
+function gmRegPool(all, regOf, min){
+  const a=gmRegs(); if(!a.length) return all;
+  const f=all.filter(x=>a.includes(regOf(x)));
+  return f.length>=(min||4) ? f : all;
+}
+function gmRegToggle(r){
+  let a=gmRegs();
+  if(r==='*') a=[];
+  else { a=a.includes(r) ? a.filter(x=>x!==r) : a.concat(r); if(a.length===GM_REGS.length) a=[]; }
+  try{ localStorage.setItem(GM_REG_KEY, JSON.stringify(a)); }catch(e){}
+  document.querySelectorAll('.gm-regs').forEach(el=>{ el.outerHTML=gmRegsHTML(); });
+}
+function gmRegsHTML(){
+  const a=gmRegs(), T=L();
+  const b=(r, on, t)=>'<button type="button" class="gm-reg'+(on ? ' on' : '')+'" aria-pressed="'+on+'" onclick="gmRegToggle(\''+r+'\')">'+esc(t)+'</button>';
+  return '<div class="gm-regs" role="group" aria-label="'+esc(T.gmRegs)+'"><span>'+esc(T.gmRegs)+'</span>'+b('*', !a.length, T.gmRegAll)+GM_REGS.map(r=>b(r, a.includes(r), r)).join('')+'</div>';
+}
+Object.assign(I18N.ru, {gmRegs:'Регионы', gmRegAll:'Все'});
+Object.assign(I18N.en, {gmRegs:'Regions', gmRegAll:'All'});
+Object.assign(I18N.fr, {gmRegs:'Régions', gmRegAll:'Toutes'});
+Object.assign(I18N.it, {gmRegs:'Regioni', gmRegAll:'Tutte'});
+Object.assign(I18N.pt, {gmRegs:'Regiões', gmRegAll:'Todas'});
 // Решающий финал турнира: Grand Finals и Finals. Полуфиналы, финалы недель, хиты и квалификации не в счёт.
 function hlIsFinal(ev){ return /final/i.test(ev) && !/semi|week|heat|quarter|play.?in|qualif/i.test(ev); }
 function wqRound(){
-  const all=hlGroups(), fin=all.filter(g=>hlIsFinal(g.ev)), gs=fin.length>=50 ? fin : all;
+  const all=hlGroups(), fin=all.filter(g=>hlIsFinal(g.ev)), gs=gmRegPool(fin.length>=50 ? fin : all, g=>(g.rows[0]||{}).region, 8);
   for(let t=0; t<40 && gs.length; t++){
     const g=gs[Math.floor(Math.random()*gs.length)], key=g.ev+'|'+g.date;
     if(WQ && WQ.seen.has(key)) continue;
@@ -935,10 +962,11 @@ let QZ=null;
 function qzBest(m){ try{ return +(localStorage.getItem('fncsdraft_qz_'+m)||0)||0; }catch(e){ return 0; } }
 function qzShuffle(a){ for(let i=a.length-1; i>0; i--){ const j=Math.floor(Math.random()*(i+1)); const x=a[i]; a[i]=a[j]; a[j]=x; } return a; }
 function qzFinals(){
-  if(qzFinals.c && qzFinals.l===LANG) return qzFinals.c;
-  qzFinals.l=LANG;
+  const ck=LANG+'|'+gmRegs().join(',');
+  if(qzFinals.c && qzFinals.l===ck) return qzFinals.c;
+  qzFinals.l=ck;
   const all=hlGroups(), fin=all.filter(g=>hlIsFinal(g.ev));
-  return qzFinals.c=(fin.length>=50 ? fin : all).map(g=>{
+  return qzFinals.c=gmRegPool(fin.length>=50 ? fin : all, g=>(g.rows[0]||{}).region, 8).map(g=>{
     const by=new Map(); g.rows.forEach(p=>{ let a=by.get(p.placement); if(!a) by.set(p.placement, a=[]); a.push(p); });
     return {ev:ccNoDash(String(g.ev)).replace(/\s+-\s+/g, ' · '), date:hlDate(g.date), reg:(g.rows[0]||{}).region||'', by, who:new Set(g.rows.map(hKey))};
   });
@@ -968,7 +996,7 @@ function qzClubPool(){
     return chain.length>=3 ? {r, chain} : null; }).filter(Boolean);
 }
 function qzRoundClubs(){
-  const pool=qzClubPool(); if(pool.length<4) return null;
+  const pool=gmRegPool(qzClubPool(), x=>x.r.reg, 6); if(pool.length<4) return null;
   for(let t=0; t<60; t++){
     const a=pool[Math.floor(Math.random()*pool.length)]; if(QZ.seen.has(a.r.k)) continue;
     const same=pool.filter(x=>x!==a && x.r.reg===a.r.reg), others=qzShuffle((same.length>=3 ? same : pool.filter(x=>x!==a)).slice()).slice(0, 3);
@@ -1105,7 +1133,7 @@ function gmOpen(){
   const tile=g=>'<button type="button" class="gm-tile" onclick="'+g.fn+'">'+gmPreview(g.fn)+'<span class="gm-txt"><b>'+esc(g.name)+(g.tag ? ' <i>'+esc(g.tag)+'</i>' : '')+'</b>'+
     '<small>'+esc(g.sub)+'</small><span class="gm-rec">'+esc(g.rec)+'</span></span></button>';
   document.getElementById('gmBody').innerHTML='<div class="hl-top"><button type="button" class="hl-back" onclick="gmHome()">‹ '+esc(T.hlBack)+'</button></div>'+
-    '<h1 class="hl-title">'+esc(T.gmTitle)+'</h1><div class="gm-list">'+gmGames().map(tile).join('')+'</div>';
+    '<h1 class="hl-title">'+esc(T.gmTitle)+'</h1>'+gmRegsHTML()+'<div class="gm-list">'+gmGames().map(tile).join('')+'</div>';
 }
 // Все мини-игры по порядку: что открыть, название, подпись, рекорд, метка «сегодня» у игры дня.
 function gmGames(){
@@ -1136,6 +1164,7 @@ Object.assign(I18N.pt, {gmLink:'Minijogos', gmTitle:'Minijogos', gmToday:'hoje',
 // Блок «Мини-игры» на главной: шесть плиток с картинкой, названием и рекордом, каждая открывает свою игру.
 function homeHlDraw(){
   const box=document.getElementById('homeGames'); if(!box) return;
+  const rg=document.getElementById('homeGmRegs'); if(rg) rg.innerHTML=gmRegsHTML();
   box.innerHTML=gmGames().map(g=>'<button type="button" class="hmg-tile" onclick="'+g.fn+'">'+gmPreview(g.fn)+
     '<b>'+esc(g.name)+'</b><small>'+(g.tag ? '<i>'+esc(g.tag)+'</i>' : '')+esc(g.rec)+'</small></button>').join('');
 }
