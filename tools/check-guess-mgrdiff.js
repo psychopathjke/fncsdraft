@@ -36,8 +36,10 @@ window.addEventListener("load", function(){ setTimeout(async function(){
     check('ссылка на главной', !!document.querySelector('.hero-about a[href="#games"]'));
     // ---- Мини-игры и «Кто выиграл финал».
     gmOpen(); check('мини-игры: шесть плиток', document.querySelector('.screen.active').id==='screen-games' && document.querySelectorAll('.gm-tile').length===6, document.querySelectorAll('.gm-tile').length);
-    check('мини-игры: картинка в каждой плитке', document.querySelectorAll('.gm-tile > .gm-pv').length===6 && new Set([...document.querySelectorAll('.gm-pv')].map(p=>p.className)).size===6);
+    check('мини-игры: картинка в каждой плитке', document.querySelectorAll('.gm-tile > .gm-pv').length===6 && [...document.querySelectorAll('.gm-tile > .gm-pv')].every(p=>p.textContent.trim().length>3), [...document.querySelectorAll('.gm-tile > .gm-pv')].map(p=>p.textContent.length).join(','));
     check('мини-игры: загаданного в картинках нет', ![...document.querySelectorAll('.gm-pv img')].some(i=>i.getAttribute('src')===gpAnswer(gpDay()).photo));
+    gmHome(); homeHlDraw(); check('главная: шесть мини-игр рядом с драфтом дня', document.querySelectorAll('.home-duo #homeGames .hmg-tile .gm-pv').length===6 && !!document.querySelector('.home-duo #homeDaily'));
+    document.querySelector('#homeGames .hmg-tile:nth-child(5)').click(); check('главная: плитка открывает игру', document.querySelector('.screen.active').id==='screen-quiz' && QZ.mode==='clubs');
     // ---- Викторины с четырьмя вариантами: напарник, клубы, финал.
     for(const m of QZ_MODES){
       localStorage.removeItem('fncsdraft_qz_'+m); qzOpen(m);

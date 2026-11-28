@@ -316,6 +316,7 @@
     <!-- Настоящий календарь FNCS и «Игроки сайта» — рисуют homeSceneDraw и homeBoardDraw. -->
 
     <!-- Драфт дня (16.10): одни паки на всех, одна попытка, таблица дня — рисует homeDailyDraw. -->
+    <div class="home-duo">
     <section class="home-block home-daily" id="homeDaily">
       <div class="dy-main">
         <span class="dp-tag hero-mode-tag" data-i18n="dyTag"></span>
@@ -329,17 +330,14 @@
       <div class="dy-top"><h3 class="dy-top-h"><span data-i18n="dyBoard"></span><span id="dyTotal"></span></h3><div id="homeDailyRows"></div></div>
     </section>
 
-    <!-- Больше или меньше: рядом с драфтом дня, справа настоящая пара из игры — рисует homeHlDraw. -->
+    <!-- Мини-игры: рядом с драфтом дня, шесть плиток с картинкой и рекордом, рисует homeHlDraw. -->
     <section class="home-block home-hl" id="homeHl">
-      <div class="hh-main">
-        <span class="dp-tag hero-mode-tag" data-i18n="hhTag"></span>
-        <h2 class="home-h" data-i18n="hlTitle"></h2>
-        <p class="home-sub" data-i18n="hhSub"></p>
-        <div class="cstrip-chips"><span class="cstrip-chip" id="hhCntP"></span><span class="cstrip-chip" id="hhCntT"></span><span class="cstrip-chip" id="hhBest"></span></div>
-        <div class="dy-acts"><button class="hero-btn hero-btn-go" type="button" onclick="hlOpen('pl')"><span data-i18n="hhPlayP"></span></button><button class="home-more" type="button" onclick="hlOpen('org')"><span data-i18n="hhPlayT"></span></button></div>
-      </div>
-      <button type="button" class="hh-pair" id="hhPair" onclick="hlOpen('pl')" aria-label=""></button>
+      <span class="dp-tag hero-mode-tag" data-i18n="hhTag"></span>
+      <h2 class="home-h" data-i18n="gmTitle"></h2>
+      <p class="home-sub" data-i18n="gmHomeSub"></p>
+      <div class="hmg-list" id="homeGames"></div>
     </section>
+    </div>
     <script>(function(){try{var M=["Chapter 7 Season 2","Chapter 7 Season 3","Chapter 6 Season 1","Chapter 6 Season 2","Chapter 6 Season 3","Chapter 6 Season 4","Chapter 5 Season 1","Chapter 5 Season 2","Chapter 5 Season 3","Chapter 5 Season 4","Chapter 4 Season 1","Chapter 4 Season 2","Chapter 4 Season 3","Chapter 4 Season 4","Chapter 3 Season 1","Chapter 3 Season 2","Chapter 3 Season 3","Chapter 3 Season 4","Chapter 2 Season 5","Chapter 2 Season 6","Chapter 2 Season 7","Chapter 2 Season 8","Chapter 1 Season 9","Chapter 1 Season X","Chapter 2 Season 1","Chapter 2 Season 2","Chapter 2 Season 3","Chapter 2 Season 4"];var d=new Date().toISOString().slice(0,10),h=2166136261,s="daily-map|"+d;
       for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
       document.getElementById("dyNum").textContent="#"+(Math.round((Date.parse(d+"T00:00:00Z")-Date.parse("2026-10-17T00:00:00Z"))/864e5)+1);

@@ -1047,23 +1047,51 @@ Object.assign(I18N.it, {qzTitle_mate:'Quale compagno', qzTitle_clubs:'Indovina d
 Object.assign(I18N.pt, {qzTitle_mate:'Qual parceiro', qzTitle_clubs:'Adivinhe pelos clubes', qzTitle_year:'Qual final', qzMateAsk:n=>'Com quem '+n+' jogou nesta final?',
   qzClubsAsk:'De quem é este caminho de clubes?', qzClubsSub:'Ano da primeira aparição no clube nas nossas cartas', qzYearAsk:p=>'Em qual final este time ficou em '+p+'?',
   gmSubMate:'Um jogador e uma final: lembre com quem ele jogou', gmSubClubs:'Uma cadeia de clubes por ano, diga o jogador', gmSubYear:'Um time e uma posição: ache aquela final'});
-/* Картинка плитки мини-игры: собрана из лиц и гербов, что уже есть на сайте, по смыслу режима. Загаданного дня в лицах нет. */
+/* Картинка плитки мини-игры: кусок самой игры на настоящих данных (строка подсказок, пара, финал, цепочка клубов).
+   Выбор держится на дне, чтобы плитки не менялись от перерисовки. Загаданного дня в картинках нет. */
 function gmPreview(fn){
-  const pool=gpPool(), ans=gpAnswer(gpDay()), faces=pool.filter(r=>r.photo && r!==ans);
-  const face=i=>{ const r=faces.length ? faces[i%faces.length] : null;
-    return '<span class="gm-face">'+(r ? '<img src="'+esc(r.photo)+'" alt="" loading="lazy" onerror="this.remove()">' : '')+'</span>'; };
-  const wrap=(k, h)=>'<span class="gm-pv gm-pv-'+k+'" aria-hidden="true">'+h+'</span>';
-  if(/^gp/.test(fn)) return wrap('guess', '<span class="gm-face gm-q">?</span><span class="gm-cells"><i class="g"></i><i class="y"></i><i></i><i class="g"></i><i></i><i class="y"></i></span>');
-  if(/^hl/.test(fn)) return wrap('hl', face(0)+'<span class="gm-ar"><i></i><i></i></span>'+face(1));
-  if(/^wq/.test(fn)) return wrap('wq', '<i></i><i class="top">1</i><i></i>');
-  if(/mate/.test(fn)) return wrap('mate', face(2)+'<span class="gm-face gm-q">?</span>');
-  if(/clubs/.test(fn)){
-    const crest=o=>{ const f=clubLogoFile(o); return ccHasCrest(f) ? LOGO_DIR+f : ''; };
-    // Гербы с квадратным знаком: у словесных логотипов в 22 px ничего не видно.
-    const a=['FaZe Clan', 'NRG', 'Team Falcons', 'Team Liquid', 'G2 Esports', 'TSM'].map(crest).filter(Boolean).slice(0, 3);
-    return wrap('clubs', a.length===3 ? a.map(u=>'<img src="'+esc(u)+'" alt="" loading="lazy" onerror="this.remove()">').join('<i></i>') : '<span class="gm-face gm-q">?</span>');
-  }
-  return wrap('year', '<i>2021</i><i class="on">2024</i><i>2026</i>');
+  const day=gpDay(), pick=(a, salt)=>a.length ? a[Math.abs(ccHashStr('pv|'+salt+'|'+day))%a.length] : null;
+  const wrap=h=>'<span class="gm-pv" aria-hidden="true">'+h+'</span>';
+  const ph=u=>u ? '<img class="pv-ph" src="'+esc(u)+'" alt="" loading="lazy" onerror="this.remove()">' : '';
+  const names=rows=>rows.slice(0, 3).map(p=>esc(p.handle)).join(', ');
+  const row=(cls, h)=>'<span class="pv-r'+(cls ? ' '+cls : '')+'">'+h+'</span>';
+  try{
+    if(/^gp/.test(fn)){
+      // Строка попытки как в игре: игрок и шесть подсказок против другого игрока. Загаданный дня не участвует.
+      const ans=gpAnswer(day), faces=gpPool().filter(r=>r.photo && r!==ans && r.earn && r.first && r.best);
+      const a=pick(faces, 'gpa'), b=pick(faces.filter(r=>r!==a), 'gpb'); if(!a || !b) return wrap('');
+      return wrap(row('', ph(a.photo)+'<b>'+esc(a.name)+'</b>')+'<span class="pv-cells">'+gpCells(a, b).map(c=>
+        '<i class="'+c.s+'">'+(c.h ? gpFlag(a.c) : esc(String(c.t).replace(/ [▲▼]$/, '')))+'</i>').join('')+'</span>');
+    }
+    if(/^hl/.test(fn)){
+      if(!gmPreview.pair){ const a=hlAllNext('pl', null), b=a && hlAllNext('pl', a); gmPreview.pair=b ? [a, b] : null; }
+      const pr=gmPreview.pair; if(!pr) return wrap('');
+      return wrap(row('pv-o', ph(pr[0].photo)+'<b>'+esc(pr[0].name)+'</b><em>$'+ccNum(pr[0].val)+'</em>')+
+        row('pv-o', ph(pr[1].photo)+'<b>'+esc(pr[1].name)+'</b><em class="q">?</em>'));
+    }
+    const fs=qzFinals();
+    if(/^wq/.test(fn)){
+      const ok=fs.filter(g=>g.by.has(1) && [...g.by.keys()].filter(k=>k>1 && k<=15).length>=2), g=pick(ok, 'wq'); if(!g) return wrap('');
+      const rest=[...g.by.keys()].filter(k=>k>1 && k<=15).slice(0, 2);
+      return wrap('<span class="pv-t">'+esc(g.ev)+'</span>'+row('pv-o', '<b>'+names(g.by.get(rest[0]))+'</b>')+
+        row('pv-o ok', '<b>'+names(g.by.get(1))+'</b>')+row('pv-o', '<b>'+names(g.by.get(rest[1]))+'</b>'));
+    }
+    if(/mate/.test(fn)){
+      const ok=fs.filter(g=>[...g.by.entries()].filter(e=>e[1].length>=2 && e[0]<=25).length>=2), g=pick(ok, 'mate'); if(!g) return wrap('');
+      const teams=[...g.by.entries()].filter(e=>e[1].length>=2 && e[0]<=25).map(e=>e[1]);
+      return wrap('<span class="pv-t">'+esc(g.ev)+'</span>'+row('', flagImg(teams[0][0].nat, 14)+'<b>'+esc(teams[0][0].handle)+'</b><em class="q">+ ?</em>')+
+        row('pv-o ok', '<b>'+names(teams[0].slice(1))+'</b>')+row('pv-o', '<b>'+names(teams[1].slice(0, teams[0].length-1))+'</b>'));
+    }
+    if(/clubs/.test(fn)){
+      const crest=o=>{ const f=clubLogoFile(o); return ccHasCrest(f) ? LOGO_DIR+f : ''; };
+      const a=pick(qzClubPool().filter(x=>x.chain.slice(0, 3).every(c=>crest(c.o))), 'clubs'); if(!a) return wrap('');
+      return wrap(a.chain.slice(0, 3).map(c=>row('', '<u>'+c.y+'</u><img class="pv-cr" src="'+esc(crest(c.o))+'" alt="" loading="lazy" onerror="this.remove()"><b>'+esc(c.o)+'</b>')).join(''));
+    }
+    const ok=fs.filter(g=>[...g.by.entries()].some(e=>e[1].length>=2 && e[0]<=10)), g=pick(ok, 'year'), o=g && pick(fs.filter(x=>x.reg===g.reg && x.ev!==g.ev), 'year2');
+    if(!g || !o) return wrap('');
+    const e=[...g.by.entries()].filter(x=>x[1].length>=2 && x[0]<=10)[0];
+    return wrap(row('', '<b>'+names(e[1])+'</b><em>'+esc(L().hlPlaceV(e[0]))+'</em>')+row('pv-o', '<b>'+esc(o.ev)+'</b>')+row('pv-o ok', '<b>'+esc(g.ev)+'</b>'));
+  }catch(err){ return wrap(''); }
 }
 /* Мини-игры (#games): один экран со всеми играми и рекордом в каждой. */
 function gmOpen(){
@@ -1072,17 +1100,22 @@ function gmOpen(){
     const ref=document.getElementById('screen-profile'); (ref ? ref.parentNode : document.body).insertBefore(el, ref ? ref.nextSibling : null); }
   show('screen-games');
   try{ if(location.hash!=='#games') history.replaceState(null, '', '#games'); }catch(e){}
-  const T=L(), gs=gpLoad(), hb=Math.max(hlBest('pl'), hlBest('org'), hlBest('mix'));
-  const tile=(fn, name, sub, rec, tag)=>'<button type="button" class="gm-tile" onclick="'+fn+'">'+gmPreview(fn)+'<span class="gm-txt"><b>'+esc(name)+(tag ? ' <i>'+esc(tag)+'</i>' : '')+'</b>'+
-    '<small>'+esc(sub)+'</small><span class="gm-rec">'+esc(rec)+'</span></span></button>';
+  const T=L();
+  const tile=g=>'<button type="button" class="gm-tile" onclick="'+g.fn+'">'+gmPreview(g.fn)+'<span class="gm-txt"><b>'+esc(g.name)+(g.tag ? ' <i>'+esc(g.tag)+'</i>' : '')+'</b>'+
+    '<small>'+esc(g.sub)+'</small><span class="gm-rec">'+esc(g.rec)+'</span></span></button>';
   document.getElementById('gmBody').innerHTML='<div class="hl-top"><button type="button" class="hl-back" onclick="gmHome()">‹ '+esc(T.hlBack)+'</button></div>'+
-    '<h1 class="hl-title">'+esc(T.gmTitle)+'</h1><div class="gm-list">'+
-    tile('gpOpen()', T.gpTitle, T.gmSubGuess, T.gpStreak(gs.streak||0), gs.day===gpDay() && gs.done ? '' : T.gmToday)+
-    tile('hlOpen()', T.hlTitle, T.gmSubHl, T.hlBest(hb), '')+
-    tile('wqOpen()', T.wqTitle, T.gmSubWq, T.hlBest(wqBest()), '')+
-    tile('qzOpen(\'mate\')', T.qzTitle_mate, T.gmSubMate, T.hlBest(qzBest('mate')), '')+
-    tile('qzOpen(\'clubs\')', T.qzTitle_clubs, T.gmSubClubs, T.hlBest(qzBest('clubs')), '')+
-    tile('qzOpen(\'year\')', T.qzTitle_year, T.gmSubYear, T.hlBest(qzBest('year')), '')+'</div>';
+    '<h1 class="hl-title">'+esc(T.gmTitle)+'</h1><div class="gm-list">'+gmGames().map(tile).join('')+'</div>';
+}
+// Все мини-игры по порядку: что открыть, название, подпись, рекорд, метка «сегодня» у игры дня.
+function gmGames(){
+  const T=L(), gs=gpLoad(), hb=Math.max(hlBest('pl'), hlBest('org'), hlBest('mix'));
+  return [
+    {fn:'gpOpen()', name:T.gpTitle, sub:T.gmSubGuess, rec:T.gpStreak(gs.streak||0), tag:gs.day===gpDay() && gs.done ? '' : T.gmToday},
+    {fn:'hlOpen()', name:T.hlTitle, sub:T.gmSubHl, rec:T.hlBest(hb), tag:''},
+    {fn:'wqOpen()', name:T.wqTitle, sub:T.gmSubWq, rec:T.hlBest(wqBest()), tag:''},
+    {fn:"qzOpen('mate')", name:T.qzTitle_mate, sub:T.gmSubMate, rec:T.hlBest(qzBest('mate')), tag:''},
+    {fn:"qzOpen('clubs')", name:T.qzTitle_clubs, sub:T.gmSubClubs, rec:T.hlBest(qzBest('clubs')), tag:''},
+    {fn:"qzOpen('year')", name:T.qzTitle_year, sub:T.gmSubYear, rec:T.hlBest(qzBest('year')), tag:''}];
 }
 function gmHome(){
   try{ if(/^#(games|champ)$/.test(location.hash)) history.replaceState(null, '', location.pathname+location.search); }catch(e){}
@@ -1099,18 +1132,17 @@ Object.assign(I18N.it, {gmLink:'Minigiochi', gmTitle:'Minigiochi', gmToday:'oggi
   gmSubHl:'Chi ha guadagnato di più: giocatori e team', gmSubWq:'Una vera finale e quattro team, trova il campione', wqTitle:'Chi ha vinto la finale', wqAsk:'Chi è diventato campione?'});
 Object.assign(I18N.pt, {gmLink:'Minijogos', gmTitle:'Minijogos', gmToday:'hoje', gmSubGuess:'Um jogador por dia, oito tentativas, dicas depois de cada uma',
   gmSubHl:'Quem ganhou mais: jogadores e times', gmSubWq:'Uma final real e quatro times, ache o campeão', wqTitle:'Quem venceu a final', wqAsk:'Quem foi o campeão?'});
-// Плашка на главной: числа таблиц, рекорд и настоящая пара (обе с фото), у второго вопрос.
+// Блок «Мини-игры» на главной: шесть плиток с картинкой, названием и рекордом, каждая открывает свою игру.
 function homeHlDraw(){
-  const T=L(), set=(id, v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
-  set('hhCntP', T.hhCntP(HL_ALL_P.length)); set('hhCntT', T.hhCntT(HL_ALL_T.length));
-  const best=Math.max(hlBest('pl'), hlBest('org')); set('hhBest', best ? T.hlBest(best) : '');
-  const box=document.getElementById('hhPair'); if(!box) return;
-  if(!homeHlDraw.pair){ const a=hlAllNext('pl', null), b=a && hlAllNext('pl', a); homeHlDraw.pair=b ? [a, b] : null; }
-  const pr=homeHlDraw.pair; if(!pr){ box.innerHTML=''; return; }
-  const card=(p, v)=>'<span class="hh-card">'+hlPhHTML(p)+'<b>'+p.flag+esc(p.name)+'</b><strong'+(v ? '' : ' class="q"')+'>'+(v ? '$'+ccNum(p.val) : '?')+'</strong></span>';
-  box.innerHTML=card(pr[0], true)+'<span class="hh-vs">VS</span>'+card(pr[1], false);
-  box.setAttribute('aria-label', T.hlTitle);
+  const box=document.getElementById('homeGames'); if(!box) return;
+  box.innerHTML=gmGames().map(g=>'<button type="button" class="hmg-tile" onclick="'+g.fn+'">'+gmPreview(g.fn)+
+    '<b>'+esc(g.name)+'</b><small>'+(g.tag ? '<i>'+esc(g.tag)+'</i>' : '')+esc(g.rec)+'</small></button>').join('');
 }
+Object.assign(I18N.ru, {gmHomeSub:'Шесть быстрых игр на настоящих игроках, финалах и призовых. У каждой свой рекорд.'});
+Object.assign(I18N.en, {gmHomeSub:'Six quick games on real players, finals and earnings. Each keeps its own record.'});
+Object.assign(I18N.fr, {gmHomeSub:'Six jeux rapides sur de vrais joueurs, finales et gains. Chacun garde son record.'});
+Object.assign(I18N.it, {gmHomeSub:'Sei giochi veloci su giocatori, finali e premi reali. Ognuno ha il suo record.'});
+Object.assign(I18N.pt, {gmHomeSub:'Seis jogos rápidos com jogadores, finais e prêmios reais. Cada um guarda seu recorde.'});
 window.addEventListener('load', ()=>setTimeout(()=>{ try{ homeHlDraw(); }catch(e){} }, 0));
 Object.assign(I18N.ru, {hhTag:'Новое', hhSub:'Чьи призовые за всё время больше: два игрока или два клуба, сумма первого видна. Серия до первой ошибки.', hhCntP:n=>n+' игроков', hhCntT:n=>n+' клубов', hhPlayP:'Играть', hhPlayT:'Клубы', hlHas:'', hlPrize:'призовых за всё время', hlThan:a=>'призовых, чем у '+a, hlRank:n=>n+'-й в мире', hlMode_pl:'Игроки', hlMode_org:'Клубы', hlMode_mix:'Финалы и 2026', hlHigher:'Больше', hlLower:'Меньше', hlSrcAll:'Liquipedia, призовые за всё время', hlQAll:(b,a)=>'У '+b+' призовых за всё время больше или меньше, чем у '+a+'?', hlLink:'Больше или меньше', hlTitle:'Больше или меньше', hlBack:'Главная', hlStreak:n=>'Серия: '+n, hlBest:n=>'Рекорд: '+n,
   hlQPlace:'Кто занял место выше в этом финале?', hlQEarn:'Кто заработал больше призовых в 2026?', hlSrcEarn:'Liquipedia, все турниры года',
