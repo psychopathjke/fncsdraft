@@ -105,6 +105,19 @@ window.addEventListener("load", function(){ setTimeout(async function(){
     
     check('строка сложности на экране', R.pro.rowBtns===3 && !!R.pro.note && /Про/.test(R.pro.sub||''), JSON.stringify([R.pro.rowBtns, R.pro.sub]));
     
+    // Серия дней мини-игр: день засчитан концом любой игры, вчерашняя серия растёт, пропуск сбрасывает.
+    { localStorage.removeItem('fncsdraft_gm_days');
+      check('серия дней с нуля', gdStreakNow()===0);
+      gdNote('hl', 7); gdNote('hl', 3); gdNote('guess', 4); gdNote('guess', -1); gdNote('zzz', 9);
+      const r=gdToday(); check('итог дня: лучший результат, игрок дня один раз', r.hl===7 && r.guess===4 && r.zzz===undefined && gdStreakNow()===1, JSON.stringify(r));
+      const d=gpDay(), y=gdPrev(d), put=(last, n)=>localStorage.setItem('fncsdraft_gm_days', JSON.stringify({last, day:last, streak:n, best:n, r:{hl:1}}));
+      put(y, 5); check('вчерашняя серия жива', gdStreakNow()===5); gdNote('wq', 2); check('и растёт', gdStreakNow()===6 && gdToday().hl===undefined);
+      put(gdPrev(y), 5); check('пропуск дня сбрасывает', gdStreakNow()===0); gdNote('mate', 1); check('новая серия с единицы, рекорд цел', gdStreakNow()===1 && gdLoad().best===5);
+      check('текст итога', /day streak 1/.test(gdText()) && /fncsdraft.com/.test(gdText()), gdText());
+      const c=gdCanvas(); check('картинка итога 1200 на 675', c.width===1200 && c.height===675);
+      gmOpen(); check('полоса серии на экране игр с кнопками', !!document.querySelector('#gmBody .gd-bar') && document.querySelectorAll('#gmBody .gd-btn').length===2);
+      homeHlDraw(); check('полоса серии на главной без кнопок', !!document.querySelector('#homeGmRegs .gd-bar') && !document.querySelector('#homeGmRegs .gd-btn'));
+      qzOpen('year'); QZ.streak=3; qzPick(QZ.round.opts.findIndex(x=>!x.win)); check('конец игры пишет итог дня', gdToday().year===3, JSON.stringify(gdToday())); }
   }catch(e){ out.fails.push('ERR '+(e && e.stack || e)); }
   document.getElementById('__out').textContent='BEGIN'+encodeURIComponent(JSON.stringify(out))+'END';
 }, 800); });<\/script>`;

@@ -86,11 +86,29 @@ const BOOT = `
       const bal = CAREER.career.balance;
       careerSignFromDm(t.id);
       check('signing from a contract moves the player', CAREER.org && CAREER.org.name === offers[0].name);
-      check('the new club pays, not the player', CAREER.career.balance === bal, bal + ' -> ' + CAREER.career.balance);
+      // Отступные платит новый клуб; контракт на два сезона ещё и приносит подъёмные.
+      check('the new club pays, not the player', CAREER.career.balance >= bal, bal + ' -> ' + CAREER.career.balance);
       check('and it is announced as a transfer', (CAREER.career.news||[]).some(n => n.k === 'ccNewsTransfer' || n.key === 'ccNewsTransfer'),
             JSON.stringify((CAREER.career.news||[]).slice(-3)));
       check('the new contract has its own term', CAREER.org.to >= 1, String(CAREER.org.to));
     }
+
+    // Вид контракта: гарантия поднимает зарплату и снимает премию, «на результат» наоборот; два сезона дают подъёмные.
+    { seed(1000, '2026-03-11');
+      const mk = () => { CAREER.org = null; const t = careerOrgDm({name:'Probe Deal '+Math.random().toString(36).slice(2, 6), salary:4000, tier:88, goal:null, term:1, academy:false}, 0); return t; };
+      let t = mk(); const std = ccDealOf(t.offer);
+      check('a standard deal is the offer as it stands', std.salary === 4000 && std.term === 1 && std.signBonus === 0 && std.bonus === careerOrgBonusFor(4000), JSON.stringify(std));
+      careerDealPick(t.id, 'safe'); const safe = ccDealOf(t.offer);
+      check('guaranteed: more wage, no Major bonus, a bigger club share', safe.salary > std.salary && safe.bonus === 0 && safe.cut > std.cut, JSON.stringify(safe));
+      careerDealPick(t.id, 'risk'); careerTermPick(t.id, 2); const risk = ccDealOf(t.offer);
+      check('performance: less wage, a bigger bonus, no club share', risk.salary < std.salary && risk.bonus > std.bonus && risk.cut === 0, JSON.stringify(risk));
+      check('two seasons carry a signing fee', risk.term === 2 && risk.signBonus === 4000, JSON.stringify(risk));
+      const bal = CAREER.career.balance; careerSignFromDm(t.id);
+      check('the signed contract is the chosen one', CAREER.org.salary === risk.salary && CAREER.org.cut === 0 && careerOrgBonus(CAREER.org) === risk.bonus && CAREER.org.to === CAREER.career.season + 1 && CAREER.career.balance === bal + 4000,
+            JSON.stringify(CAREER.org) + ' ' + (CAREER.career.balance - bal));
+      t = mk(); careerDealPick(t.id, 'nope'); check('an unknown deal type is ignored', ccDealOf(t.offer).k === 'std');
+      CH_TAB = 'social'; careerRenderHub('social'); try { careerDmOpen(t.id); } catch (e) {}
+      check('the offer card shows the deal chips', document.querySelectorAll('.dm-deal .cc-chip').length === 5, String(document.querySelectorAll('.dm-deal .cc-chip').length)); }
 
   } catch(e) { out.err = String(e && e.stack || e); }
   document.getElementById('__out').textContent =

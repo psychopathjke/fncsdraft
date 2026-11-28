@@ -10745,3 +10745,22 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   @media(max-width:520px){ .wg-opps{grid-template-columns:1fr;} }
   /* Свои очки своего турнира: узкое поле числа над быстрыми значениями. */
   .own-step.own-pts input{max-width:120px;}
+  /* Серия дней мини-игр: число, подпись и кнопки итога дня. */
+  .gd-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(228,235,247,.16);}
+  .gd-bar.on{border-color:rgba(255,221,0,.45);background:rgba(255,221,0,.07);}
+  .gd-n{display:flex;align-items:baseline;gap:8px;flex:none;}
+  .gd-n b{font-size:30px;line-height:1;font-weight:900;color:#a9bbe3;font-variant-numeric:tabular-nums;}
+  .gd-bar.on .gd-n b{color:#ffdd00;}
+  .gd-n em{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#e6ecff;}
+  .gd-t{display:flex;flex-direction:column;gap:2px;flex:1 1 180px;min-width:0;}
+  .gd-t b{font-size:13px;color:#fff;}
+  .gd-t small{font-size:12px;color:#a9bbe3;}
+  .gd-btns{display:flex;gap:6px;flex-wrap:wrap;}
+  .gd-btn{min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid rgba(228,235,247,.28);background:none;color:#e6ecff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;}
+  .gd-btn:first-child{background:#ffdd00;border-color:#ffdd00;color:#111;}
+  .gd-btn:focus-visible{outline:2px solid #ffdd00;outline-offset:2px;}
+  /* Вид контракта в предложении клуба: ряды выбора и пояснение. */
+  .dm-deal{display:flex;flex-direction:column;gap:6px;margin:8px 0;padding:8px 0;border-top:1px solid rgba(228,235,247,.14);border-bottom:1px solid rgba(228,235,247,.14);}
+  .dm-deal .dm-ask-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+  .dm-deal .cc-chip{min-height:36px;}
+  .dm-deal-note{font-size:12px;line-height:1.4;color:#a9bbe3;}

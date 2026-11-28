@@ -658,7 +658,7 @@ function hlPickDir(dir){
   HL.picked=dir;
   const ok=hlChainOk(HL.round, dir);
   if(ok){ HL.streak++; if(HL.streak>HL.best){ HL.best=HL.streak; hlBestSet(HL.best); } }
-  else HL.over=true;
+  else{ HL.over=true; gdNote('hl', HL.streak); }
   hlDraw();
   if(ok) setTimeout(()=>{ if(HL && !HL.over && HL.picked!=null) hlNext(); }, 1400);
 }
@@ -697,7 +697,7 @@ function hlPick(side){
   HL.picked=side;
   const ok=hlWinner(HL.round)===side;
   if(ok){ HL.streak++; if(HL.streak>HL.best){ HL.best=HL.streak; hlBestSet(HL.best); } }
-  else HL.over=true;
+  else{ HL.over=true; gdNote('hl', HL.streak); }
   hlDraw();
   if(ok) setTimeout(()=>{ if(HL && !HL.over && HL.picked!=null) hlNext(); }, 1200);
 }
@@ -789,6 +789,7 @@ function gpGuess(k){
       else s.streak=0;
     }
     gpSave(s);
+    if(GP.done && fresh) gdNote('guess', GP.done===1 ? GP.g.length : -1);
   }
   gpDraw();
 }
@@ -936,7 +937,7 @@ function wqPick(i){
   if(!WQ || !WQ.round || WQ.picked!=null || WQ.over) return;
   WQ.picked=i;
   if(WQ.round.opts[i].win){ WQ.streak++; if(WQ.streak>WQ.best){ WQ.best=WQ.streak; try{ localStorage.setItem(WQ_KEY, String(WQ.best)); }catch(e){} } }
-  else WQ.over=true;
+  else{ WQ.over=true; gdNote('wq', WQ.streak); }
   wqDraw();
   if(!WQ.over) setTimeout(()=>{ if(WQ && !WQ.over && WQ.picked!=null) wqNext(); }, 1300);
 }
@@ -1043,7 +1044,7 @@ function qzPick(i){
   if(!QZ || !QZ.round || QZ.picked!=null || QZ.over) return;
   QZ.picked=i;
   if(QZ.round.opts[i].win){ QZ.streak++; if(QZ.streak>QZ.best){ QZ.best=QZ.streak; try{ localStorage.setItem('fncsdraft_qz_'+QZ.mode, String(QZ.best)); }catch(e){} } }
-  else QZ.over=true;
+  else{ QZ.over=true; gdNote(QZ.mode, QZ.streak); }
   qzDraw();
   if(!QZ.over) setTimeout(()=>{ if(QZ && !QZ.over && QZ.picked!=null) qzNext(); }, 1300);
 }
@@ -1133,7 +1134,7 @@ function gmOpen(){
   const tile=g=>'<button type="button" class="gm-tile" onclick="'+g.fn+'">'+gmPreview(g.fn)+'<span class="gm-txt"><b>'+esc(g.name)+(g.tag ? ' <i>'+esc(g.tag)+'</i>' : '')+'</b>'+
     '<small>'+esc(g.sub)+'</small><span class="gm-rec">'+esc(g.rec)+'</span></span></button>';
   document.getElementById('gmBody').innerHTML='<div class="hl-top"><button type="button" class="hl-back" onclick="gmHome()">‹ '+esc(T.hlBack)+'</button></div>'+
-    '<h1 class="hl-title">'+esc(T.gmTitle)+'</h1>'+gmRegsHTML()+'<div class="gm-list">'+gmGames().map(tile).join('')+'</div>';
+    '<h1 class="hl-title">'+esc(T.gmTitle)+'</h1>'+gdBarHTML(true)+gmRegsHTML()+'<div class="gm-list">'+gmGames().map(tile).join('')+'</div>';
 }
 // Все мини-игры по порядку: что открыть, название, подпись, рекорд, метка «сегодня» у игры дня.
 function gmGames(){
@@ -1164,7 +1165,7 @@ Object.assign(I18N.pt, {gmLink:'Minijogos', gmTitle:'Minijogos', gmToday:'hoje',
 // Блок «Мини-игры» на главной: шесть плиток с картинкой, названием и рекордом, каждая открывает свою игру.
 function homeHlDraw(){
   const box=document.getElementById('homeGames'); if(!box) return;
-  const rg=document.getElementById('homeGmRegs'); if(rg) rg.innerHTML=gmRegsHTML();
+  const rg=document.getElementById('homeGmRegs'); if(rg) rg.innerHTML=gdBarHTML(false)+gmRegsHTML();
   box.innerHTML=gmGames().map(g=>'<button type="button" class="hmg-tile" onclick="'+g.fn+'">'+gmPreview(g.fn)+
     '<b>'+esc(g.name)+'</b><small>'+(g.tag ? '<i>'+esc(g.tag)+'</i>' : '')+esc(g.rec)+'</small></button>').join('');
 }
@@ -1346,3 +1347,92 @@ Object.assign(I18N.it, {lfNewsLivemajor:n=>'Evento live di Fortnite: '+n+'. Tutt
 Object.assign(I18N.pt, {lfNewsLivemajor:n=>'Evento ao vivo no Fortnite: '+n+'. A cena toda assistiu em vez dos scrims',
   lfNewsLivefinale:n=>'Final de capítulo: '+n+'. Depois do evento os servidores entraram em manutenção, vem um novo capítulo',
   lfNewsLiveconcert:n=>n+' rolou no Fortnite. Os pros brincam que os lobbies da noite estavam mais calmos'});
+
+/* СЕРИЯ ДНЕЙ И ИТОГ ДНЯ. День засчитан, когда закончена хотя бы одна мини-игра (серия оборвалась или игрок дня решён).
+   Дни подряд копятся в серию, пропуск дня её сбрасывает. За день хранится лучший результат каждой игры: из них
+   собирается итог дня картинкой и текстом. День по UTC, как у игрока дня. Хранится в этом браузере. */
+const GD_KEY='fncsdraft_gm_days';
+const GD_GAMES=['guess', 'hl', 'wq', 'mate', 'clubs', 'year'];
+function gdLoad(){ try{ const s=JSON.parse(localStorage.getItem(GD_KEY))||{}; return (s && typeof s==='object') ? s : {}; }catch(e){ return {}; } }
+function gdPrev(day){ return new Date(Date.parse(day)-864e5).toISOString().slice(0, 10); }
+// Серия жива, пока сыграно сегодня или вчера: до конца сегодняшнего дня её ещё можно продлить.
+function gdStreakNow(){ const s=gdLoad(), d=gpDay(); return (s.last===d || s.last===gdPrev(d)) ? (+s.streak||0) : 0; }
+function gdToday(){ const s=gdLoad(); return s.day===gpDay() && s.r && typeof s.r==='object' ? s.r : {}; }
+function gdNote(game, score){
+  if(GD_GAMES.indexOf(game)<0) return;
+  const d=gpDay(), s=gdLoad();
+  if(s.day!==d){
+    s.streak=s.last===gdPrev(d) ? (+s.streak||0)+1 : 1;
+    s.last=d; s.day=d; s.r={}; s.best=Math.max(+s.best||0, s.streak); s.days=(+s.days||0)+1;
+  }
+  const n=Math.round(+score)||0;
+  // Игрок дня: номер удачной попытки или -1, второй раз за день не переписывается. Остальные: лучшая серия дня.
+  if(game==='guess'){ if(s.r.guess==null) s.r.guess=n; }
+  else s.r[game]=Math.max(+s.r[game]||0, n);
+  try{ localStorage.setItem(GD_KEY, JSON.stringify(s)); }catch(e){}
+  try{ homeHlDraw(); }catch(e){}
+}
+function gdNames(){ const T=L(); return {guess:T.gpTitle, hl:T.hlTitle, wq:T.wqTitle, mate:T.qzTitle_mate, clubs:T.qzTitle_clubs, year:T.qzTitle_year}; }
+function gdResText(game, v){ return v==null ? '' : game==='guess' ? (v>0 ? v+'/'+GP_TRIES : 'X/'+GP_TRIES) : String(v); }
+function gdBarHTML(full){
+  const T=L(), s=gdLoad(), n=gdStreakNow(), r=gdToday(), k=GD_GAMES.filter(g=>r[g]!=null).length, due=n>0 && s.last!==gpDay();
+  return '<div class="gd-bar'+(n>0 ? ' on' : '')+'"><span class="gd-n"><b>'+n+'</b><em>'+esc(T.gdStreak)+'</em></span>'+
+    '<span class="gd-t"><b>'+esc(k ? T.gdPlayed(k, GD_GAMES.length) : due ? T.gdDue : T.gdNone)+'</b><small>'+esc(T.gdBest(+s.best||0))+'</small></span>'+
+    (full && k ? '<span class="gd-btns"><button type="button" class="gd-btn" id="gdPicBtn" onclick="gdShare()">'+esc(T.gdPic)+'</button>'+
+      '<button type="button" class="gd-btn" id="gdCopyBtn" onclick="gdCopy()">'+esc(T.gdCopy)+'</button></span>' : '')+'</div>';
+}
+function gdText(){
+  const r=gdToday(), en={guess:'guess the player', hl:'higher or lower', wq:'who won the final', mate:'who played with whom', clubs:'guess by clubs', year:'which year'};
+  return 'fncsdraft mini games '+gpDay()+' · day streak '+gdStreakNow()+'\n'+
+    GD_GAMES.filter(g=>r[g]!=null).map(g=>en[g]+': '+gdResText(g, r[g])).join('\n')+'\nfncsdraft.com/#games';
+}
+function gdCopy(){
+  const done=()=>{ const b=document.getElementById('gdCopyBtn'); if(b) b.textContent=L().hlCopied; };
+  try{ navigator.clipboard.writeText(gdText()).then(done, done); }catch(e){ done(); }
+}
+// Итог дня картинкой 1200×675: серия, дата и шесть игр с результатом дня.
+function gdCanvas(){
+  const T=L(), r=gdToday(), nm=gdNames(), W=1200, H=675;
+  const c=document.createElement('canvas'); c.width=W; c.height=H;
+  const x=c.getContext('2d'), F=(px, w)=>(w||700)+' '+px+'px Oswald, "Arial Narrow", Arial, sans-serif';
+  const g=x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0b1433'); g.addColorStop(1, '#16245c');
+  x.fillStyle=g; x.fillRect(0, 0, W, H);
+  x.fillStyle='#ffdd00'; x.fillRect(0, 0, W, 10);
+  x.textBaseline='alphabetic';
+  x.fillStyle='#ffffff'; x.font=F(40); x.fillText('FNCSDRAFT', 64, 92);
+  x.fillStyle='#a9bbe3'; x.font=F(28, 500); x.fillText(String(T.gmTitle).toUpperCase()+' · '+hlDate(gpDay()), 64, 134);
+  x.fillStyle='#ffdd00'; x.font=F(210); const n=String(gdStreakNow()); x.fillText(n, 64, 372);
+  const nw=x.measureText(n).width;
+  x.fillStyle='#ffffff'; x.font=F(44); x.fillText(String(T.gdStreak).toUpperCase(), 64+nw+28, 318);
+  x.fillStyle='#a9bbe3'; x.font=F(28, 500); x.fillText(T.gdBest(+gdLoad().best||0), 64+nw+28, 362);
+  const X0=620, Y0=150, RH=72;
+  GD_GAMES.forEach((k, i)=>{
+    const y=Y0+i*RH, has=r[k]!=null;
+    x.fillStyle=has ? 'rgba(255,221,0,.12)' : 'rgba(255,255,255,.05)'; x.fillRect(X0, y, W-X0-64, RH-12);
+    x.fillStyle=has ? '#ffffff' : '#7f8fb8'; x.font=F(28, 600); x.textAlign='left';
+    let name=String(nm[k]||k); while(x.measureText(name).width>330 && name.length>4) name=name.slice(0, -2);
+    x.fillText(name, X0+20, y+40);
+    x.fillStyle=has ? '#ffdd00' : '#7f8fb8'; x.font=F(34); x.textAlign='right'; x.fillText(has ? gdResText(k, r[k]) : '·', W-64-20, y+42);
+    x.textAlign='left';
+  });
+  x.fillStyle='#a9bbe3'; x.font=F(30, 500); x.fillText('fncsdraft.com/#games', 64, H-56);
+  return c;
+}
+function gdShare(){
+  const done=t=>{ const b=document.getElementById('gdPicBtn'); if(b) b.textContent=t; };
+  let c=null; try{ c=gdCanvas(); }catch(e){ return gdCopy(); }
+  const save=blob=>{ try{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='fncsdraft-'+gpDay()+'.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000); done(L().gdSaved); }catch(e){ gdCopy(); } };
+  c.toBlob(blob=>{
+    if(!blob) return gdCopy();
+    try{
+      const file=new File([blob], 'fncsdraft-'+gpDay()+'.png', {type:'image/png'});
+      if(navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file], text:gdText()}).then(()=>done(L().gdSaved), ()=>{}); return; }
+    }catch(e){}
+    save(blob);
+  }, 'image/png');
+}
+Object.assign(I18N.ru, {gdStreak:'дней подряд', gdBest:n=>'рекорд: '+n, gdPlayed:(k, m)=>'Сегодня сыграно: '+k+' из '+m, gdNone:'Закончи любую игру, и день пойдёт в серию',
+  gdDue:'Сыграй сегодня, чтобы серия не сгорела', gdPic:'Итог дня картинкой', gdCopy:'Скопировать итог', gdSaved:'Готово'});
+Object.assign(I18N.en, {gdStreak:'day streak', gdBest:n=>'best: '+n, gdPlayed:(k, m)=>'Played today: '+k+' of '+m, gdNone:'Finish any game and the day counts for the streak',
+  gdDue:'Play today to keep the streak', gdPic:'Day result as a picture', gdCopy:'Copy the result', gdSaved:'Done'});
+['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) Object.keys(I18N.en).filter(k=>/^gd[A-Z]/.test(k)).forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });

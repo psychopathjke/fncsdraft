@@ -1062,9 +1062,10 @@ function careerSignFromDm(id){
   const leaving=CAREER.org && CAREER.org.name!==o.name ? CAREER.org.name : null;
   // Под контрактом новый клуб платит прежнему отступные (сумма — на сегодня, а не на день оффера).
   const fee=(leaving && CAREER.org && !CAREER.org.own) ? careerBuyoutCost() : 0;
-  CAREER.org={name:o.name, salary:o.salary, goal:o.goal, academy:!!o.academy,
-              tier:o.tier, cut:o.cut!=null?o.cut:careerOrgCutFor(o.tier),
-              since:CAREER.career.season, paid:0, perk:o.perk||null, to:CAREER.career.season+(o.term||1)-1};
+  const dl=ccDealOf(o);
+  CAREER.org={name:o.name, salary:dl.salary, goal:o.goal, academy:!!o.academy,
+              tier:o.tier, cut:dl.cut, bonus:dl.bonus, deal:dl.k,
+              since:CAREER.career.season, paid:0, perk:o.perk||null, to:CAREER.career.season+dl.term-1};
   // Kept because nothing else keeps it: CAREER.org is who you play for now, and
   // a career that ends wants to say who it played for.
   CAREER.career.orgs=CAREER.career.orgs||[];
@@ -1081,9 +1082,9 @@ function careerSignFromDm(id){
   const withMates=careerOrgSignMates(o);
   if(withMates) careerNews('good', 'ccNewsSignedDuo', [o.name, withMates], {by:ccOrgBy(o.name)});
   else careerNews('good', o.academy ? 'ccNewsSignedAcademy' : 'ccNewsSigned',
-             [o.name, ccNum(o.salary)], {by:ccOrgBy(o.name)});
-  careerEvent(o.academy ? 'tlAcademy' : 'tlSigned', [o.name, ccNum(o.salary)]);
-  if(o.signBonus){ ccPayIn(o.signBonus, true); CAREER.career.earnSign=ccEarnSignOf(CAREER.career)+o.signBonus; careerEvent('tlSignBonus', [o.name, ccNum(o.signBonus)]); }
+             [o.name, ccNum(dl.salary)], {by:ccOrgBy(o.name)});
+  careerEvent(o.academy ? 'tlAcademy' : 'tlSigned', [o.name, ccNum(dl.salary)]);
+  if(dl.signBonus){ ccPayIn(dl.signBonus, true); CAREER.career.earnSign=ccEarnSignOf(CAREER.career)+dl.signBonus; careerEvent('tlSignBonus', [o.name, ccNum(dl.signBonus)]); }
   if(o.perk==='gear'){ careerOrgKitOut(); careerNews('good', 'ccNewsOrgKit', [o.name]); }
   else if(o.perk==='coach') careerNews('good', 'ccNewsOrgCoach', [o.name]);
   careerSave();
@@ -1884,16 +1885,17 @@ function careerSocialHTML(){
                решение и принимается, клуб был назван только словами. -->
           <span class="dm-offer-club">${clubLogoHTML(open.offer.name || (open.who && open.who.org) || '', true)}${
             esc(open.offer.name || (open.who && open.who.org) || '')}</span>
-          <span>${ccMoney(open.offer.salary)}${L().ccPerSeason}</span>
+          <span>${ccMoney(ccDealOf(open.offer).salary)}${L().ccPerSeason}</span>
           ${(f=>`<span title="${f.est ? esc(L().ccOrgFansEst) : ''}">👥 ${ccOrgFolText(f)} · ${esc(L().ccOrgSignRow(ccFollowers(ccOrgMediaSign(open.offer.name, open.offer.tier, open.offer.academy))))} · ${esc(L().ccOrgMediaRow(ccNum(ccOrgMediaMonth(open.offer.name, open.offer.tier, open.offer.academy))))}</span>`)(ccOrgFollowers(open.offer.name, open.offer.tier))}
-          <span>${L().ccOrgBonusRow}: ${ccMoney(careerOrgBonusFor(open.offer.salary))}</span>
+          <span>${L().ccOrgBonusRow}: ${ccMoney(ccDealOf(open.offer).bonus)}</span>
           <span>${open.offer.academy?L().ccAcademy:L().ccMainRoster}</span>
           ${open.offer.duo ? `<span class="ch-perk">${careerSquadSize()===3?L().ccOfferDuoT:L().ccOfferDuo}</span>` : ''}
           ${open.offer.perk ? `<span class="ch-perk">${L()['ccPerk'+open.offer.perk]}</span>` : ''}
-          <span>${L().lfCut}: ${Math.round((open.offer.cut!=null ? open.offer.cut : careerOrgCutFor(open.offer.tier))*100)}%</span>
-          ${open.offer.signBonus ? `<span class="ch-perk">${L().ccSignBonusRow}: ${ccMoney(open.offer.signBonus)}</span>` : ''}
+          <span>${L().lfCut}: ${Math.round(ccDealOf(open.offer).cut*100)}%</span>
+          ${ccDealOf(open.offer).signBonus ? `<span class="ch-perk">${L().ccSignBonusRow}: ${ccMoney(ccDealOf(open.offer).signBonus)}</span>` : ''}
           <span>${careerOrgGoalText(open.offer.goal)}</span>
           ${open.offer.until ? `<span class="dm-until">${L().ccOfferUntil(ccDayLabel(open.offer.until))}</span>` : ''}</div>
+        ${ccDealRowHTML(open)}
         ${open.pending
           ? `<div class="dm-asked">${L().ccAskWaiting(ccDayLabel(open.pending.due))}</div>`
           : (open.asks||0)>=CC_ASK_MAX

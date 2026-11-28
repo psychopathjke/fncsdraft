@@ -7013,3 +7013,48 @@ Object.assign(I18N.en, {ccActwager:'1v1 wager', wgTitle:'1v1 for money', wgNote:
 Object.assign(I18N.ru, {ownWinPts:'Очки за победу', ownKillPts:'Очки за килл', ownPtsNote:(a, b, c)=>'Остальные места в той же пропорции: #2 '+a+', #10 '+b+', #25 '+c});
 Object.assign(I18N.en, {ownWinPts:'Points for a win', ownKillPts:'Points per kill', ownPtsNote:(a, b, c)=>'Other places scale the same way: #2 '+a+', #10 '+b+', #25 '+c});
 ['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) ['ownWinPts', 'ownKillPts', 'ownPtsNote'].forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });
+
+/* ВИД КОНТРАКТА И СРОК. В предложении клуба игрок сам выбирает форму сделки, без шанса отказа: это не торг, а развилка.
+   Обычный: как предложено. Гарантия: зарплата выше, премии за финал Мейджора нет, доля клуба с призовых больше.
+   На результат: зарплата ниже, премия вчетверо, доли с призовых клуб не берёт. Срок: один сезон или два; за два клуб
+   платит подъёмные в размере месячной зарплаты, а уйти раньше можно только через отступные. У академии срок один.
+   Множители подобраны, не замерены. */
+const CC_DEAL_KINDS={std:{sal:1, cut:0, bon:1}, safe:{sal:1.2, cut:0.05, bon:0}, risk:{sal:0.7, cut:null, bon:4}};
+function ccDealOf(o){
+  const k=(o && CC_DEAL_KINDS[o.deal]) ? o.deal : 'std', D=CC_DEAL_KINDS[k];
+  const base=o.cut!=null ? o.cut : careerOrgCutFor(o.tier);
+  const term=o.academy ? 1 : (o.termPick===1 || o.termPick===2) ? o.termPick : (o.term||1);
+  const termBonus=(!o.academy && term===2) ? Math.round((o.salary||0)/50)*50 : 0;
+  return {k, salary:D.sal===1 ? (o.salary||0) : Math.round((o.salary||0)*D.sal/50)*50, cut:D.cut==null ? 0 : Math.round((base+D.cut)*100)/100,
+    bonus:Math.round(careerOrgBonusFor(o.salary)*D.bon), term, termBonus, signBonus:(o.signBonus||0)+termBonus};
+}
+function careerDealPick(id, k){
+  const t=careerDms().find(x=>x.id===id); if(!t || !t.offer || !CC_DEAL_KINDS[k]) return;
+  t.offer.deal=k; careerSave(); careerRenderHub('social');
+}
+function careerTermPick(id, n){
+  const t=careerDms().find(x=>x.id===id); if(!t || !t.offer || t.offer.academy || (n!==1 && n!==2)) return;
+  t.offer.termPick=n; careerSave(); careerRenderHub('social');
+}
+function ccDealRowHTML(open){
+  const o=open && open.offer; if(!o) return '';
+  const T=L(), d=ccDealOf(o), id=jsq(open.id);
+  const chip=(on, fn, lbl)=>'<button type="button" class="cc-chip'+(on ? ' on' : '')+'" aria-pressed="'+(on ? 'true' : 'false')+'" onclick="'+fn+'">'+esc(lbl)+'</button>';
+  const note=d.k==='safe' ? T.dlNote_safe(ccMoney(d.salary), Math.round(d.cut*100)) : d.k==='risk' ? T.dlNote_risk(ccMoney(d.salary), ccMoney(d.bonus)) : T.dlNote_std;
+  const t2=ccDealOf(Object.assign({}, o, {termPick:2})).termBonus;
+  return '<div class="dm-deal"><div class="dm-ask-row"><em>'+esc(T.dlLbl)+'</em>'+
+    ['std', 'safe', 'risk'].map(k=>chip(d.k===k, 'careerDealPick(\''+id+'\',\''+k+'\')', T['dl_'+k])).join('')+'</div>'+
+    '<small class="dm-deal-note">'+esc(note)+'</small>'+
+    (o.academy ? '' : '<div class="dm-ask-row"><em>'+esc(T.dlTermLbl)+'</em>'+
+      chip(d.term===1, 'careerTermPick(\''+id+'\',1)', T.dlTerm1)+chip(d.term===2, 'careerTermPick(\''+id+'\',2)', T.dlTerm2(ccMoney(t2)))+'</div>'+
+      (d.term===2 ? '<small class="dm-deal-note">'+esc(T.dlTermNote)+'</small>' : ''))+'</div>';
+}
+Object.assign(I18N.ru, {dlLbl:'Вид контракта', dl_std:'Обычный', dl_safe:'Гарантия', dl_risk:'На результат', dlNote_std:'Условия как в предложении.',
+  dlNote_safe:(s, c)=>'Зарплата +20%: '+s+' в месяц. Премии за финал Мейджора нет, доля клуба с призовых '+c+'%.',
+  dlNote_risk:(s, b)=>'Зарплата −30%: '+s+' в месяц. Премия за финал Мейджора '+b+', доли с призовых клуб не берёт.',
+  dlTermLbl:'Срок', dlTerm1:'1 сезон', dlTerm2:b=>'2 сезона · подъёмные '+b, dlTermNote:'С контрактом на два сезона уйти раньше можно только через отступные.'});
+Object.assign(I18N.en, {dlLbl:'Contract type', dl_std:'Standard', dl_safe:'Guaranteed', dl_risk:'Performance', dlNote_std:'Terms as offered.',
+  dlNote_safe:(s, c)=>'Wage +20%: '+s+' a month. No Major final bonus, the club takes '+c+'% of prize money.',
+  dlNote_risk:(s, b)=>'Wage −30%: '+s+' a month. Major final bonus '+b+', the club takes no share of prize money.',
+  dlTermLbl:'Length', dlTerm1:'1 season', dlTerm2:b=>'2 seasons · signing fee '+b, dlTermNote:'On a two-season deal you can only leave early through a buyout.'});
+['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) Object.keys(I18N.en).filter(k=>/^dl[A-Z_]/.test(k)).forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });
