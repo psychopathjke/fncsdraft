@@ -384,12 +384,25 @@ function json(o, status){
 }
 
 const WS_MAX=900*1024, WS_RATE=5000, WS_RATE_MS=10000;
+/* ЧАСТОТА С ОДНОГО АДРЕСА (привязки RL_* в wrangler.toml, счётчик у Cloudflare, сам адрес нигде не пишется).
+   Каждый запрос будит Durable Object, и один скрипт мог выбить дневную квоту всем. Потолки с запасом на живую игру:
+   запись строки, чтение таблиц, облако (восстановление читает до 24 сейвов подряд) и вход в лобби. Без привязки
+   (локальный запуск) и при сбое счётчика запрос проходит. */
+async function overRate(env, name, req){
+  const rl=env[name]; if(!rl || typeof rl.limit!=='function') return false;
+  try{ const r=await rl.limit({key:req.headers.get('CF-Connecting-IP')||'-'}); return !r.success; }catch(e){ return false; }
+}
+function tooMany(){ return new Response(JSON.stringify({err:'rate'}), {status:429, headers:Object.assign({'Content-Type':'application/json', 'Retry-After':'60', 'Cache-Control':'no-store'}, CORS)}); }
+// Журнал поломок и отказы таблицы читает только владелец: тем же ключом, что резервная копия. Без ключа пути как будто нет.
+function keyOk(env, req){ const key=env.BACKUP_KEY||''; return key.length>=24 && (req.headers.get('X-Fd-Key')||'')===key; }
 export default {
   async fetch(req, env){
     const url=new URL(req.url);
     if(url.pathname==='/board' || url.pathname==='/daily' || url.pathname==='/errlog'){
       if(req.method==='OPTIONS') return new Response(null, {status:204, headers:CORS});
       if(req.method!=='GET' && req.method!=='POST') return new Response('no', {status:405, headers:CORS});
+      if(req.method==='GET' && (url.pathname==='/errlog' || url.searchParams.get('rejects')) && !keyOk(env, req)) return new Response('no', {status:404, headers:CORS});
+      if(await overRate(env, req.method==='POST' ? 'RL_WRITE' : 'RL_READ', req)) return tooMany();
       // Тело не больше пары килобайт: строка карьеры столько и весит.
       // Без Content-Length (chunked) тело читалось бы целиком внутри объекта: такой POST не принимаем.
       if(req.method==='POST' && !(Number(req.headers.get('Content-Length'))>0)) return json({err:'size'}, 411);
@@ -408,6 +421,7 @@ export default {
     if(url.pathname==='/vault'){
       if(req.method==='OPTIONS') return new Response(null, {status:204, headers:CORS});
       if(req.method!=='POST') return new Response('no', {status:405, headers:CORS});
+      if(await overRate(env, 'RL_VAULT', req)) return tooMany();
       if(!(Number(req.headers.get('Content-Length'))>0) || Number(req.headers.get('Content-Length')) > MAX_ONE+64*1024) return json({err:'size'}, 413);
       // Код читается из тела ещё раз внутри объекта; здесь — только чтобы выбрать объект. Тело читается один раз.
       const text=await req.text();
@@ -438,6 +452,7 @@ export default {
     if(!m) return new Response('no', {status:404});
     if(req.headers.get('Upgrade')!=='websocket')
       return new Response('websocket only', {status:426});
+    if(await overRate(env, 'RL_LOBBY', req)) return new Response('rate', {status:429});
     const stub=env.LOBBY.get(env.LOBBY.idFromName(m[1]));
     return stub.fetch(req);
   }

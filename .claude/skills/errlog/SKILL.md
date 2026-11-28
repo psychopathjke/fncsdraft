@@ -7,7 +7,7 @@ description: Забрать журнал поломок игроков fncsdraft
 
 Сайт сам шлёт на воркер: `err` (ошибка страницы), `rej` (отказ промиса), `split` (красная строка «вечера разошлись»), `save` (сейв не записался). Одинаковые — одной строкой со счётчиком `n`. Ника и id в записи нет.
 
-1. Забрать: `curl -s "https://mp.fncsdraft.com/errlog?limit=200"` (фильтры: `&kind=err|rej|split|save`, `&build=<CC_BUILD>`). Локальный воркер — `http://127.0.0.1:8787/errlog`.
+1. Забрать: `curl -s -H "X-Fd-Key: $(cat C:/Users/FoxOS_User/fd-backup/key.txt)" "https://mp.fncsdraft.com/errlog?limit=200"` (журнал читается только с ключом резервной копии, без него 404) (фильтры: `&kind=err|rej|split|save`, `&build=<CC_BUILD>`). Локальный воркер — `http://127.0.0.1:8787/errlog`.
 2. Текущая сборка прода: `curl -s "https://fncsdraft.com/?cb=$RANDOM" | grep -o "app.js?v=[0-9a-f]*"` и CC_BUILD в app.js. Записи старых сборок — уже, возможно, починены: сначала смотреть свою сборку.
 3. Сгруппировать по (kind, msg, src), отсортировать по n и по свежести `at`. В `ctx`: язык, экран, день/год/сезон/дивизион карьеры, режим (solo/team/race/mgr), вкладка, ширина окна. `ua` — устройство (iPhone/Android/Windows).
 4. Место в коде: `src` — «app.js:строка:столбец» СОБРАННОЙ сборки. Открыть app.js той сборки (папка деплоя `C:/Users/FoxOS_User/Desktop/Рабочий стол до 07.09/деплои/<папка с этим app.js ?v=>` или `curl https://fncsdraft.com/app.js?v=<v>`), взять текст вокруг строки и найти его в index.html Grep-ом. Строки debug и прода разные.

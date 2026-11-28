@@ -34,3 +34,33 @@ class_name = "Vault"
 [[migrations]]
 tag = "v3"
 new_sqlite_classes = ["Vault"]
+
+# Частота с одного адреса (см. overRate в src/worker.js). Счётчик приблизительный и свой в каждой точке Cloudflare:
+# защита от скрипта, а не точная квота. period только 10 или 60 секунд.
+[[ratelimits]]
+name = "RL_WRITE"
+namespace_id = "4101"
+  [ratelimits.simple]
+  limit = 40
+  period = 60
+
+[[ratelimits]]
+name = "RL_READ"
+namespace_id = "4102"
+  [ratelimits.simple]
+  limit = 300
+  period = 60
+
+[[ratelimits]]
+name = "RL_VAULT"
+namespace_id = "4103"
+  [ratelimits.simple]
+  limit = 150
+  period = 60
+
+[[ratelimits]]
+name = "RL_LOBBY"
+namespace_id = "4104"
+  [ratelimits.simple]
+  limit = 60
+  period = 60

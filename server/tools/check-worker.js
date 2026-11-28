@@ -9,6 +9,7 @@ const { spawn } = require('child_process');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const PORT = 8799;
+const KEY = 'probe-key-0123456789abcdefgh';
 const fails=[]; const check=(n,ok,d)=>{ if(!ok) fails.push(n+(d?': '+d:'')); };
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -26,7 +27,7 @@ function killTree(p){
   }catch(e){ try{ p.kill('SIGKILL'); }catch(e2){} }
 }
 
-const dev = spawn('npx', ['wrangler','dev','--port',String(PORT),'--local'],
+const dev = spawn('npx', ['wrangler','dev','--port',String(PORT),'--local','--var','BACKUP_KEY:'+KEY],
   {cwd:ROOT, shell:true, stdio:['ignore','pipe','pipe']});
 let devLog='';
 dev.stdout.on('data',d=>{ devLog+=d; }); dev.stderr.on('data',d=>{ devLog+=d; });
@@ -88,6 +89,19 @@ const got=(ws,t)=>ws.inbox.find(m=>m.t===t);
   check('и новое состояние приехало', (got(A,'close')||{}).team &&
         got(A,'close').team.day==='2026-02-03');
 
+  // Журналы только по ключу, запись открыта; потолок частоты с адреса отвечает 429.
+  const H='http://127.0.0.1:'+PORT, st=async (p, o)=>{ try{ return (await fetch(H+p, o)).status; }catch(e){ return 0; } };
+  check('журнал поломок без ключа закрыт', await st('/errlog?limit=5')===404);
+  check('журнал поломок с ключом открыт', await st('/errlog?limit=5', {headers:{'X-Fd-Key':KEY}})===200);
+  check('журнал с чужим ключом закрыт', await st('/errlog?limit=5', {headers:{'X-Fd-Key':KEY+'x'}})===404);
+  check('отказы таблицы без ключа закрыты', await st('/board?rejects=1')===404);
+  check('отказы таблицы с ключом открыты', await st('/board?rejects=1', {headers:{'X-Fd-Key':KEY}})===200);
+  check('таблица карьер открыта всем', await st('/board')===200);
+  const post=()=>st('/errlog', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({kind:'err', msg:'probe', build:'aaaa1111'})});
+  check('запись о поломке принимается', await post()===200);
+  const codes=[]; for(let i=0;i<60;i++) codes.push(await post());
+  check('шестьдесят записей подряд упираются в потолок', codes.indexOf(429)>=0 && codes.indexOf(200)>=0, codes.join(' ').slice(0, 200));
+  check('потолок записи не закрывает чтение', await st('/board')===200);
   A.close(); B2.close();
 })().then(()=>{
   killTree(dev);

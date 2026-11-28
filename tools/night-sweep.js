@@ -41,7 +41,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   catch (e) { say('FAIL резервная копия: ' + String((e.stderr || e.message || e)).trim().slice(0, 300)); }
   // Сервер жив? Тот же адрес, что у игроков: таблица карьер и журнал поломок за ночь.
   try {
-    const one = u => new Promise(res => require('https').get(u, r => { let b = ''; r.on('data', d => b += d); r.on('end', () => res({ c: r.statusCode, b })); }).on('error', e => res({ c: 0, b: String(e.message) })));
+    let fdKey = ''; try { fdKey = fs.readFileSync((process.env.FD_BACKUP || 'C:/Users/FoxOS_User/fd-backup') + '/key.txt', 'utf8').trim(); } catch (x) {}
+    const one = u => new Promise(res => require('https').get(u, { headers: { 'X-Fd-Key': fdKey } }, r => { let b = ''; r.on('data', d => b += d); r.on('end', () => res({ c: r.statusCode, b })); }).on('error', e => res({ c: 0, b: String(e.message) })));
     const b = await one('https://mp.fncsdraft.com/board'), e = await one('https://mp.fncsdraft.com/errlog?limit=200');
     say((b.c === 200 ? 'OK  ' : 'FAIL') + ' сервер mp.fncsdraft.com /board ' + b.c);
     let errs = []; try { errs = JSON.parse(e.b).errs || []; } catch (x) {}
