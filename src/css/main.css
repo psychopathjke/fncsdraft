@@ -289,6 +289,13 @@
 .wq-opt b{flex:none;font-size:13px;opacity:.85;}
 .wq-opt.ok{background:#1f9d55;border-color:#1f9d55;color:#fff;}
 .wq-opt.bad{background:#b3322b;border-color:#b3322b;color:#fff;}
+.qz-head{margin:0 0 14px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.08);font-size:17px;font-weight:700;}
+.qz-chain{display:flex;flex-direction:column;gap:8px;font-size:15px;}
+.qz-chain span{display:flex;align-items:center;gap:8px;min-width:0;}
+.qz-chain i{flex:none;width:40px;font-style:normal;font-size:12px;opacity:.65;font-variant-numeric:tabular-nums;}
+.qz-chain img{flex:none;width:22px;height:22px;object-fit:contain;}
+.qz-ev{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.qz-ev small{font-size:12px;font-weight:400;opacity:.7;}
 .hl-wrap.hl-big{max-width:760px;}
 .hl-big .hl-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.05);}
 .hl-big .hl-tab{border:0;border-radius:9px;min-height:40px;padding:6px 4px;}

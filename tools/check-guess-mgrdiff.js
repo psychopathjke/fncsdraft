@@ -35,7 +35,24 @@ window.addEventListener("load", function(){ setTimeout(async function(){
     ['ru','en','fr','it','pt'].forEach(lg=>['gpLink','gpTitle','gpCols','gpLegend','gpWin','gpStreak','gpTry','gpDayNo','gpHint'].forEach(k=>{ if(I18N[lg][k]==null) check(lg+' '+k, false); }));
     check('ссылка на главной', !!document.querySelector('.hero-about a[href="#games"]'));
     // ---- Мини-игры и «Кто выиграл финал».
-    gmOpen(); check('мини-игры: три плитки', document.querySelector('.screen.active').id==='screen-games' && document.querySelectorAll('.gm-tile').length===3);
+    gmOpen(); check('мини-игры: шесть плиток', document.querySelector('.screen.active').id==='screen-games' && document.querySelectorAll('.gm-tile').length===6, document.querySelectorAll('.gm-tile').length);
+    // ---- Викторины с четырьмя вариантами: напарник, клубы, финал.
+    for(const m of QZ_MODES){
+      localStorage.removeItem('fncsdraft_qz_'+m); qzOpen(m);
+      check(m+': экран', document.querySelector('.screen.active').id==='screen-quiz');
+      for(let i=0;i<25;i++){
+        const r=QZ.round; if(!r){ check(m+': раунд '+i, false, 'пусто'); break; }
+        const txt=r.opts.map(o=>o.h.replace(/<[^>]+>/g, '').trim());
+        if(r.opts.length!==4 || r.opts.filter(o=>o.win).length!==1 || new Set(txt).size!==4 || txt.some(t=>!t) || /—/.test(r.q+r.sub+r.head+txt.join(''))){ check(m+': раунд '+i, false, JSON.stringify(txt)); break; }
+        QZ.seen.add(r.key); qzNext();
+      }
+      check(m+': кнопки', document.querySelectorAll('#qzBody .wq-opt').length===4 && !!document.querySelector('#qzBody .qz-head'));
+      qzPick(QZ.round.opts.findIndex(o=>o.win)); check(m+': верный ответ', QZ.streak===1 && !QZ.over && qzBest(m)===1);
+      await wait(1400); check(m+': следующий раунд', QZ.picked==null && !!QZ.round);
+      qzPick(QZ.round.opts.findIndex(o=>!o.win)); check(m+': ошибка заканчивает', QZ.over && !!document.querySelector('#qzBody .hl-end') && qzBest(m)===1);
+    }
+    ['ru','en','fr','it','pt'].forEach(lg=>['qzTitle_mate','qzTitle_clubs','qzTitle_year','qzMateAsk','qzClubsAsk','qzClubsSub','qzYearAsk','gmSubMate','gmSubClubs','gmSubYear'].forEach(k=>{ if(I18N[lg][k]==null) check(lg+' '+k, false); }));
+    check('клубы: пул', qzClubPool().length>=40, qzClubPool().length);
     localStorage.removeItem('fncsdraft_wq_best'); wqOpen();
     check('финал: четыре состава, один чемпион', WQ.round && WQ.round.opts.length===4 && WQ.round.opts.filter(o=>o.win).length===1 && !/[—–]/.test(WQ.round.ev));
     for(let i=0;i<3;i++){ wqPick(WQ.round.opts.findIndex(o=>o.win)); await wait(1400); }

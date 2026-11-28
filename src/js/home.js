@@ -534,6 +534,12 @@ function hlBest(m){ try{ return +(localStorage.getItem(hlBestKey(m||'mix'))||0)|
 function hlBestSet(n){ try{ localStorage.setItem(hlBestKey((HL && HL.mode)||'mix'), String(n)); }catch(e){} }
 function hlPhoto(p){ try{ return (typeof photoURLReal==='function' && photoURLReal(p)) || null; }catch(e){ return null; } }
 // Финалы, где у карточек есть места: ник один раз (лучшее место), только топ-50, хотя бы четыре разных места.
+// Дата события для показа: месяцы на языке интерфейса, ISO разворачивается в «28 июн 2026».
+function hlDate(d){
+  const s=String(d||''), M=I18N.ru.calMonthsShort, T=L().calMonthsShort||M, iso=s.match(/^(\d{4})-(\d\d)-(\d\d)$/);
+  if(iso) return (+iso[3])+' '+T[+iso[2]-1]+' '+iso[1];
+  return s.replace(/янв|фев|мар|апр|мая|июн|июл|авг|сен|окт|ноя|дек/g, m=>T[M.indexOf(m)]||m);
+}
 function hlGroups(){
   if(hlGroups.c) return hlGroups.c;
   const by=new Map();
@@ -572,7 +578,7 @@ function hlRoundPlace(){
     const g=gs[Math.floor(Math.random()*gs.length)];
     const rows=g.rows.map(p=>({name:p.handle, flag:flagImg(p.nat, 14), photo:hlPhoto(p), org:p.org||'', val:p.placement}));
     const two=hlPickTwo(rows, r=>r.val);
-    if(two) return {kind:'place', ev:ccNoDash(String(g.ev)).replace(/\s+-\s+/g, ' · '), date:String(g.date||''), a:two[0], b:two[1]};
+    if(two) return {kind:'place', ev:ccNoDash(String(g.ev)).replace(/\s+-\s+/g, ' · '), date:hlDate(g.date), a:two[0], b:two[1]};
   }
   return null;
 }
@@ -880,7 +886,7 @@ function wqRound(){
     const opts=[1].concat(rest.slice(0, 3)).map(k=>({win:k===1, place:k, rows:by.get(k)}));
     for(let i=opts.length-1; i>0; i--){ const j=Math.floor(Math.random()*(i+1)); const x=opts[i]; opts[i]=opts[j]; opts[j]=x; }
     if(WQ) WQ.seen.add(key);
-    return {ev:ccNoDash(String(g.ev)).replace(/\s+-\s+/g, ' · '), date:String(g.date||''), opts};
+    return {ev:ccNoDash(String(g.ev)).replace(/\s+-\s+/g, ' · '), date:hlDate(g.date), opts};
   }
   return null;
 }
@@ -921,6 +927,126 @@ function wqDraw(){
   box.innerHTML=top+'<h1 class="hl-title">'+esc(T.wqTitle)+'</h1><p class="hl-q">'+esc(T.wqAsk)+'<small>'+esc(r.ev)+(r.date ? ' · '+esc(r.date) : '')+'</small></p>'+
     '<div class="wq-opts">'+r.opts.map(opt).join('')+'</div>'+end;
 }
+/* Викторины с четырьмя вариантами на тех же финалах: mate (с кем играл), clubs (чей путь по клубам), year (в каком
+   финале состав занял это место). Серия до первой ошибки, рекорд на режим. Раунд: {q, sub, head, opts:[{h, win}], key}. */
+const QZ_MODES=['mate', 'clubs', 'year'];
+let QZ=null;
+function qzBest(m){ try{ return +(localStorage.getItem('fncsdraft_qz_'+m)||0)||0; }catch(e){ return 0; } }
+function qzShuffle(a){ for(let i=a.length-1; i>0; i--){ const j=Math.floor(Math.random()*(i+1)); const x=a[i]; a[i]=a[j]; a[j]=x; } return a; }
+function qzFinals(){
+  if(qzFinals.c && qzFinals.l===LANG) return qzFinals.c;
+  qzFinals.l=LANG;
+  const all=hlGroups(), fin=all.filter(g=>/final/i.test(g.ev));
+  return qzFinals.c=(fin.length>=50 ? fin : all).map(g=>{
+    const by=new Map(); g.rows.forEach(p=>{ let a=by.get(p.placement); if(!a) by.set(p.placement, a=[]); a.push(p); });
+    return {ev:ccNoDash(String(g.ev)).replace(/\s+-\s+/g, ' · '), date:hlDate(g.date), reg:(g.rows[0]||{}).region||'', by, who:new Set(g.rows.map(hKey))};
+  });
+}
+function qzNames(rows){ return '<span class="wq-names">'+rows.map(p=>'<span>'+flagImg(p.nat, 14)+' '+esc(p.handle)+'</span>').join('')+'</span>'; }
+function qzRoundMate(){
+  const fs=qzFinals();
+  for(let t=0; t<60; t++){
+    const g=fs[Math.floor(Math.random()*fs.length)], teams=[...g.by.entries()].filter(e=>e[1].length>=2 && e[0]<=25);
+    if(teams.length<4) continue;
+    qzShuffle(teams);
+    const mine=teams[0][1], me=mine[Math.floor(Math.random()*mine.length)], key=g.ev+'|'+g.date+'|'+hKey(me);
+    if(QZ.seen.has(key)) continue;
+    const n=mine.length-1, opts=[{h:qzNames(mine.filter(p=>p!==me)), win:true}].concat(teams.slice(1, 4).map(e=>({h:qzNames(e[1].slice(0, n)), win:false})));
+    return {key, q:L().qzMateAsk(me.handle), sub:g.ev+(g.date ? ' · '+g.date : '')+' · '+L().hlPlaceV(teams[0][0]), head:qzNames([me]), opts:qzShuffle(opts)};
+  }
+  return null;
+}
+// Клубы игрока в порядке первого появления на карточках, с годом. Берутся те, у кого их три и больше.
+function qzClubPool(){
+  if(qzClubPool.c) return qzClubPool.c;
+  const by=new Map();
+  PLAYERS_BASE.forEach(p=>{ if(!p || !p.handle || !p.org) return; const y=+(String(p.date||'').match(/20\d\d/)||[])[0]; if(!y) return;
+    const k=hKey(p); let m=by.get(k); if(!m) by.set(k, m={}); if(!m[p.org] || y<m[p.org]) m[p.org]=y; });
+  return qzClubPool.c=gpPool().map(r=>{ const m=by.get(r.k); if(!m) return null;
+    const chain=Object.keys(m).map(o=>({o, y:m[o]})).sort((a,b)=>a.y-b.y || (a.o<b.o ? -1 : 1));
+    return chain.length>=3 ? {r, chain} : null; }).filter(Boolean);
+}
+function qzRoundClubs(){
+  const pool=qzClubPool(); if(pool.length<4) return null;
+  for(let t=0; t<60; t++){
+    const a=pool[Math.floor(Math.random()*pool.length)]; if(QZ.seen.has(a.r.k)) continue;
+    const same=pool.filter(x=>x!==a && x.r.reg===a.r.reg), others=qzShuffle((same.length>=3 ? same : pool.filter(x=>x!==a)).slice()).slice(0, 3);
+    const opt=x=>({h:'<span class="wq-names"><span>'+gpFlag(x.r.c)+' '+esc(x.r.name)+'</span></span>', win:x===a});
+    const head='<span class="qz-chain">'+a.chain.map(c=>{ const fl=clubLogoFile(c.o);
+      return '<span><i>'+c.y+'</i>'+(ccHasCrest(fl) ? '<img src="'+esc(LOGO_DIR+fl)+'" alt="" loading="lazy" onerror="this.remove()">' : '')+esc(c.o)+'</span>'; }).join('')+'</span>';
+    return {key:a.r.k, q:L().qzClubsAsk, sub:L().qzClubsSub, head, opts:qzShuffle([opt(a)].concat(others.map(opt)))};
+  }
+  return null;
+}
+function qzRoundYear(){
+  const fs=qzFinals();
+  for(let t=0; t<60; t++){
+    const g=fs[Math.floor(Math.random()*fs.length)], teams=[...g.by.entries()].filter(e=>e[1].length>=2 && e[0]<=10);
+    if(!teams.length) continue;
+    const e=teams[Math.floor(Math.random()*teams.length)], team=e[1], key=g.ev+'|'+g.date+'|'+team.map(hKey).sort().join('|');
+    if(QZ.seen.has(key)) continue;
+    // Чужие финалы: тот же регион, и никого из состава в них не было.
+    const rest=qzShuffle(fs.filter(x=>x!==g && x.reg===g.reg && x.ev!==g.ev && !team.some(p=>x.who.has(hKey(p))))).slice(0, 3);
+    if(rest.length<3) continue;
+    const opt=x=>({h:'<span class="qz-ev">'+esc(x.ev)+(x.date ? '<small>'+esc(x.date)+'</small>' : '')+'</span>', win:x===g});
+    return {key, q:L().qzYearAsk(L().hlPlaceV(e[0])), sub:'', head:qzNames(team), opts:qzShuffle([opt(g)].concat(rest.map(opt)))};
+  }
+  return null;
+}
+function qzOpen(mode){
+  const m=QZ_MODES.includes(mode) ? mode : 'mate';
+  QZ={mode:m, streak:0, best:qzBest(m), round:null, picked:null, over:false, seen:new Set()};
+  let el=document.getElementById('screen-quiz');
+  if(!el){ el=document.createElement('div'); el.className='screen'; el.id='screen-quiz'; el.innerHTML='<div class="hl-wrap" id="qzBody"></div>';
+    const ref=document.getElementById('screen-profile'); (ref ? ref.parentNode : document.body).insertBefore(el, ref ? ref.nextSibling : null); }
+  show('screen-quiz');
+  try{ if(location.hash!=='#games') history.replaceState(null, '', '#games'); }catch(e){}
+  qzNext();
+}
+function qzNext(){
+  const make={mate:qzRoundMate, clubs:qzRoundClubs, year:qzRoundYear}[QZ.mode];
+  let r=make();
+  if(!r && QZ.seen.size){ QZ.seen=new Set(); r=make(); }
+  if(r) QZ.seen.add(r.key);
+  QZ.round=r; QZ.picked=null; qzDraw();
+}
+function qzPick(i){
+  if(!QZ || !QZ.round || QZ.picked!=null || QZ.over) return;
+  QZ.picked=i;
+  if(QZ.round.opts[i].win){ QZ.streak++; if(QZ.streak>QZ.best){ QZ.best=QZ.streak; try{ localStorage.setItem('fncsdraft_qz_'+QZ.mode, String(QZ.best)); }catch(e){} } }
+  else QZ.over=true;
+  qzDraw();
+  if(!QZ.over) setTimeout(()=>{ if(QZ && !QZ.over && QZ.picked!=null) qzNext(); }, 1300);
+}
+function qzDraw(){
+  const box=document.getElementById('qzBody'); if(!box || !QZ) return;
+  const T=L(), r=QZ.round, done=QZ.picked!=null;
+  const top='<div class="hl-top"><button type="button" class="hl-back" onclick="gmOpen()">‹ '+esc(T.gmTitle)+'</button>'+
+    '<span class="hl-score"><b>'+esc(T.hlStreak(QZ.streak))+'</b><small>'+esc(T.hlBest(QZ.best))+'</small></span></div>';
+  const title='<h1 class="hl-title">'+esc(T['qzTitle_'+QZ.mode])+'</h1>';
+  if(!r){ box.innerHTML=top+title+'<p class="hl-q">'+esc(T.hlEmpty)+'</p>'; return; }
+  const end=QZ.over ? '<div class="hl-end"><b>'+esc(T.hlOver(QZ.streak))+'</b>'+(QZ.streak>0 && QZ.streak>=QZ.best ? '<small>'+esc(T.hlNewBest)+'</small>' : '')+
+    '<div class="hl-btns"><button type="button" class="hero-btn hero-btn-go" onclick="qzOpen(QZ.mode)">'+esc(T.hlAgain)+'</button>'+
+    '<button type="button" class="hero-btn hero-btn-alt" onclick="gmOpen()">'+esc(T.gmTitle)+'</button></div></div>' : '';
+  box.innerHTML=top+title+'<p class="hl-q">'+esc(r.q)+(r.sub ? '<small>'+esc(r.sub)+'</small>' : '')+'</p><div class="qz-head">'+r.head+'</div>'+
+    '<div class="wq-opts">'+r.opts.map((o, i)=>'<button type="button" class="wq-opt'+(done ? (o.win ? ' ok' : i===QZ.picked ? ' bad' : '') : '')+
+      '" onclick="qzPick('+i+')"'+(done ? ' disabled' : '')+'>'+o.h+'</button>').join('')+'</div>'+end;
+}
+Object.assign(I18N.ru, {qzTitle_mate:'Чей напарник', qzTitle_clubs:'Угадай по клубам', qzTitle_year:'Какой финал', qzMateAsk:n=>'С кем '+n+' играл в этом финале?',
+  qzClubsAsk:'Чей это путь по клубам?', qzClubsSub:'Год первого появления в клубе по нашим карточкам', qzYearAsk:p=>'В каком финале этот состав занял '+p+'?',
+  gmSubMate:'Игрок и финал: вспомни, с кем он тогда играл', gmSubClubs:'Цепочка клубов по годам, назови игрока', gmSubYear:'Состав и место: найди тот самый финал'});
+Object.assign(I18N.en, {qzTitle_mate:'Whose teammate', qzTitle_clubs:'Guess by clubs', qzTitle_year:'Which final', qzMateAsk:n=>'Who did '+n+' play with in this final?',
+  qzClubsAsk:'Whose club path is this?', qzClubsSub:'Year of the first appearance for the club on our cards', qzYearAsk:p=>'In which final did this team finish '+p+'?',
+  gmSubMate:'A player and a final: recall who he played with', gmSubClubs:'A chain of clubs by year, name the player', gmSubYear:'A team and a place: find that final'});
+Object.assign(I18N.fr, {qzTitle_mate:'Quel coéquipier', qzTitle_clubs:'Devine par les clubs', qzTitle_year:'Quelle finale', qzMateAsk:n=>'Avec qui '+n+' a joué cette finale ?',
+  qzClubsAsk:'À qui est ce parcours de clubs ?', qzClubsSub:'Année de la première apparition au club sur nos cartes', qzYearAsk:p=>'Dans quelle finale cette équipe a fini '+p+' ?',
+  gmSubMate:'Un joueur et une finale : avec qui jouait-il', gmSubClubs:'Une suite de clubs par année, nomme le joueur', gmSubYear:'Une équipe et une place : trouve la finale'});
+Object.assign(I18N.it, {qzTitle_mate:'Quale compagno', qzTitle_clubs:'Indovina dai club', qzTitle_year:'Quale finale', qzMateAsk:n=>'Con chi ha giocato '+n+' in questa finale?',
+  qzClubsAsk:'Di chi è questo percorso di club?', qzClubsSub:'Anno della prima apparizione nel club sulle nostre carte', qzYearAsk:p=>'In quale finale questo team è arrivato '+p+'?',
+  gmSubMate:'Un giocatore e una finale: ricorda con chi giocava', gmSubClubs:'Una catena di club per anno, trova il giocatore', gmSubYear:'Un team e un posto: trova quella finale'});
+Object.assign(I18N.pt, {qzTitle_mate:'Qual parceiro', qzTitle_clubs:'Adivinhe pelos clubes', qzTitle_year:'Qual final', qzMateAsk:n=>'Com quem '+n+' jogou nesta final?',
+  qzClubsAsk:'De quem é este caminho de clubes?', qzClubsSub:'Ano da primeira aparição no clube nas nossas cartas', qzYearAsk:p=>'Em qual final este time ficou em '+p+'?',
+  gmSubMate:'Um jogador e uma final: lembre com quem ele jogou', gmSubClubs:'Uma cadeia de clubes por ano, diga o jogador', gmSubYear:'Um time e uma posição: ache aquela final'});
 /* Мини-игры (#games): один экран со всеми играми и рекордом в каждой. */
 function gmOpen(){
   let el=document.getElementById('screen-games');
@@ -935,7 +1061,10 @@ function gmOpen(){
     '<h1 class="hl-title">'+esc(T.gmTitle)+'</h1><div class="gm-list">'+
     tile('gpOpen()', T.gpTitle, T.gmSubGuess, T.gpStreak(gs.streak||0), gs.day===gpDay() && gs.done ? '' : T.gmToday)+
     tile('hlOpen()', T.hlTitle, T.gmSubHl, T.hlBest(hb), '')+
-    tile('wqOpen()', T.wqTitle, T.gmSubWq, T.hlBest(wqBest()), '')+'</div>';
+    tile('wqOpen()', T.wqTitle, T.gmSubWq, T.hlBest(wqBest()), '')+
+    tile('qzOpen(\'mate\')', T.qzTitle_mate, T.gmSubMate, T.hlBest(qzBest('mate')), '')+
+    tile('qzOpen(\'clubs\')', T.qzTitle_clubs, T.gmSubClubs, T.hlBest(qzBest('clubs')), '')+
+    tile('qzOpen(\'year\')', T.qzTitle_year, T.gmSubYear, T.hlBest(qzBest('year')), '')+'</div>';
 }
 function gmHome(){
   try{ if(/^#(games|champ)$/.test(location.hash)) history.replaceState(null, '', location.pathname+location.search); }catch(e){}
