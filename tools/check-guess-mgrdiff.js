@@ -33,7 +33,16 @@ window.addEventListener("load", function(){ setTimeout(async function(){
     // вчерашняя победа продолжает серию
     s.day='2026-01-01'; s.last=new Date(Date.now()-864e5).toISOString().slice(0,10); s.done=1; gpSave(s); gpOpen(); gpGuess(GP.ans.k); check('серия 2', gpLoad().streak===2, gpLoad().streak);
     ['ru','en','fr','it','pt'].forEach(lg=>['gpLink','gpTitle','gpCols','gpLegend','gpWin','gpStreak','gpTry','gpDayNo','gpHint'].forEach(k=>{ if(I18N[lg][k]==null) check(lg+' '+k, false); }));
-    check('ссылка на главной', !!document.querySelector('.hero-about a[href="#guess"]'));
+    check('ссылка на главной', !!document.querySelector('.hero-about a[href="#games"]'));
+    // ---- Мини-игры и «Кто выиграл финал».
+    gmOpen(); check('мини-игры: три плитки', document.querySelector('.screen.active').id==='screen-games' && document.querySelectorAll('.gm-tile').length===3);
+    localStorage.removeItem('fncsdraft_wq_best'); wqOpen();
+    check('финал: четыре состава, один чемпион', WQ.round && WQ.round.opts.length===4 && WQ.round.opts.filter(o=>o.win).length===1 && !/[—–]/.test(WQ.round.ev));
+    for(let i=0;i<3;i++){ wqPick(WQ.round.opts.findIndex(o=>o.win)); await wait(1400); }
+    check('финал: серия 3', WQ.streak===3 && !WQ.over, WQ.streak+' '+WQ.over);
+    wqPick(WQ.round.opts.findIndex(o=>!o.win)); check('финал: ошибка заканчивает', WQ.over && wqBest()===3 && !!document.querySelector('.hl-end'));
+    ['ru','en','fr','it','pt'].forEach(lg=>['gmLink','gmTitle','gmSubWq','wqTitle','wqAsk'].forEach(k=>{ if(I18N[lg][k]==null) check(lg+' '+k, false); }));
+    gmHome();
     gpHome(); check('домой', document.querySelector('.screen.active').id==='screen-mode');
     check('без длинных тире', !(/[—–]/.test(JSON.stringify(['ru','en','fr','it','pt'].map(l=>Object.keys(I18N[l]).filter(k=>/^gp/.test(k)).map(k=>String(I18N[l][k])))))));
     

@@ -860,6 +860,98 @@ Object.assign(I18N.pt, {gpLink:'Adivinhe o jogador', gpTitle:'Adivinhe o jogador
   gpLegend:'Verde: igual. Amarelo: perto. ▲ a resposta é maior, ▼ menor.', gpHint:m=>'Diga um jogador: as dicas mostram o quanto ele se parece com a resposta. Tentativas: '+m,
   gpWin:n=>'Acertou na tentativa '+n, gpLose:'Não foi dessa vez', gpTomorrow:'Novo jogador amanhã', gpFree:'Treino', gpFreeTag:'Treino, não conta para a sequência',
   gpMore:'Mais um', gpDaily:'Jogador do dia', gpStreak:n=>'Dias seguidos: '+n});
+/* Кто выиграл финал (#champ): настоящий финал из карточек и четыре состава из него, один из них чемпион.
+   Серия до первой ошибки, рекорд на устройстве. Составы собираются по общему месту в одном финале. */
+const WQ_KEY='fncsdraft_wq_best';
+let WQ=null;
+function wqBest(){ try{ return +(localStorage.getItem(WQ_KEY)||0)||0; }catch(e){ return 0; } }
+function wqRound(){
+  // Только настоящие финалы: плей-ины и этапы в названии без слова Final сюда не идут.
+  const all=hlGroups(), fin=all.filter(g=>/final/i.test(g.ev)), gs=fin.length>=50 ? fin : all;
+  for(let t=0; t<40 && gs.length; t++){
+    const g=gs[Math.floor(Math.random()*gs.length)], key=g.ev+'|'+g.date;
+    if(WQ && WQ.seen.has(key)) continue;
+    const by=new Map(); g.rows.forEach(p=>{ let a=by.get(p.placement); if(!a) by.set(p.placement, a=[]); a.push(p); });
+    if(!by.has(1)) continue;
+    // Соперники из верхней части таблицы: так вопрос не решается по одному знакомому нику.
+    const rest=[...by.keys()].filter(k=>k!==1 && k<=15);
+    if(rest.length<3) continue;
+    for(let i=rest.length-1; i>0; i--){ const j=Math.floor(Math.random()*(i+1)); const x=rest[i]; rest[i]=rest[j]; rest[j]=x; }
+    const opts=[1].concat(rest.slice(0, 3)).map(k=>({win:k===1, place:k, rows:by.get(k)}));
+    for(let i=opts.length-1; i>0; i--){ const j=Math.floor(Math.random()*(i+1)); const x=opts[i]; opts[i]=opts[j]; opts[j]=x; }
+    if(WQ) WQ.seen.add(key);
+    return {ev:ccNoDash(String(g.ev)).replace(/\s+-\s+/g, ' · '), date:String(g.date||''), opts};
+  }
+  return null;
+}
+function wqOpen(){
+  WQ={streak:0, best:wqBest(), round:null, picked:null, over:false, seen:new Set()};
+  let el=document.getElementById('screen-champ');
+  if(!el){ el=document.createElement('div'); el.className='screen'; el.id='screen-champ'; el.innerHTML='<div class="hl-wrap" id="wqBody"></div>';
+    const ref=document.getElementById('screen-profile'); (ref ? ref.parentNode : document.body).insertBefore(el, ref ? ref.nextSibling : null); }
+  show('screen-champ');
+  try{ if(location.hash!=='#champ') history.replaceState(null, '', '#champ'); }catch(e){}
+  wqNext();
+}
+function wqNext(){
+  WQ.round=wqRound();
+  if(!WQ.round && WQ.seen.size){ WQ.seen=new Set(); WQ.round=wqRound(); }
+  WQ.picked=null; wqDraw();
+}
+function wqPick(i){
+  if(!WQ || !WQ.round || WQ.picked!=null || WQ.over) return;
+  WQ.picked=i;
+  if(WQ.round.opts[i].win){ WQ.streak++; if(WQ.streak>WQ.best){ WQ.best=WQ.streak; try{ localStorage.setItem(WQ_KEY, String(WQ.best)); }catch(e){} } }
+  else WQ.over=true;
+  wqDraw();
+  if(!WQ.over) setTimeout(()=>{ if(WQ && !WQ.over && WQ.picked!=null) wqNext(); }, 1300);
+}
+function wqDraw(){
+  const box=document.getElementById('wqBody'); if(!box || !WQ) return;
+  const T=L(), r=WQ.round, done=WQ.picked!=null;
+  const top='<div class="hl-top"><button type="button" class="hl-back" onclick="gmOpen()">‹ '+esc(T.gmTitle)+'</button>'+
+    '<span class="hl-score"><b>'+esc(T.hlStreak(WQ.streak))+'</b><small>'+esc(T.hlBest(WQ.best))+'</small></span></div>';
+  if(!r){ box.innerHTML=top+'<p class="hl-q">'+esc(T.hlEmpty)+'</p>'; return; }
+  const opt=(o, i)=>'<button type="button" class="wq-opt'+(done ? (o.win ? ' ok' : i===WQ.picked ? ' bad' : '') : '')+'" onclick="wqPick('+i+')"'+(done ? ' disabled' : '')+'>'+
+    '<span class="wq-names">'+o.rows.map(p=>'<span>'+flagImg(p.nat, 14)+' '+esc(p.handle)+'</span>').join('')+'</span>'+
+    (done ? '<b>'+esc(T.hlPlaceV(o.place))+'</b>' : '')+'</button>';
+  const end=WQ.over ? '<div class="hl-end"><b>'+esc(T.hlOver(WQ.streak))+'</b>'+(WQ.streak>0 && WQ.streak>=WQ.best ? '<small>'+esc(T.hlNewBest)+'</small>' : '')+
+    '<div class="hl-btns"><button type="button" class="hero-btn hero-btn-go" onclick="wqOpen()">'+esc(T.hlAgain)+'</button>'+
+    '<button type="button" class="hero-btn hero-btn-alt" onclick="gmOpen()">'+esc(T.gmTitle)+'</button></div></div>' : '';
+  box.innerHTML=top+'<h1 class="hl-title">'+esc(T.wqTitle)+'</h1><p class="hl-q">'+esc(T.wqAsk)+'<small>'+esc(r.ev)+(r.date ? ' · '+esc(r.date) : '')+'</small></p>'+
+    '<div class="wq-opts">'+r.opts.map(opt).join('')+'</div>'+end;
+}
+/* Мини-игры (#games): один экран со всеми играми и рекордом в каждой. */
+function gmOpen(){
+  let el=document.getElementById('screen-games');
+  if(!el){ el=document.createElement('div'); el.className='screen'; el.id='screen-games'; el.innerHTML='<div class="hl-wrap" id="gmBody"></div>';
+    const ref=document.getElementById('screen-profile'); (ref ? ref.parentNode : document.body).insertBefore(el, ref ? ref.nextSibling : null); }
+  show('screen-games');
+  try{ if(location.hash!=='#games') history.replaceState(null, '', '#games'); }catch(e){}
+  const T=L(), gs=gpLoad(), hb=Math.max(hlBest('pl'), hlBest('org'), hlBest('mix'));
+  const tile=(fn, name, sub, rec, tag)=>'<button type="button" class="gm-tile" onclick="'+fn+'"><span class="gm-txt"><b>'+esc(name)+(tag ? ' <i>'+esc(tag)+'</i>' : '')+'</b>'+
+    '<small>'+esc(sub)+'</small></span><span class="gm-rec">'+esc(rec)+'</span></button>';
+  document.getElementById('gmBody').innerHTML='<div class="hl-top"><button type="button" class="hl-back" onclick="gmHome()">‹ '+esc(T.hlBack)+'</button></div>'+
+    '<h1 class="hl-title">'+esc(T.gmTitle)+'</h1><div class="gm-list">'+
+    tile('gpOpen()', T.gpTitle, T.gmSubGuess, T.gpStreak(gs.streak||0), gs.day===gpDay() && gs.done ? '' : T.gmToday)+
+    tile('hlOpen()', T.hlTitle, T.gmSubHl, T.hlBest(hb), '')+
+    tile('wqOpen()', T.wqTitle, T.gmSubWq, T.hlBest(wqBest()), '')+'</div>';
+}
+function gmHome(){
+  try{ if(/^#(games|champ)$/.test(location.hash)) history.replaceState(null, '', location.pathname+location.search); }catch(e){}
+  show('screen-mode');
+}
+window.addEventListener('load', ()=>{ const h=location.hash; if(h==='#games' || h==='#champ') setTimeout(()=>{ try{ h==='#games' ? gmOpen() : wqOpen(); }catch(e){} }, 300); });
+Object.assign(I18N.ru, {gmLink:'Мини-игры', gmTitle:'Мини-игры', gmToday:'сегодня', gmSubGuess:'Один игрок в день, восемь попыток, подсказки после каждой',
+  gmSubHl:'Чьи призовые больше: игроки и клубы', gmSubWq:'Настоящий финал и четыре состава, найди чемпиона', wqTitle:'Кто выиграл финал', wqAsk:'Кто стал чемпионом?'});
+Object.assign(I18N.en, {gmLink:'Mini games', gmTitle:'Mini games', gmToday:'today', gmSubGuess:'One player a day, eight tries, hints after each one',
+  gmSubHl:'Who earned more: players and teams', gmSubWq:'A real final and four teams, find the champion', wqTitle:'Who won the final', wqAsk:'Who became the champion?'});
+Object.assign(I18N.fr, {gmLink:'Mini-jeux', gmTitle:'Mini-jeux', gmToday:'aujourd’hui', gmSubGuess:'Un joueur par jour, huit essais, des indices après chacun',
+  gmSubHl:'Qui a gagné le plus : joueurs et équipes', gmSubWq:'Une vraie finale et quatre équipes, trouve le champion', wqTitle:'Qui a gagné la finale', wqAsk:'Qui est devenu champion ?'});
+Object.assign(I18N.it, {gmLink:'Minigiochi', gmTitle:'Minigiochi', gmToday:'oggi', gmSubGuess:'Un giocatore al giorno, otto tentativi, indizi dopo ognuno',
+  gmSubHl:'Chi ha guadagnato di più: giocatori e team', gmSubWq:'Una vera finale e quattro team, trova il campione', wqTitle:'Chi ha vinto la finale', wqAsk:'Chi è diventato campione?'});
+Object.assign(I18N.pt, {gmLink:'Minijogos', gmTitle:'Minijogos', gmToday:'hoje', gmSubGuess:'Um jogador por dia, oito tentativas, dicas depois de cada uma',
+  gmSubHl:'Quem ganhou mais: jogadores e times', gmSubWq:'Uma final real e quatro times, ache o campeão', wqTitle:'Quem venceu a final', wqAsk:'Quem foi o campeão?'});
 // Плашка на главной: числа таблиц, рекорд и настоящая пара (обе с фото), у второго вопрос.
 function homeHlDraw(){
   const T=L(), set=(id, v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
