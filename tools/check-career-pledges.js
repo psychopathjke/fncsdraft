@@ -105,6 +105,8 @@ const BOOT = `
 
     /* ---- a content break ------------------------------------------------- */
     seed();
+    check('without an audience there is no break to take', ccHiatusHTML() === '');
+    CAREER.career.reach = CC_HIATUS_NEED;
     check('the tile offers three lengths', (ccHiatusHTML().match(/careerHiatusAsk/g) || []).length === CC_HIATUS_DAYS.length);
     const day0 = careerToday();
     careerHiatusAsk(30); yes();

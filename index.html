@@ -124670,7 +124670,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='9a59c4da';
+const CC_BUILD='a0a8db67';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
@@ -152761,11 +152761,11 @@ const CC_NEV=[
   {id:'mate', mate:true, opts:[{id:'talk', fx:{energy:-10, form:0.2}}, {id:'leave', fx:{}}, {id:'push', fx:{form:-0.2, rep:1}}]},
   {id:'spot', opts:[{id:'reply', fx:{rep:2, form:-0.1}}, {id:'quiet', fx:{}}, {id:'post', fx:{reach:60, rep:-1}}]},
   // Про интернет события нет: «упал интернет» уже есть среди событий свободного дня.
-  {id:'guest', opts:[{id:'go', fx:{reach:80, energy:-15}}, {id:'no', fx:{form:0.1}}]},
+  {id:'guest', ok:cr=>(cr.reach||0)>=200, opts:[{id:'go', fx:{reach:80, energy:-15}}, {id:'no', fx:{form:0.1}}]},
   {id:'sleep', opts:[{id:'coffee', fx:{energy:10, form:-0.1}}, {id:'nap', fx:{energy:-10, form:0.2}}, {id:'none', fx:{}}]},
   {id:'scrim', opts:[{id:'play', fx:{form:0.2, energy:-20}}, {id:'skip', fx:{}}]},
-  {id:'hate', opts:[{id:'answer', fx:{rep:-2, reach:40}}, {id:'ignore', fx:{}}, {id:'close', fx:{form:0.1, reach:-20}}]},
-  {id:'mouse', opts:[{id:'buy', fx:{money:-30, form:0.1}}, {id:'keep', fx:{form:-0.2}}]}];
+  {id:'hate', ok:cr=>(cr.log||[]).length>0 && (cr.reach||0)>=200, opts:[{id:'answer', fx:{rep:-2, reach:40}}, {id:'ignore', fx:{}}, {id:'close', fx:{form:0.1, reach:-20}}]},
+  {id:'mouse', ok:cr=>(cr.balance||0)>=30, opts:[{id:'buy', fx:{money:-30, form:0.1}}, {id:'keep', fx:{form:-0.2}}]}];
 function ccNevOn(){
   const cr=CAREER && CAREER.career;
   return !!cr && !cr.seasonOver && !ccMpOn() && !(typeof CC_FF!=='undefined' && CC_FF) && !(typeof MGR_SIM_MODE!=='undefined' && MGR_SIM_MODE);
@@ -152788,7 +152788,8 @@ function ccNevToday(){
   if(ns.wait>0) return null;
   ns.fired=true;
   const last=cr.nevLast||[], hasMate=(()=>{ try{ return careerMates().filter(Boolean).length>0; }catch(e){ return false; } })();
-  const pool=CC_NEV.filter(e=>last.indexOf(e.id)<0 && (!e.mate || hasMate));
+  // Событие должно иметь повод: хейтеры и гость приходят к тому, у кого есть аудитория, мышь покупает тот, у кого есть деньги.
+  const pool=CC_NEV.filter(e=>last.indexOf(e.id)<0 && (!e.mate || hasMate) && (!e.ok || e.ok(CAREER.career)));
   if(!pool.length) return null;
   const e=pool[Math.abs(ccHashStr('nev|'+day+'|'+((CAREER.player && CAREER.player.nick)||'')))%pool.length];
   cr.nev={day, id:e.id, pick:null};
@@ -153191,7 +153192,7 @@ function ccWordRowHTML(){
 
 /* ПАУЗА НА КОНТЕНТ. На 30, 60 или 90 дней турниры не играются, а аудитория со стримов и роликов растёт быстрее.
    Возвращение стоит формы: та же ржавчина, что после межсезонья (cr.rust). Досрочный выход тоже через неё. */
-const CC_HIATUS_DAYS=[30, 60, 90], CC_HIATUS_REACH=1.5;
+const CC_HIATUS_DAYS=[30, 60, 90], CC_HIATUS_REACH=1.5, CC_HIATUS_NEED=1000;   // без аудитории паузу брать не на что
 function ccHiatusOn(day){
   const h=CAREER && CAREER.career && CAREER.career.hiatus;
   return !!(h && (day||careerToday())<=h.until);
@@ -153216,6 +153217,7 @@ function ccHiatusTick(){ const h=CAREER.career.hiatus; if(h && careerToday()>h.u
 function ccHiatusHTML(){
   if(!CAREER || !CAREER.career || careerRetired() || ccMpOn() || (typeof ccRaceOn==='function' && ccRaceOn())) return '';
   const T=L(), h=CAREER.career.hiatus;
+  if(!ccHiatusOn() && (CAREER.career.reach||0)<CC_HIATUS_NEED) return '';
   if(ccHiatusOn()) return '<div class="ch-tile nb-hiatus on"><h4>'+esc(T.hiCap)+'</h4><p>'+esc(T.hiOn(ccDayLabel(h.until)))+'</p>'+
     '<button type="button" class="cc-chip" onclick="careerHiatusStop()">'+esc(T.hiStop)+'</button></div>';
   return '<div class="ch-tile nb-hiatus"><h4>'+esc(T.hiCap)+'</h4><p>'+esc(T.hiNote)+'</p><div class="nb-word-row">'+
