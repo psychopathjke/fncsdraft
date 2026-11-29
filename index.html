@@ -124845,7 +124845,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='41805c54';
+const CC_BUILD='bce5562e';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
@@ -180178,6 +180178,10 @@ function svOnShow(id){
 
 /* ЧТО НОВОГО. Список правится вместе с выкладкой: верхняя запись самая свежая. */
 const SV_LOG=[
+  {id:'2911b', d:'29.11', ru:['Карьера: «Назад во времени», можно вернуться на любую неделю сезона', 'Перемотка встаёт перед гранд-финалом, ЛАНом и Глобалами, после неё можно вернуться к дню старта',
+      'Мини-игры: рекорды игроков, на каждой плитке три лучших ника', 'Менеджер: стиль игры спрашивается один раз на этап', 'В наградах у кубков FNCS прошлых лет арт их сезона и режим'],
+    en:['Career: Back in time, return to any week of the season', 'Fast-forward stops before a grand final, a LAN and Globals, and you can go back to the day it started',
+      'Minigames: player records, the top three names on every tile', 'Manager: the play style is asked once per stage', 'Awards show the season art and mode for FNCS cups of past years']},
   {id:'2911', d:'29.11', ru:['Карьера: режим вечера «Ключевые игры»: руками первая игра и две последние', 'Перемотка сама встаёт, когда пришло предложение клуба, спонсор или напарник недоволен',
       'Первые шаги и место в истории по призовым', 'Менеджер: профиль и навыки, обмен игроками, аренда с выкупом, предконтракт', 'Менеджер: упражнения недели, истории в почте, цель сезона, рекорды и легенды клуба', 'Сообщить о баге можно кнопкой внизу любой страницы'],
     en:['Career: the Key games mode: you play the first game and the last two by hand', 'Fast-forward stops by itself on a club offer, a sponsor or an unhappy teammate',
@@ -180202,7 +180206,7 @@ const SV_LOG=[
   {id:'3010', d:'30.10', ru:['Вкладка «Профиль» со статистикой карьер и ачивками', 'Свой турнир: дата, режим, фонд и приглашённые'], en:['A Profile tab with career stats and achievements', 'Your own tournament: date, mode, prize pool and invites']}
 ];
 const SV_NEWS_KEY='fncsdraft_news_seen';
-const SV_REV='29.11d';   // метка выкладки: меняется, когда файл надо отдать под новым адресом
+const SV_REV='29.11h';   // метка выкладки: меняется, когда файл надо отдать под новым адресом
 function svNewsUnseen(){ try{ return localStorage.getItem(SV_NEWS_KEY)!==SV_LOG[0].id; }catch(e){ return false; } }
 function svModal(html, cls){
   svModalClose();
