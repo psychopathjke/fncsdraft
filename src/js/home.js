@@ -1169,7 +1169,7 @@ function homeHlDraw(){
   const box=document.getElementById('homeGames'); if(!box) return;
   const rg=document.getElementById('homeGmRegs'); if(rg) rg.innerHTML=gdBarHTML(false)+gmRegsHTML();
   box.innerHTML=gmGames().map(g=>'<button type="button" class="hmg-tile" onclick="'+g.fn+'">'+gmPreview(g.fn)+
-    '<b>'+esc(g.name)+'</b><small>'+(g.tag ? '<i>'+esc(g.tag)+'</i>' : '')+esc(g.rec)+'</small>'+mgTopHTML(g.key)+'</button>').join('');
+    '<b>'+esc(g.name)+'</b>'+mgTopHTML(g.key)+'<small>'+(g.tag ? '<i>'+esc(g.tag)+'</i>' : '')+esc(g.rec)+'</small></button>').join('');
   { let nb=document.getElementById('homeGmNick'); if(!nb){ nb=document.createElement('div'); nb.id='homeGmNick'; box.parentNode.insertBefore(nb, box.nextSibling); } nb.innerHTML=mgNickHTML(); }
   if(!MG_BOARD || !mgLoad._at || Date.now()-mgLoad._at>60000){ mgLoad._at=Date.now(); mgLoad(); }
 }

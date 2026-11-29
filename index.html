@@ -11433,7 +11433,7 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .bk-wk small{font-size:11px;color:#a9bbe3;white-space:nowrap;}
   .bk-wk:hover,.bk-wk:focus-visible{border-color:#ffdd00;outline:none;}
   /* Рекорды мини-игр: три ника на плитке и ник для таблицы. */
-  .mgl-top{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:6px;}
+  .mgl-top{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:2px;}
   .mgl-row{display:flex;align-items:center;gap:6px;font-size:11.5px;line-height:1.3;color:#c9d6f5;min-width:0;}
   .mgl-row i{font-style:normal;flex:0 0 auto;font-size:12px;}
   .mgl-row b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:#e6ecff;}
@@ -124845,7 +124845,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='bce5562e';
+const CC_BUILD='435ebb76';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
@@ -179831,7 +179831,7 @@ function homeHlDraw(){
   const box=document.getElementById('homeGames'); if(!box) return;
   const rg=document.getElementById('homeGmRegs'); if(rg) rg.innerHTML=gdBarHTML(false)+gmRegsHTML();
   box.innerHTML=gmGames().map(g=>'<button type="button" class="hmg-tile" onclick="'+g.fn+'">'+gmPreview(g.fn)+
-    '<b>'+esc(g.name)+'</b><small>'+(g.tag ? '<i>'+esc(g.tag)+'</i>' : '')+esc(g.rec)+'</small>'+mgTopHTML(g.key)+'</button>').join('');
+    '<b>'+esc(g.name)+'</b>'+mgTopHTML(g.key)+'<small>'+(g.tag ? '<i>'+esc(g.tag)+'</i>' : '')+esc(g.rec)+'</small></button>').join('');
   { let nb=document.getElementById('homeGmNick'); if(!nb){ nb=document.createElement('div'); nb.id='homeGmNick'; box.parentNode.insertBefore(nb, box.nextSibling); } nb.innerHTML=mgNickHTML(); }
   if(!MG_BOARD || !mgLoad._at || Date.now()-mgLoad._at>60000){ mgLoad._at=Date.now(); mgLoad(); }
 }
