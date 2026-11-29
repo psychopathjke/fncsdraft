@@ -7300,6 +7300,9 @@ Object.assign(I18N.ru, {
   ccSimKey:'Ключевые игры', ccSimKeyHint:'Руками играются первая игра и две последние. Остальные идут сами тем же броском, что у всей комнаты, и без показа.',
   ffHaltT:'Перемотка остановлена: нужно твоё решение', ffHaltGo:'Открыть',
   ffHaltClub:n=>'Клуб '+n+' прислал предложение.', ffHaltAgent:n=>'Агент '+n+' предлагает работать вместе.', ffHaltSponsor:n=>'Новый спонсор: '+n+'.',
+  bkBtn:'Назад во времени', bkHint:'Вернуть карьеру к одному из снимков последних недель', bkH:'Назад во времени', bkClose:'Закрыть',
+  bkNote:'Снимок карьеры делается раз в неделю и перед каждой перемоткой. Всё, что было после выбранного дня, пропадёт.',
+  bkRow:(o, m, d, ago)=>'рейтинг '+o+' · '+m+(d ? ' · Д'+d : '')+' · '+ago+' дн. назад', bkAsk:d=>'Вернуть карьеру на '+d+'? Всё, что было после, пропадёт.',
   ffHaltBig:n=>'Сегодня '+n+'. Такой вечер перемотка сама не играет: сыграй его или нажми перемотку ещё раз.',
   ffHaltMate:n=>n+' недоволен. Поговори с ним или ищи замену.',
   stCap:'Первые шаги', stNext:'Дальше', stRew:n=>'Награда: +'+n+' к репутации.', stNews:t=>'Первые шаги: '+t,
@@ -7327,6 +7330,9 @@ Object.assign(I18N.en, {
   ccSimKey:'Key games', ccSimKeyHint:'You play the first game and the last two by hand. The rest run on the same roll as the whole lobby and are not shown.',
   ffHaltT:'Fast-forward stopped: your call is needed', ffHaltGo:'Open',
   ffHaltClub:n=>n+' sent you an offer.', ffHaltAgent:n=>'Agent '+n+' wants to work with you.', ffHaltSponsor:n=>'New sponsor: '+n+'.',
+  bkBtn:'Back in time', bkHint:'Return the career to one of the snapshots of recent weeks', bkH:'Back in time', bkClose:'Close',
+  bkNote:'A snapshot is taken once a week and before every fast-forward. Everything after the chosen day is lost.',
+  bkRow:(o, m, d, ago)=>'rating '+o+' · '+m+(d ? ' · D'+d : '')+' · '+ago+' days ago', bkAsk:d=>'Return the career to '+d+'? Everything after it is lost.',
   ffHaltBig:n=>'Today is '+n+'. Fast-forward does not play a night like this by itself: play it or press fast-forward again.',
   ffHaltMate:n=>n+' is unhappy. Talk to them or look for a replacement.',
   stCap:'First steps', stNext:'Next', stRew:n=>'Reward: +'+n+' reputation.', stNews:t=>'First steps: '+t,
@@ -7349,7 +7355,7 @@ Object.assign(I18N.en, {
   hiStop:'Come back now', hiStopAsk:'Return to tournaments now? Form drops the same way as after a full break.',
   hiNews:d=>'Taking a content break: '+d+' days without tournaments', hiBack:d=>'Back to tournaments after '+d+' days of content', hiBackEarly:d=>'Back early: '+d+' days of content',
   lfWhyHiatus:'Content break: tournaments go on without you'});
-['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) Object.keys(I18N.en).filter(k=>/^(ccSimKey|ffHalt|st[A-Z_]|hs[A-Z]|vw[A-Z]|wd[A-Z_]|hi[A-Z]|lfWhyHiatus)/.test(k)).forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });
+['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) Object.keys(I18N.en).filter(k=>/^(bk[A-Z]|ccSimKey|ffHalt|st[A-Z_]|hs[A-Z]|vw[A-Z]|wd[A-Z_]|hi[A-Z]|lfWhyHiatus)/.test(k)).forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });
 
 /* ПРОСМОТР В СОСТАВ, ИСТОРИИ ИЗ НЕСКОЛЬКИХ ШАГОВ, НАСЛЕДИЕ ПРОШЛЫХ КАРЬЕР.
    Решения игрок принимает на плитке в Центре (над составами). Только одиночная карьера. Числа подобраны, не замерены. */

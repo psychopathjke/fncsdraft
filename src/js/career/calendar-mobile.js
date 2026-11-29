@@ -78,7 +78,52 @@ function ccFfBigNight(nx){
 }
 // Снимок карьеры перед перемоткой с кнопок: после неё можно вернуться ровно сюда кнопкой «Переиграть».
 function ccFfUndoSnap(){
+  try{ ccBackSnap(true); }catch(e){}
   try{ if(!ccUndoOk() || ccUndoShared()) return; const key=ccUndoKey(); if(CC_LZ_Q[key]) delete CC_LZ_Q[key]; localStorage.removeItem(key); ccUndoSnap(); }catch(e){}
+}
+/* НАЗАД ВО ВРЕМЕНИ. Снимок карьеры раз в неделю (при отрисовке хаба) и перед каждой перемоткой с кнопок, последние
+   CC_BACK_KEEP штук: это около полутора месяцев игры. Снимки в IndexedDB (ключ слота + _back_ + день), список в localStorage.
+   Только одиночная карьера: в команде и гонке день общий. */
+const CC_BACK_KEEP=7, CC_BACK_GAP=7;
+let CC_BACK_LAST=null;   // запись последнего снимка: её дожидаются пробы
+function ccBackOk(){ return !!(CAREER && CAREER.career) && ccUndoOk() && !ccUndoShared() && typeof indexedDB!=='undefined'; }
+function ccBackKey(){ return LS_SLOT(ccSlotMine())+'_back'; }
+function ccBackList(){ try{ const a=JSON.parse(localStorage.getItem(ccBackKey())||'[]'); return Array.isArray(a) ? a.filter(x=>x && x.day) : []; }catch(e){ return []; } }
+function ccBackSnap(force){
+  if(!ccBackOk() || (typeof CC_FF!=='undefined' && CC_FF) || (typeof CAREER_RUN!=='undefined' && CAREER_RUN)) return false;
+  const cr=CAREER.career, day=careerToday(), list=ccBackList();
+  if(list.some(x=>x.day===day)) return false;
+  const last=list[list.length-1];
+  if(!force && last && Math.abs(ccDaysBetween(last.day, day))<CC_BACK_GAP && last.season===cr.season) return false;
+  const pl=CAREER.player||{}, row={day:day, season:cr.season, ovr:Math.round(pl.ovrExact!=null ? pl.ovrExact : (pl.ovr||0)), earn:Math.round(cr.earnings||0), div:cr.division||null, at:Date.now()};
+  const key=ccBackKey()+'_'+day;
+  CC_BACK_LAST=ccIdbPut(key, JSON.stringify(CAREER)).then(()=>{
+    const now=ccBackList().filter(x=>x.day!==day); now.push(row); now.sort((a,b)=>a.at-b.at);
+    while(now.length>CC_BACK_KEEP){ const old=now.shift(); try{ ccIdbDel(ccBackKey()+'_'+old.day); }catch(e){} }
+    try{ localStorage.setItem(ccBackKey(), JSON.stringify(now)); }catch(e){}
+  }, ()=>{});
+  return true;
+}
+function ccBackBtnHTML(){
+  if(!ccBackOk()) return '';
+  const n=ccBackList().filter(x=>x.day<careerToday()).length; if(!n) return '';
+  return '<button class="ch-ffbtn" onclick="ccBackOpen()" title="'+esc(L().bkHint)+'"><i>&#9200;</i>'+esc(L().bkBtn)+'</button>';
+}
+function ccBackOpen(){
+  const T=L(), list=ccBackList().filter(x=>x.day<careerToday()).sort((a,b)=>a.day<b.day ? 1 : -1);
+  if(!list.length || typeof svModal!=='function') return;
+  svModal('<h3>'+esc(T.bkH)+'</h3><p class="sv-note">'+esc(T.bkNote)+'</p><div class="bk-list">'+
+    list.map(x=>'<button type="button" class="wg-opp bk-row" onclick="ccBackAsk(\''+esc(x.day)+'\')"><b>'+esc(ccDayLabel(x.day))+' '+esc(String(x.day).slice(0,4))+'</b>'+
+      '<em>'+esc(T.bkRow(x.ovr, ccMoney(x.earn), x.div, ccDaysBetween(x.day, careerToday())))+'</em></button>').join('')+'</div>'+
+    '<button type="button" class="hero-btn hero-btn-alt" onclick="svModalClose()">'+esc(T.bkClose)+'</button>');
+}
+function ccBackAsk(day){
+  const x=ccBackList().find(r=>r.day===day); if(!x) return;
+  try{ svModalClose(); }catch(e){}
+  ccAsk(L().bkAsk(ccDayLabel(day)+' '+String(day).slice(0,4)), ()=>ccBackGo(day));
+}
+function ccBackGo(day){
+  ccIdbGet(ccBackKey()+'_'+day).then(d=>{ if(d) ccUndoRestore({day:day, data:d}); }, ()=>{});
 }
 function ccFfHaltGo(dm, tab){
   ccFfClose();
@@ -494,7 +539,7 @@ function careerFfButtonsHTML(){
     esc(shared ? L().ccMpFfHint : L().ccFfHint)+'"><i>'+CC_BTN_ICON.ff+'</i>'+label+'</button>';
   return '<div class="ch-ffwrap"><span class="ch-ffcap">'+L().ccFfCap+'</span>'+
     (shared ? ccMpFfOfferHTML() : '')+(ccUndoShared() ? ccUndoOfferHTML() : '')+
-    '<div class="ch-ff">'+btn('CC_FF_WEEK', L().ccFfWeek)+btn('CC_FF_MONTH', L().ccFfMonth)+(ccUndoShared() && CC_MP_UNDO.mine ? '' : ccUndoBtnHTML())+
+    '<div class="ch-ff">'+btn('CC_FF_WEEK', L().ccFfWeek)+btn('CC_FF_MONTH', L().ccFfMonth)+(ccUndoShared() && CC_MP_UNDO.mine ? '' : ccUndoBtnHTML())+ccBackBtnHTML()+
     '</div>'+(shared ? '<div class="ch-ffnote"><i>&#128101;</i><span>'+esc(L().ccMpFfHint)+'</span></div>' : '')+'</div>';
 }
 // The best rating a day's energy can buy, by the same weighting the card is

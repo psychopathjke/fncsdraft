@@ -10901,3 +10901,5 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
     .sv-link.sv-top{min-height:36px;}
   }
   .cc-ffo-go.cc-ffo-undo{background:rgba(255,255,255,.08);color:#e6ecff;border:1px solid rgba(228,235,247,.3);box-shadow:none;margin-left:8px;}
+  .bk-list{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto;}
+  .bk-list .bk-row{width:100%;cursor:pointer;font:inherit;color:#e6ecff;text-align:left;}
