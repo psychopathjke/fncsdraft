@@ -10873,8 +10873,10 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   #screen-career-hub .ch-sim{flex-wrap:wrap;gap:6px;max-width:100%;}
   #screen-career-hub .ch-simbtn{flex:1 1 30%;padding:8px 6px;letter-spacing:.02em;white-space:normal;text-align:center;line-height:1.2;}
   .sv-link.sv-top{min-height:32px;padding:5px 12px;white-space:nowrap;}
-  /* Цвет кнопок: новости жёлтые, баг красный, как у соседних кнопок шапки. */
-  .sv-link.sv-news{background:rgba(255,221,0,.14);border-color:rgba(255,221,0,.7);color:#ffdd00;}
-  .sv-link.sv-news:hover{background:#ffdd00;color:#111;border-color:#ffdd00;}
-  .sv-link.sv-bug{background:rgba(255,77,109,.14);border-color:rgba(255,77,109,.7);color:#ff9bb0;}
-  .sv-link.sv-bug:hover{background:#ff4d6d;color:#fff;border-color:#ff4d6d;}
+  /* Кнопки в цветах Fortnite: синяя (редкая) у новостей, фиолетовая (эпик) у бага. Жёлтая остаётся за «играть». */
+  .sv-link.sv-news,.sv-link.sv-bug{font-family:var(--font-display);font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;border:0;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35);}
+  .sv-link.sv-news{background:linear-gradient(180deg,#45c2ff 0%,#1479ea 100%);box-shadow:0 3px 0 #0b4fa3;}
+  .sv-link.sv-bug{background:linear-gradient(180deg,#c869ff 0%,#7b2fd9 100%);box-shadow:0 3px 0 #4f1a94;}
+  .sv-link.sv-news:hover,.sv-link.sv-bug:hover{filter:brightness(1.12);color:#fff;}
+  .sv-link.sv-news:active,.sv-link.sv-bug:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.4);}
+  .sv-link.sv-news.dot::after{background:#ffdd00;box-shadow:0 0 0 2px #0b4fa3;top:-3px;right:-3px;}
