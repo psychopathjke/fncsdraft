@@ -11443,6 +11443,9 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .mgl-nick .sv-inp{flex:1 1 180px;width:auto;}
   .mgl-nick-ch{min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid rgba(228,235,247,.3);background:none;color:#e6ecff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;}
   .mgl-nick-bad{flex:1 1 100%;color:#ff9b9b;}
+
+.cc-mate-over{margin-bottom:10px}
+.cc-mate-over-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 /*@@PART shell.html@@*/
 </style>
 <!-- ?v= — это НЕ украшение, это починка того, что он поймал 24 августа.
@@ -124856,7 +124859,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='7cab4f1c';
+const CC_BUILD='940bb35e';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
@@ -130787,6 +130790,7 @@ function careerCentreHTML(card, a){
   </div>`;
   let awayIn=false;   // выезд уже нарисован внутри карточки вечера
   const lbPlay=`<div class="ch-col-play cc-lb-playcol">
+      ${ccMateOverHTML()}
       ${typeof ccRosterSoonHTML==='function' ? ccRosterSoonHTML() : ''}
       ${typeof ccMapPickHTML==='function' ? ccMapPickHTML() : ''}
       ${careerMpTileHTML()}
@@ -162991,17 +162995,26 @@ function careerMatesOver(){
 function careerMateChoose(at){
   const list=((CAREER && CAREER.partners) || []).filter(Boolean);
   if(at<0 || at>=list.length) return false;
-  const keep=[list[at]];
-  const season=careerFncsSeason(careerToday());
-  list.forEach(function(pr, i){
-    if(i===at) return;
-    const c=ccMateCardOf(pr);
-    if(c) careerNews('bad', 'ccNewsDuoSplit', [ccHandle(c.handle), season?season.id:'']);
-  });
-  CAREER.partners=keep;
+  // Выбор записывается первым: сбой в новости или отрисовке не должен оставлять игрока у закрытых турниров.
+  CAREER.partners=[list[at]];
+  try{
+    const season=careerFncsSeason(careerToday());
+    list.forEach(function(pr, i){
+      if(i===at) return;
+      const c=ccMateCardOf(pr);
+      if(c) careerNews('bad', 'ccNewsDuoSplit', [ccHandle(c.handle), season?season.id:'']);
+    });
+  }catch(e){}
   careerSave();
-  careerRenderHub(CH_TAB||'me');
+  try{ careerRenderHub(CH_TAB||'me'); }catch(e){ try{ careerRenderHub('centre'); }catch(e2){} }
   return true;
+}
+// Тот же выбор прямо в Центре, рядом с замком «вас трое»: раньше кнопки были только во вкладке «Я».
+function ccMateOverHTML(){
+  if(!CAREER || CAREER._mgr || ccMpOn() || careerMatesOver()<=0) return '';
+  const all=(CAREER.partners||[]).filter(Boolean);
+  return `<div class="ch-tile cc-mate-over"><div class="ch-hint">${esc(L().ccMateOver)}</div><div class="cc-mate-over-btns">${
+    all.map((pr, i)=>{ const c=ccMateCardOf(pr); return `<button class="ch-sign" onclick="careerMateChoose(${i})">${esc(L().ccMateKeep)}${c ? ' @'+esc(ccHandle(c.handle)) : ''}</button>`; }).join('')}</div></div>`;
 }
 function careerNoMate(kind){
   /* Кап другого формата, чем сезон (Daily Duos Cup в трио- или сквад-год), считает

@@ -1011,17 +1011,26 @@ function careerMatesOver(){
 function careerMateChoose(at){
   const list=((CAREER && CAREER.partners) || []).filter(Boolean);
   if(at<0 || at>=list.length) return false;
-  const keep=[list[at]];
-  const season=careerFncsSeason(careerToday());
-  list.forEach(function(pr, i){
-    if(i===at) return;
-    const c=ccMateCardOf(pr);
-    if(c) careerNews('bad', 'ccNewsDuoSplit', [ccHandle(c.handle), season?season.id:'']);
-  });
-  CAREER.partners=keep;
+  // Выбор записывается первым: сбой в новости или отрисовке не должен оставлять игрока у закрытых турниров.
+  CAREER.partners=[list[at]];
+  try{
+    const season=careerFncsSeason(careerToday());
+    list.forEach(function(pr, i){
+      if(i===at) return;
+      const c=ccMateCardOf(pr);
+      if(c) careerNews('bad', 'ccNewsDuoSplit', [ccHandle(c.handle), season?season.id:'']);
+    });
+  }catch(e){}
   careerSave();
-  careerRenderHub(CH_TAB||'me');
+  try{ careerRenderHub(CH_TAB||'me'); }catch(e){ try{ careerRenderHub('centre'); }catch(e2){} }
   return true;
+}
+// Тот же выбор прямо в Центре, рядом с замком «вас трое»: раньше кнопки были только во вкладке «Я».
+function ccMateOverHTML(){
+  if(!CAREER || CAREER._mgr || ccMpOn() || careerMatesOver()<=0) return '';
+  const all=(CAREER.partners||[]).filter(Boolean);
+  return `<div class="ch-tile cc-mate-over"><div class="ch-hint">${esc(L().ccMateOver)}</div><div class="cc-mate-over-btns">${
+    all.map((pr, i)=>{ const c=ccMateCardOf(pr); return `<button class="ch-sign" onclick="careerMateChoose(${i})">${esc(L().ccMateKeep)}${c ? ' @'+esc(ccHandle(c.handle)) : ''}</button>`; }).join('')}</div></div>`;
 }
 function careerNoMate(kind){
   /* Кап другого формата, чем сезон (Daily Duos Cup в трио- или сквад-год), считает

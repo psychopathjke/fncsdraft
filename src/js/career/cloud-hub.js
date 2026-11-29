@@ -2449,6 +2449,7 @@ function careerCentreHTML(card, a){
   </div>`;
   let awayIn=false;   // выезд уже нарисован внутри карточки вечера
   const lbPlay=`<div class="ch-col-play cc-lb-playcol">
+      ${ccMateOverHTML()}
       ${typeof ccRosterSoonHTML==='function' ? ccRosterSoonHTML() : ''}
       ${typeof ccMapPickHTML==='function' ? ccMapPickHTML() : ''}
       ${careerMpTileHTML()}
