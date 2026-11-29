@@ -3008,10 +3008,13 @@ function ccSquadListHTML(){
   const mp=(typeof ccMpOn==='function' && ccMpOn());
   const av=c=>{ let f=''; try{ f=c ? (photoURL(c)||'') : ''; }catch(e){} const fb=String((c && c.handle)||'?').slice(0, 2).toUpperCase();
     return '<span class="csq-av">'+(f ? '<img src="'+esc(f)+'" alt="" loading="lazy" onerror="this.remove()">' : esc(fb))+'</span>'; };
+  // Флаг в ячейке одной ширины, и у себя тоже: ники стоят в одну линию.
+  const fl=c=>{ let h=''; try{ h=(typeof flagFor==='function' ? flagFor(c) : '')||''; }catch(e){} return '<i class="csq-f">'+h+'</i>'; };
+  const myFl=(()=>{ let h=''; try{ h=(typeof flagFor==='function' ? flagFor(card) : '')||''; if(!h && CAREER.player.country && typeof flagImg==='function') h=flagImg(CAREER.player.country, 13); }catch(e){} return '<i class="csq-f">'+h+'</i>'; })();
   const roleNow=ccRoleNow(), roleCan=ccRoleSwapCan();
   const meOvr=Math.round(typeof ccMyShownOvr==='function' ? ccMyShownOvr() : (CAREER.player.ovr||0));
   const rows=[];
-  rows.push('<div class="csq-row csq-me">'+av(card)+'<b class="csq-n">'+esc(CAREER.player.nick||'')+'</b><em class="csq-o">'+meOvr+'</em>'+
+  rows.push('<div class="csq-row csq-me">'+av(card)+'<b class="csq-n">'+myFl+'<span>'+esc(CAREER.player.nick||'')+'</span></b><em class="csq-o">'+meOvr+'</em>'+
     '<span class="csq-r">'+esc(roleNow ? (T[roleNow]||'') : '')+'</span><span class="csq-m">'+esc(T.sqYou)+'</span>'+
     '<span class="csq-a">'+(roleNow ? '<button class="ch-swap"'+(roleCan.ok ? '' : ' disabled title="'+esc(roleCan.why==='cool' ? T.ccRoleCool(roleCan.days) : roleCan.why==='two' ? T.ccRoleLockedTwo : T.ccRoleLockedNone)+'"')+' onclick="careerRoleSwap()">'+esc(T.ccRoleSwapTo(T[ccRoleOther(roleNow)]))+'</button>' : '')+(mates.length ? '<i class="csq-kick-gap"></i>' : '')+'</span></div>');
   for(let i=0; i<seats; i++){
@@ -3020,7 +3023,7 @@ function ccSquadListHTML(){
       '<span class="csq-a"><button class="ch-swap" onclick="ccDuoFindOpen('+i+')">'+esc(ccSay('ccFindDuo'))+'</button>'+(mates.length ? '<i class="csq-kick-gap"></i>' : '')+'</span></div>'); continue; }
     const a=attrsFor(m)||{}, pat=rec && rec.patience!=null ? rec.patience : CAREER_PATIENCE_START;
     const peer=i===0 && mp && typeof MP!=='undefined' && MP.peer;
-    rows.push('<div class="csq-row">'+av(m)+'<b class="csq-n">'+(typeof flagFor==='function' ? flagFor(m) : '')+esc(m.handle)+'</b><em class="csq-o">'+(a.ovr||'')+'</em>'+
+    rows.push('<div class="csq-row">'+av(m)+'<b class="csq-n">'+fl(m)+'<span>'+esc(m.handle)+'</span></b><em class="csq-o">'+(a.ovr||'')+'</em>'+
       '<span class="csq-r">'+esc(T[a.roleKey]||'')+'</span><span class="csq-m">'+esc(T[careerMoodKey(pat)]||'')+ccVowBtnHTML(i, rec)+'</span>'+
       '<span class="csq-a">'+(peer ? '' : '<button class="ch-swap" onclick="ccDuoFindOpen('+i+')">'+esc(ccSay('ccMateReplace'))+'</button>'+
         '<button class="ch-kick csq-kick" title="'+esc(T.ccMateKick)+'" aria-label="'+esc(T.ccMateKick)+'" onclick="careerMateKickAsk('+i+')">×</button>')+'</span></div>');

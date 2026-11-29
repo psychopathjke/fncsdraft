@@ -10587,6 +10587,12 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   #screen-career-hub .csq-av img{width:100%;height:100%;object-fit:cover;}
   #screen-career-hub .csq-plus{font-size:22px;color:#ffdd00;border:1px dashed rgba(255,221,0,.5);background:none;}
   #screen-career-hub .csq-n{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+  #screen-career-hub .csq-n{padding-left:10px;}
+  #screen-career-hub .csq-f{flex:0 0 22px;width:22px;display:flex;align-items:center;justify-content:center;font-style:normal;}
+  #screen-career-hub .csq-f img{margin:0;display:block;}
+  #screen-career-hub .csq-n > span{overflow:hidden;text-overflow:ellipsis;}
+  #screen-career-hub .csq-m{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;}
+  #screen-career-hub .csq-m .nb-vow{margin-top:0;}
   #screen-career-hub .csq-o{font-style:normal;font-weight:900;color:#ffdd00;font-size:17px;}
   #screen-career-hub .csq-r,#screen-career-hub .csq-m{font-size:12.5px;opacity:.8;}
   #screen-career-hub .csq-a{display:flex;gap:6px;justify-content:flex-end;align-items:center;}
