@@ -191,6 +191,17 @@ function ccDebugCash(host){
    к списку карьер с объяснением, а не к созданию. */
 let CC_LOAD_BAD=null;
 function careerLoad(){
+  /* Та же карьера уже открыта в этой вкладке: сперва дописать её в сейв, потом читать. Перемотка пишет сейв раз в
+     CC_FF_SAVE_DAYS дней, и перечитывание посреди неё (вкладки, «Профиль», возврат в хаб) откатывало игрока на эти
+     дни (игрок 29.11, ПК, соло: «teleports me back in time so i lose my progress»). */
+  try{
+    // Только посреди перемотки: вне её сейв пишется на каждое изменение, а чужая запись в слот (возврат дня,
+    // облако, новая карьера) должна читаться как есть, а не затираться тем, что в памяти.
+    if(typeof CC_FF!=='undefined' && CC_FF && CAREER && CAREER.career && !CAREER._mgr && CC_SLOT_TAB===ccSlotMine() && !ccSaveStale()){
+      CC_FF.savedOn=null;
+      careerSave();
+    }
+  }catch(e){}
   CC_SLOT_TAB=ccSlotMine();   // слот этой вкладки — с первой загрузки
   CC_LOAD_BAD=null;
   let raw=null;
@@ -357,7 +368,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='435ebb76';
+const CC_BUILD='7cab4f1c';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
