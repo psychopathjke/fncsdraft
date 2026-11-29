@@ -2476,7 +2476,13 @@ function careerRetiredHTML(){
     <div class="cc-over-act"><button class="ch-play" onclick="careerWipe()">${L().ccNewCareer}</button></div>
   </div></div>`;
 }
-function careerToCoach(){ try{ careerSave(); }catch(e){} show('screen-mode'); mgrStart(); }
+// В менеджеры уходят с именем и репутацией: их читает профиль менеджера при создании нового клуба (mgrMe).
+function ccCoachCarry(){
+  const cr=CAREER.career, t=careerTrophies();
+  const rep=30+Math.round(careerRep()/2)+Math.min(20, (t.majors||0)*6+(t.lans||0)*3)+Math.min(15, Math.round(Math.log10(Math.max(1, cr.earnings||0))*2));
+  return {name:String(CAREER.player.nick||''), rep:Math.max(20, Math.min(80, rep)), earned:cr.earnings||0, majors:t.majors||0, money:Math.round(Math.max(0, Math.min(50000, (cr.balance||0)*0.1)))};
+}
+function careerToCoach(){ try{ careerSave(); }catch(e){} try{ window.MGR_FROM_CAREER=ccCoachCarry(); }catch(e){} show('screen-mode'); mgrStart(); }
 /* Thirty, on the user's call, and it is the scene's own number rather than a
    curve's: FNCS is played by teenagers and won by them, and a competitor who
    is still in it at thirty has had a long career by this game's standards. It

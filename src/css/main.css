@@ -10790,3 +10790,29 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .nb-word-row .cc-chip{min-height:40px;}
   .nb-hiatus p{margin:0 0 8px;font-size:13px;line-height:1.45;color:#c9d6f5;}
   .nb-hiatus.on{border-color:rgba(255,221,0,.45);}
+  /* Менеджер: профиль, навыки, рекорды, сравнение, обмен в переговорах. */
+  .mgc-name{display:flex;gap:8px;margin:0 0 10px;}
+  .mgc-name .hg-go{flex:0 0 auto;width:auto;}
+  .mgc-inp{flex:1 1 auto;width:100%;min-width:0;min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid #2c3f86;background:#111c47;color:#fff;font:inherit;font-weight:700;}
+  .mgc-skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;}
+  .mgc-skill{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(228,235,247,.12);}
+  .mgc-skill b{font-size:14px;color:#fff;}
+  .mgc-skill small{font-size:12px;line-height:1.4;color:#a9bbe3;}
+  .mgc-skill em{font-style:normal;font-size:12px;font-weight:800;color:#8be0a8;}
+  .mgc-skill .hg-go{align-self:flex-start;min-height:36px;}
+  .mg-list li.mgc-you{color:#ffdd00;font-weight:800;}
+  .mg-list.mgc-rec li span{min-width:250px;}
+  .mgt-star.mgc-cmp{color:#cfe;font-size:18px;min-width:36px;min-height:36px;}
+  .mgt-star.mgc-cmp.on{color:#ffdd00;}
+  .mgc-tag{font-style:normal;font-size:11px;font-weight:800;color:#ffdd00;white-space:nowrap;}
+  .mgc-heads{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 8px;}
+  .mgc-head{display:flex;align-items:center;gap:8px;min-width:0;}
+  .mgc-head:last-child{flex-direction:row-reverse;text-align:right;}
+  .mgc-head b{font-size:15px;color:#fff;overflow-wrap:anywhere;}
+  .mgc-row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:7px 0;border-top:1px solid rgba(228,235,247,.12);}
+  .mgc-row em{font-style:normal;font-size:11px;font-weight:800;color:#a9bbe3;text-align:center;}
+  .mgc-row b{font-size:14px;color:#e6ecff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+  .mgc-row b:last-child{text-align:right;}
+  .mgc-row b.win{color:#8be0a8;}
+  .mg-seg.mgc-swap{flex-wrap:wrap;gap:6px;}
+  @media(max-width:600px){ .mg-list.mgc-rec li span{min-width:0;display:block;} }

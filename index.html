@@ -11311,6 +11311,32 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .nb-word-row .cc-chip{min-height:40px;}
   .nb-hiatus p{margin:0 0 8px;font-size:13px;line-height:1.45;color:#c9d6f5;}
   .nb-hiatus.on{border-color:rgba(255,221,0,.45);}
+  /* Менеджер: профиль, навыки, рекорды, сравнение, обмен в переговорах. */
+  .mgc-name{display:flex;gap:8px;margin:0 0 10px;}
+  .mgc-name .hg-go{flex:0 0 auto;width:auto;}
+  .mgc-inp{flex:1 1 auto;width:100%;min-width:0;min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid #2c3f86;background:#111c47;color:#fff;font:inherit;font-weight:700;}
+  .mgc-skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;}
+  .mgc-skill{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(228,235,247,.12);}
+  .mgc-skill b{font-size:14px;color:#fff;}
+  .mgc-skill small{font-size:12px;line-height:1.4;color:#a9bbe3;}
+  .mgc-skill em{font-style:normal;font-size:12px;font-weight:800;color:#8be0a8;}
+  .mgc-skill .hg-go{align-self:flex-start;min-height:36px;}
+  .mg-list li.mgc-you{color:#ffdd00;font-weight:800;}
+  .mg-list.mgc-rec li span{min-width:250px;}
+  .mgt-star.mgc-cmp{color:#cfe;font-size:18px;min-width:36px;min-height:36px;}
+  .mgt-star.mgc-cmp.on{color:#ffdd00;}
+  .mgc-tag{font-style:normal;font-size:11px;font-weight:800;color:#ffdd00;white-space:nowrap;}
+  .mgc-heads{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 8px;}
+  .mgc-head{display:flex;align-items:center;gap:8px;min-width:0;}
+  .mgc-head:last-child{flex-direction:row-reverse;text-align:right;}
+  .mgc-head b{font-size:15px;color:#fff;overflow-wrap:anywhere;}
+  .mgc-row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:7px 0;border-top:1px solid rgba(228,235,247,.12);}
+  .mgc-row em{font-style:normal;font-size:11px;font-weight:800;color:#a9bbe3;text-align:center;}
+  .mgc-row b{font-size:14px;color:#e6ecff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+  .mgc-row b:last-child{text-align:right;}
+  .mgc-row b.win{color:#8be0a8;}
+  .mg-seg.mgc-swap{flex-wrap:wrap;gap:6px;}
+  @media(max-width:600px){ .mg-list.mgc-rec li span{min-width:0;display:block;} }
 /*@@PART shell.html@@*/
 </style>
 <!-- ?v= — это НЕ украшение, это починка того, что он поймал 24 августа.
@@ -124628,7 +124654,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='37642e4e';
+const CC_BUILD='f2aee957';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
@@ -163988,7 +164014,13 @@ function careerRetiredHTML(){
     <div class="cc-over-act"><button class="ch-play" onclick="careerWipe()">${L().ccNewCareer}</button></div>
   </div></div>`;
 }
-function careerToCoach(){ try{ careerSave(); }catch(e){} show('screen-mode'); mgrStart(); }
+// В менеджеры уходят с именем и репутацией: их читает профиль менеджера при создании нового клуба (mgrMe).
+function ccCoachCarry(){
+  const cr=CAREER.career, t=careerTrophies();
+  const rep=30+Math.round(careerRep()/2)+Math.min(20, (t.majors||0)*6+(t.lans||0)*3)+Math.min(15, Math.round(Math.log10(Math.max(1, cr.earnings||0))*2));
+  return {name:String(CAREER.player.nick||''), rep:Math.max(20, Math.min(80, rep)), earned:cr.earnings||0, majors:t.majors||0, money:Math.round(Math.max(0, Math.min(50000, (cr.balance||0)*0.1)))};
+}
+function careerToCoach(){ try{ careerSave(); }catch(e){} try{ window.MGR_FROM_CAREER=ccCoachCarry(); }catch(e){} show('screen-mode'); mgrStart(); }
 /* Thirty, on the user's call, and it is the scene's own number rather than a
    curve's: FNCS is played by teenagers and won by them, and a competitor who
    is still in it at thirty has had a long career by this game's standards. It
@@ -179995,7 +180027,7 @@ function mgrTake(i){
   mgrRivalsInit();
   if(MGR_NEW_CH && mgrChallengesFor(c.avg).includes(MGR_NEW_CH)) MGR.challenge={id:MGR_NEW_CH, cash0:MGR.club.cash, year:MGR.year};
   if(MGR_CARRY){
-    MGR.history=MGR_CARRY.history||[]; MGR.trophies=MGR_CARRY.trophies||[];
+    MGR.history=MGR_CARRY.history||[]; MGR.trophies=MGR_CARRY.trophies||[]; if(MGR_CARRY.me) MGR.me=MGR_CARRY.me;
     if(MGR_CARRY.day>CAREER.career.day && MGR_CARRY.day<=ccYearTo()){ CAREER.career.day=MGR_CARRY.day; MGR.season0=MGR_CARRY.day; MGR.club.paidMonth=MGR_CARRY.day.slice(0, 7); MGR.fncsCal=(MGR.fncsCal||[]).filter(d=>d>MGR_CARRY.day); }
     MGR_CARRY=null;
   } else if(MGR_NEW_START) mgrApplyStart(MGR_NEW_START);
@@ -180054,7 +180086,7 @@ function mgrCreateOwn(o){
   mgrRivalsInit();
   // После увольнения — тот же перенос, что у настоящего клуба (mgrTake): история, шкаф и день.
   if(MGR_CARRY){
-    MGR.history=MGR_CARRY.history||[]; MGR.trophies=MGR_CARRY.trophies||[];
+    MGR.history=MGR_CARRY.history||[]; MGR.trophies=MGR_CARRY.trophies||[]; if(MGR_CARRY.me) MGR.me=MGR_CARRY.me;
     if(MGR_CARRY.day>CAREER.career.day && MGR_CARRY.day<=ccYearTo()){ CAREER.career.day=MGR_CARRY.day; MGR.season0=MGR_CARRY.day; MGR.club.paidMonth=MGR_CARRY.day.slice(0, 7); MGR.fncsCal=(MGR.fncsCal||[]).filter(d=>d>MGR_CARRY.day); }
     MGR_CARRY=null;
   } else if(MGR_NEW_START) mgrApplyStart(MGR_NEW_START);
@@ -180174,7 +180206,7 @@ function mgrDevelop(monthKey){
     const c=mgrCard(h); if(!c) return;
     const r=ccCardOvr(c)||70, rnd=careerRng(ccHashStr('mgrdev|'+h+'|'+monthKey))();
     // Академия растёт почти вдвое быстрее: тренируется каждый день, а не ездит по турнирам.
-    const p=((r<76 ? 0.6 : r<84 ? 0.4 : r<90 ? 0.2 : 0.06)+mgrMorale(h)*0.05)*(mgrInAcad(h) ? 1.6 : 1)*(mgrTrain()==='creative' ? 1.3 : 1)*(1+0.15*mgrCoachTierOf(h))*(1+0.1*mgrFac('house'))*(mgrFatigue()>80 ? 0.6 : 1)*(((MGR.plan||{})[hKey(h)]||{}).focus ? MGR_PLAN_FOCUS : 1)*(mgrOnLoan(h) ? MGR_LOAN_GROW : 1);
+    const p=((r<76 ? 0.6 : r<84 ? 0.4 : r<90 ? 0.2 : 0.06)+mgrMorale(h)*0.05)*(mgrInAcad(h) ? 1.6 : 1)*(mgrTrain()==='creative' ? 1.3 : 1)*(1+0.15*mgrCoachTierOf(h))*(1+0.1*mgrFac('house'))*(mgrFatigue()>80 ? 0.6 : 1)*(((MGR.plan||{})[hKey(h)]||{}).focus ? MGR_PLAN_FOCUS : 1)*(mgrOnLoan(h) ? MGR_LOAN_GROW : 1)*(mgrInAcad(h) ? 1+0.1*mgrSkill('youth') : 1);
     if(rnd<p && r<Math.min(97, mgrPot(h)||97)){ MGR.dev[hKey(h)]=(MGR.dev[hKey(h)]||0)+1; }
   });
 }
@@ -180621,6 +180653,7 @@ function mgrPayMonths(toDay){
     try{ mgrCreatorsMonth(m); }catch(e){ console.error('mgrCreatorsMonth', e); }
     try{ mgrAcadCupMonth(m); }catch(e){ console.error('mgrAcadCupMonth', e); }
     try{ mgrRivalMonth(m); mgrJobMonth(m); }catch(e){}
+    try{ mgrMeMonth(m); }catch(e){ console.error('mgrMeMonth', e); }
     try{ mgrStreamAskMonth(m); }catch(e){ console.error('mgrStreamAskMonth', e); }
     /* Долг (его слово 8.10: «если в карьере −500к, то завершается карьера — это слишком большой минус»): было −8 доверия
        за любой месяц в минусе — к −500 тыс. совет увольнял. Теперь −1…−4 по размеру долга против оборота клуба, первый
@@ -180719,8 +180752,8 @@ function mgrTabBody(tab){
     return mgrSubTabsHTML('club', [['train', T9.train], ['sponsors', T9.tabs.sponsors], ['mobile', mgrT22M().tab], ['youth', T9.youth], ['creators', T9.creators], ['base', T9.base], ['press', T9.press]])+
       '<div class="mgk-body">'+(s==='sponsors' ? mgrSponsorsTabHTML() : s==='mobile' ? mgrMobileHTML() : s==='creators' ? mgrCreatorsHTML() : s==='youth' ? mgrYouthHTML() : s==='base' ? mgrFacHTML() : s==='sponsor' ? mgrDealHTML() : s==='press' ? mgrEvFreqHTML() : mgrTrainHTML()+mgrScrimPickHTML()+mgrContentHTML())+'</div>'; }
   if(tab==='tables'){ const s=MGR_SUB.tables;
-    return mgrSubTabsHTML('tables', [['stats', T9.stats], ['events', T9.wEvents], ['clubs', T9.wClubs], ['trophies', T9.trophies], ['managers', T9.managers]])+
-      '<div class="mgk-body">'+(s==='events' ? mgrWorldEventsHTML() : s==='clubs' ? mgrWorldClubsHTML() : s==='trophies' ? mgrTrophiesHTML() : s==='managers' ? mgrRivalsHTML() : mgrStatsHTML())+'</div>'; }
+    return mgrSubTabsHTML('tables', [['stats', T9.stats], ['events', T9.wEvents], ['clubs', T9.wClubs], ['trophies', T9.trophies], ['managers', T9.managers], ['me', mgrT23().me]])+
+      '<div class="mgk-body">'+(s==='events' ? mgrWorldEventsHTML() : s==='clubs' ? mgrWorldClubsHTML() : s==='trophies' ? mgrTrophiesHTML()+mgrRecordsHTML() : s==='managers' ? mgrMgrRankHTML()+mgrRivalsHTML() : s==='me' ? mgrMeHTML() : mgrStatsHTML())+'</div>'; }
   return mgrCentreHTML();
 }
 function mgrRenderHub(tab){
@@ -180730,6 +180763,7 @@ function mgrRenderHub(tab){
   if(!MGR.board) mgrBoardInit();
   try{ mgrBudgetMigrate(); }catch(e){ console.error('mgrBudgetMigrate', e); }
   MGR.inbox=MGR.inbox||[]; MGR.morale=MGR.morale||{};
+  try{ mgrTick23(); }catch(e){ console.error('mgrTick23', e); }
   try{ mgrBenchDissolve(); }catch(e){ console.error('mgrBenchDissolve', e); }
   if(tab==='sponsors'){ MGR_SUB.club='sponsors'; tab='club'; }
   MGR_TAB=MGR_TABS.indexOf(tab)>=0 ? tab : (MGR_TABS.indexOf(MGR_TAB)>=0 ? MGR_TAB : 'centre');
@@ -180984,7 +181018,7 @@ function mgrSheetOpen(h){
           [['', T9.planNone], ['roleIGL', L().roleIGL], ['roleFRG', L().roleFRG]].map(([v,l])=>'<option value="'+v+'"'+((p.role||'')===v ? ' selected' : '')+'>'+esc(T9.planRole+': '+l)+'</option>').join('')+'</select>'+
         (left!=null ? '<small>'+esc(T9.planLeft(left))+'</small>' : '')+
         '<button class="hg-go'+(p.focus ? ' on' : '')+'" onclick="mgrPlanSet(\''+hq+'\', \'focus\', '+(p.focus ? 'false' : 'true')+');mgrSheetOpen(\''+hq+'\')">'+esc(T9.planFocus)+': '+esc(p.focus ? T9.planOn : T9.planOff)+'</button></div>'; })()+
-    '<div class="mgs-act"><button class="hg-go" onclick="mgrSheetClose();mgrTalk(\''+hq+'\')">'+esc(mgrT5().talk)+'</button>'+move+mgrSaleHTML(h)+
+    '<div class="mgs-act"><button class="hg-go" onclick="mgrSheetClose();mgrTalk(\''+hq+'\')">'+esc(mgrT5().talk)+'</button>'+mgrSheetExtraHTML(h)+move+mgrSaleHTML(h)+
       ((inAcad || team<0) ? '<button class="hg-go" onclick="mgrSheetClose();mgrLoan(\''+hq+'\');mgrRenderHub()">'+esc(T9.toLoan)+'</button>' : '')+
       '<button class="hg-go mgs-bad" onclick="mgrSheetClose();mgrRelease(\''+hq+'\')">'+esc(T2.release)+'</button></div></div>';
   el.hidden=false;
@@ -181595,7 +181629,7 @@ function mgrMarketHTML(){
     return '<div class="mg-club">'+mgrAvaHTML(c)+'<span class="mg-cname"><b>'+(c.nat ? flagImg(c.nat, 13)+' ' : '')+esc(c.handle)+' <small>'+Math.round(ccCardOvr(c)||0)+'</small> <small class="mg-pot'+(sc?' sc':'')+'">'+T4.pot+' '+mgrPotText(c.handle)+'</small></b>'+
       '<small>'+esc(L()[a.roleKey]||'')+(mgrAgeNow(c.handle)!=null ? ' · '+esc(mgrT9().age(mgrAgeNow(c.handle))) : '')+' · '+esc(mgrOrgOf(c) || T2.free)+' · '+T2.wage+' '+mgrMoney(mgrSalary(c))+(bo ? ' · '+T2.buyout+' ~'+mgrMoney(bo) : '')+'</small></span>'+
       (!sc ? '<button class="hero-btn hero-btn-alt mg-take" onclick="mgrScout(\''+hq+'\')">'+esc(T4.scoutCost(mgrMoney(mgrScoutCost())))+'</button>' : '')+
-      '<button class="mgt-star'+(mgrShortHas(c.handle) ? ' on' : '')+'" title="'+esc(mgrT9().short)+'" onclick="mgrShortToggle(\''+hq+'\');mgrRenderHub()">'+(mgrShortHas(c.handle) ? '★' : '☆')+'</button>'+
+      '<button class="mgt-star'+(mgrShortHas(c.handle) ? ' on' : '')+'" title="'+esc(mgrT9().short)+'" onclick="mgrShortToggle(\''+hq+'\');mgrRenderHub()">'+(mgrShortHas(c.handle) ? '★' : '☆')+'</button>'+mgrMktExtraHTML(c)+
       ((ccCardOvr(c)||0)<=75 ? '<button class="hero-btn hero-btn-alt mg-take" onclick="mgrMktEnsure(\''+hq+'\');mgrNegotiate(\''+hq+'\', true)">'+mgrT().toAcad+'</button>' : '')+
       '<button class="hero-btn hero-btn-go mg-take" onclick="mgrSign(\''+hq+'\')">'+T2.sign+'</button></div>'; }).join('');
   const n=mgrMarketList().length;
@@ -181632,7 +181666,7 @@ function mgrInboxHTML(){
   const list=(MGR.inbox||[]);
   if(!list.length) return '<p class="mg-hint">'+T2.inboxEmpty+'</p>';
   return '<div class="mg-clubs">'+list.map(m=>'<div class="mg-club'+(m.done?' done':'')+(m.kind==='event'?' ev':'')+'">'+mgrInboxIcon(m)+'<span class="mg-cname"><b>'+esc(m.text)+'</b><small>'+esc(ccDayLabel(m.day))+(m.done && m.done!=='info' ? ' · '+esc(m.kind==='event' ? (m.done==='a' ? m.a : m.b) : (m.done==='yes' ? T2.accept : T2.decline)) : '')+'</small></span>'+
-    (!m.done ? '<button class="hero-btn hero-btn-go mg-take" onclick="mgrInboxDo(\''+m.id+'\', true)">'+esc(m.kind==='event' ? m.a : m.kind==='job' ? mgrT7().jobBtn : m.kind==='natjob' ? mgrT10().natBtn : m.kind==='stream' ? mgrT22().reqYes : m.kind==='offer' ? T2.sell : m.kind==='wantplay' ? mgrT5().promiseBtn : m.kind==='leave' ? mgrT5().sellBtn : T2.accept)+'</button><button class="hero-btn hero-btn-alt mg-take" onclick="mgrInboxDo(\''+m.id+'\', false)">'+esc(m.kind==='event' ? m.b : m.kind==='job' ? mgrT7().stayBtn : m.kind==='wantplay' ? mgrT5().waitBtn : m.kind==='stream' ? mgrT22().reqNo : m.kind==='leave' ? mgrT5().keepBtn : T2.decline)+'</button>' : '')+
+    (!m.done ? '<button class="hero-btn hero-btn-go mg-take" onclick="mgrInboxDo(\''+m.id+'\', true)">'+esc(m.kind==='event' ? m.a : m.kind==='job' ? mgrT7().jobBtn : m.kind==='natjob' ? mgrT10().natBtn : m.kind==='stream' ? mgrT22().reqYes : m.kind==='offer' ? T2.sell : m.kind==='wantplay' ? mgrT5().promiseBtn : m.kind==='leave' ? mgrT5().sellBtn : T2.accept)+'</button><button class="hero-btn hero-btn-alt mg-take" onclick="mgrInboxDo(\''+m.id+'\', false)">'+esc(m.kind==='event' ? m.b : m.kind==='job' ? mgrT7().stayBtn : m.kind==='wantplay' ? mgrT5().waitBtn : m.kind==='stream' ? mgrT22().reqNo : m.kind==='leave' ? mgrT5().keepBtn : T2.decline)+'</button>' : '')+mgrOfferBtnsHTML(m)+
     // Согласился собрать сборную — до кубка состав можно поправить отсюда же.
     (m.kind==='natjob' && m.done==='yes' && mgrNatJob() && !mgrNatJob().res ? '<button class="hero-btn hero-btn-go mg-take" onclick="mgrNatPickOpen()">'+esc(mgrT10().natSquadBtn)+' · '+mgrNatJob().squad.length+'/'+MGR_NAT_SIZE+'</button>' : '')+
     '</div>').join('')+'</div>';
@@ -182179,7 +182213,7 @@ function mgrSaleSet(h, level){
 function mgrSaleOff(h){ if(MGR.saleList) delete MGR.saleList[hKey(h)]; mgrSave(); }
 function mgrSaleHTML(h){
   const T=mgrTSale(), s=mgrSaleOf(h), hq=esc(String(h).replace(/'/g, ''));
-  if(mgrOnLoan(h)) return '';
+  if(mgrOnLoan(h) || mgrLoanInOf(h)) return '';
   return '<div class="mgs-moves"><em>'+esc(s ? T.on+': '+mgrMoney(s.ask) : T.put)+'</em>'+
     Object.keys(MGR_SALE_PRICE).map(k=>{ const on=s && s.level===k;
       return '<button class="hg-go'+(on ? ' on' : '')+'"'+(on ? ' disabled' : '')+' onclick="mgrSaleSet(\''+hq+'\', \''+k+'\');mgrRenderHub();mgrSheetOpen(\''+hq+'\')">'+esc(T[k])+' · '+mgrMoney(Math.round(mgrSaleValue(h)*MGR_SALE_PRICE[k]/100)*100)+'</button>'; }).join('')+
@@ -182289,6 +182323,7 @@ function mgrWeekly(fromDay, toDay){
     try{ mgrFeedWeek(d); }catch(e){ console.error('mgrFeedWeek', e); }
     (MGR.bench||[]).forEach(h=>{ if(mgrTrait(h)==='star' && careerRng(ccHashStr('star|'+hKey(h)+'|'+d))()<0.3) mgrMoraleAdd(h, -1); });   // звезда в запасе
     try{ mgrAiTransfersWeek(d); }catch(e){}
+    try{ mgrWeek23(d); }catch(e){ console.error('mgrWeek23', e); }
     mgrAll().forEach(h=>{ const ps=mgrPsychOf(h); if(ps && mgrMorale(h)<0 && careerRng(ccHashStr('psy|'+h+'|'+d))()<0.3*ps) mgrMoraleAdd(h, 1); });
     const all=mgrAll().map(h=>mgrCard(h)).filter(Boolean).sort((a,b)=>(ccCardOvr(b)||0)-(ccCardOvr(a)||0));
     if(!all.length) continue;
@@ -182333,10 +182368,11 @@ function mgrInboxDo(id, ok){
   if(m.kind==='job'){ m.done=ok ? 'yes' : 'no'; if(ok) mgrSwitchClub(m.club); mgrSave(); mgrOpenHub(); return; }
   if(m.kind==='stream'){ m.done=ok ? 'yes' : 'no'; mgrStreamAnswer(m, ok); mgrSave(); mgrOpenHub(); return; }
   if(m.kind==='natjob'){ const j=mgrNatJob(); m.done=ok ? 'yes' : 'no'; if(j) j.state=ok ? 'yes' : 'no'; mgrSave(); mgrOpenHub(); if(ok) mgrNatPickOpen(); return; }
+  if(m.kind==='renewnow'){ if(!mgrRenewNow(m, ok)) return; mgrSave(); mgrOpenHub(); return; }
   m.done=ok ? 'yes' : 'no';
   if(m.kind==='offer'){
     // Игрока уже нет в клубе (продан, отпущен, ушёл) — предложение пустое: денег нет, письмо закрывается.
-    if(ok && !mgrOwned().some(x=>hKey(x)===hKey(m.h))){ m.done='expired'; mgrSave(); mgrOpenHub(); return; }
+    if(ok && (!mgrOwned().some(x=>hKey(x)===hKey(m.h)) || mgrLoanInOf(m.h))){ m.done='expired'; mgrSave(); mgrOpenHub(); return; }
     if(ok){ MGR.club.cash+=m.sum; mgrTransferAdd(m.sum); mgrConfSell(m.sum); mgrFeedPost('sell', {h:m.h, club:m.from||''}); mgrDrop(m.h);
             (MGR.inbox||[]).forEach(x=>{ if(x!==m && !x.done && x.kind==='offer' && hKey(x.h)===hKey(m.h)) x.done='expired'; });
             MGR.log.unshift({day:CAREER.career.day, kind:'sell', name:m.h, sum:m.sum}); MGR.moves=MGR.moves||{}; MGR.moves[hKey(m.h)]=m.from||null; }
@@ -182382,15 +182418,16 @@ function mgrSeasonReview(){
     (dealNote ? '<div class="mg-mrow"><small>'+esc(dealNote)+'</small></div>' : '')+
     (chS ? '<div class="mg-mrow"><b>'+esc(chS.name)+'</b><small>'+(chS.done ? '🏆 '+mgrT7().chDone : mgrT7().chFail)+' · '+esc(chS.prog)+'</small></div>' : '')+
     '<p>'+esc(fired ? T.fired : last ? T.lastYear : T.stay)+'</p><button class="hero-btn hero-btn-go" data-mg="go">'+(fired || last ? mgrT().newClub : T.nextSeason(MGR.year+1))+'</button>';
+  try{ mgrMeSeason(okEarn, okPlace, fired); }catch(e){ console.error('mgrMeSeason', e); }
   if(!(MGR.history||[]).some(x=>x.year===MGR.year && x.club===MGR.club.name)) MGR.history=(MGR.history||[]).concat([{year:MGR.year, club:MGR.club.name, earned, best:b.best, fired}]);
   if(chS && !MGR.challenge.closed){
     MGR.challenge.closed=true;
     if(chS.done){ MGR.trophies=(MGR.trophies||[]).concat([{year:MGR.year, club:MGR.club.name, name:mgrT7().trophyCh(chS.name)}]); MGR.club.rep=Math.min(100, (MGR.club.rep||50)+10); }
   }
   mgrModal(html).then(()=>{
-    if(fired || last){ const hist=MGR.history, troph=MGR.trophies||[], ny=((hist[hist.length-1]||{}).year||2024)+1; MGR=null; try{ localStorage.removeItem(MGR_KEY); }catch(e){} mgrLeave();
+    if(fired || last){ const hist=MGR.history, troph=MGR.trophies||[], me23=MGR.me||null, ny=((hist[hist.length-1]||{}).year||2024)+1; MGR=null; try{ localStorage.removeItem(MGR_KEY); }catch(e){} mgrLeave();
       // Следующий год, а не назад к 2026-му (после 2026-го сезоны идут дальше), история и шкаф — с собой.
-      MGR_CARRY={history:hist, trophies:troph, day:null}; MGR_NEW_YEAR=ny; mgrOpenNew(); return; }
+      MGR_CARRY={history:hist, trophies:troph, day:null, me:me23}; MGR_NEW_YEAR=ny; mgrOpenNew(); return; }
     mgrNextSeason();
   });
 }
@@ -182456,7 +182493,7 @@ let MGR_RENEW={};
 // Истекающие контракты (until ≤ год): просит +10%, с плохой моралью +25%; при морали −2 не продлевает.
 function mgrRenewAsk(h){ const cd=mgrCard(h); const base=cd ? mgrSalary(cd) : mgrWage(h); return Math.round(Math.max(base, mgrWage(h))*(mgrMorale(h)<0 ? 1.25 : 1.1)*mgrTraitRenewMul(h)/50)*50; }
 function mgrRenewHTML(){
-  const T4=mgrT4(), list=mgrOwned().filter(h=>mgrUntil(h)<=MGR.year);
+  const T4=mgrT4(), list=mgrOwned().filter(h=>mgrUntil(h)<=MGR.year && !mgrNoRenew(h));
   MGR_RENEW={}; if(!list.length) return '';
   /* Бюджет зарплат — на этом же экране: прибавки раскладываются по порядку, кто не влезает,
      помечен и по умолчанию уходит — решает менеджер, а не порядок ключей в конце сезона. */
@@ -182470,6 +182507,7 @@ function mgrRenewHTML(){
       '<div class="mg-seg"><button data-mg="renew" data-id="'+esc(h)+'" data-v="1"'+(capNo ? '' : ' class="on"')+'>✓</button><button data-mg="renew" data-id="'+esc(h)+'" data-v="0"'+(capNo ? ' class="on"' : '')+'>'+esc(T4.walk)+'</button></div>'; }).join('')+'</div>';
 }
 function mgrNextSeason(){
+  try{ mgrSeasonEnd23(); }catch(e){ console.error('mgrSeasonEnd23', e); }
   Object.keys(MGR_RENEW).forEach(h=>{ if(MGR_RENEW[h]){ const k=(MGR.contracts||{})[hKey(h)]||{}; const sal=mgrRenewAsk(h);
       // Прибавка сверх бюджета зарплат — совет не продлевает (как в FC).
       if(MGR.club.wageCap!=null && sal-(k.salary||mgrWage(h))>mgrWageRoom()){
@@ -182968,6 +183006,7 @@ function mgrNegotiate(h, acad){
   MGR_NEG={h:c.handle, acad:!!acad, owned, club:corg, step:owned ? 'club' : 'player',
     buyAsk:owned ? Math.round(mgrSalary(c)*8*(0.85+rnd()*0.5)*((MGR.dlDeal||{})[hKey(c)]||1)*(1-0.05*mgrStaff('agent'))/500)*500 : 0, buyCounter:false, buyDeal:0,
     wageAsk:Math.max(100, Math.round(base*(0.95+rnd()*0.3)*(1-0.03*mgrStaff('agent'))/50)*50), wageCounter:false, years:2, clause:true, msg:''};
+  { const k=1-0.03*mgrSkill('neg'); MGR_NEG.buyAsk=Math.round(MGR_NEG.buyAsk*k/500)*500; MGR_NEG.wageAsk=Math.max(100, Math.round(MGR_NEG.wageAsk*k/50)*50); }
   mgrNegDraw();
 }
 function mgrNegDraw(){
@@ -182978,7 +183017,7 @@ function mgrNegDraw(){
   let body='';
   if(n.step==='club'){
     body='<small>'+esc(T4.negClub(n.club))+' · '+T4.ask+' <b>'+money(n.buyAsk)+'</b></small>'+
-      '<label class="mg-f">'+T4.yourOffer+' <input id="mgNegBuy" type="number" step="500" value="'+(n.buyCounter ? n.buyAsk : Math.round(n.buyAsk*0.8/500)*500)+'"></label>';
+      '<label class="mg-f">'+T4.yourOffer+' <input id="mgNegBuy" type="number" step="500" value="'+mgrNegBuyDefault(n)+'"></label>'+mgrNegExtraHTML(n);
   } else {
     body=(n.buyDeal ? '<small>'+esc(T4.negClub(n.club))+' · '+T4.accepted+' '+money(n.buyDeal)+'</small>' : '<small>'+T4.fresh+'</small>')+
       '<small>'+T4.negPlayer+' · '+T4.ask+' <b>'+money(n.wageAsk)+'</b> '+mgrT().month+'</small>'+
@@ -182993,6 +183032,8 @@ function mgrNegDraw(){
     const b=e.target.closest('button'); if(!b) return;
     if(b.dataset.y){ n.years=Number(b.dataset.y); mgrNegDraw(); return; }
     if(b.dataset.c){ n.clause=b.dataset.c==='1'; mgrNegDraw(); return; }
+    if(b.dataset.sw){ mgrNegSwapPick(b.dataset.sw); return; }
+    if(b.dataset.act==='loan'){ mgrLoanIn(); return; }
     if(b.dataset.act==='walk'){ MGR_NEG=null; box.remove(); return; }
     if(b.dataset.act==='offer') mgrNegOffer();
   });
@@ -183002,8 +183043,9 @@ function mgrClauseOf(n){ return Math.round(n.wageAsk*12/1000)*1000; }
 function mgrNegOffer(){
   const T4=mgrT4(), n=MGR_NEG; if(!n) return;
   if(n.step==='club'){
-    const v=Number((document.getElementById('mgNegBuy')||{}).value)||0;
-    if(v>=n.buyAsk){ if(MGR.club.cash<v){ n.msg=mgrT2().noMoney; mgrNegDraw(); return; } n.buyDeal=v; n.step='player'; n.msg=T4.accepted; mgrNegDraw(); return; }
+    // Игрок в обмен идёт в счёт суммы: клуб считает деньги плюс его цену.
+    const cashV=Number((document.getElementById('mgNegBuy')||{}).value)||0, v=cashV+(n.swapVal||0);
+    if(v>=n.buyAsk){ if(MGR.club.cash<cashV){ n.msg=mgrT2().noMoney; mgrNegDraw(); return; } n.buyDeal=cashV; n.step='player'; n.msg=T4.accepted; mgrNegDraw(); return; }
     if(!n.buyCounter && v>=n.buyAsk*(0.75-0.05*mgrStaff('agent'))){ n.buyAsk=Math.round((n.buyAsk+v)/2/500)*500; n.buyCounter=true; n.msg=T4.counter(mgrMoney(n.buyAsk)); mgrNegDraw(); return; }
     n.msg=T4.refused; MGR_NEG.step='closed'; mgrNegDraw(); setTimeout(()=>{ const b=document.getElementById('mgNeg'); if(b) b.remove(); MGR_NEG=null; }, 1400); return;
   }
@@ -183016,6 +183058,7 @@ function mgrNegOffer(){
 }
 function mgrSignFinal(n, wage){
   const box=document.getElementById('mgNeg'); if(box) box.remove();
+  if(n.pre){ mgrPreDone(n, wage); return; }
   if(MGR.club.cash<n.buyDeal){ mgrToast(mgrT2().noMoney); MGR_NEG=null; return; }
   if(MGR.club.wageCap!=null && wage>mgrWageRoom() && !mgrBoardAsk(mgrT9().overCap(mgrMoney(MGR.club.wageCap)), wage-mgrWageRoom(), ()=>mgrSignFinal(n, wage))){ MGR_NEG=null; return; }
   if(MGR.club.transfer!=null && n.buyDeal>MGR.club.transfer && !mgrBoardAsk(mgrT9().overTransfer(mgrMoney(MGR.club.transfer)), n.buyDeal-MGR.club.transfer, ()=>mgrSignFinal(n, wage))){ MGR_NEG=null; return; }
@@ -183026,6 +183069,7 @@ function mgrSignFinal(n, wage){
   MGR.contracts[hKey(n.h)]={salary:wage, since:CAREER.career.day, until:MGR.year+n.years-1, clause:n.clause ? mgrClauseOf(n) : 0};
   MGR.log.unshift({day:CAREER.career.day, kind:'sign', name:n.h, sum:n.buyDeal});
   mgrToast(mgrT2().signed(n.h)); mgrFeedPost('sign', {h:n.h});
+  if(n.swap && !n.acad) mgrSwapDone(n);
   MGR_NEG=null; mgrSave(); mgrOpenHub();
 }
 
@@ -183043,7 +183087,7 @@ function mgrTrainWeek(){   // раз в неделю (из mgrWeekly)
 }
 function mgrNightPow(){   // прибавка/штраф силы на вечер: скримы, усталость, аналитик
   const f=mgrFatigue();
-  return (mgrTrain()==='scrims' ? 1 : 0)-(f>80 ? 2 : f>60 ? 1 : 0)+mgrStaff('analyst')*0.4+0.3*mgrFac('lab')+mgrBootPow()+mgrContentPow();
+  return (mgrTrain()==='scrims' ? 1 : 0)-(f>80 ? 2 : f>60 ? 1 : 0)+mgrStaff('analyst')*0.4+0.3*mgrFac('lab')+mgrBootPow()+mgrContentPow()+0.2*mgrSkill('tactic');
 }
 /* НАСТОЯЩИЕ КОУЧИ И SMM в штаб (его слово 7.10: «смм коучи же есть у нас, можно их на выбор добавить»).
    Те же люди, что в карьере (CC_COACHES, CC_SMM): фото, ник, условия. Уровень для эффектов штаба
@@ -183147,7 +183191,7 @@ function mgrReportHTML(field, club){
   if(!mgrStaff('analyst')) return '';
   const T4=mgrT4();
   const top=field.filter(t=>club.indexOf(t)<0).slice().sort((a,b)=>(b.pow||0)-(a.pow||0)).slice(0, 3+mgrStaff('analyst'));
-  return '<div class="mg-tips"><em>'+T4.report+' · '+T4.strong+'</em>'+top.map(t=>'<p>'+esc((t.squad||[]).map(c=>c.handle).join(' & '))+' — '+Math.round(t.pow||0)+'</p>').join('')+'</div>';
+  return '<div class="mg-tips"><em>'+T4.report+' · '+T4.strong+'</em>'+top.map(t=>'<p>'+esc((t.squad||[]).map(c=>c.handle).join(' & '))+' — '+Math.round(t.pow||0)+'</p>').join('')+'</div>'+mgrReportMore(field, club, top);
 }
 
 /* ---- Этап 9: разговоры, обещания, химия (пункт 6 его списка FIFA/FM) -----------
@@ -183703,7 +183747,7 @@ function mgrRivalStyles(field){
 }
 // Тебя зовут: репутация от 65, доверие от 60, клуб сильнее твоего.
 function mgrJobMonth(monthKey){
-  if((MGR.club.rep||50)<65 || mgrConf()<60) return;
+  if(((MGR.club.rep||50)<65 && mgrMeRep()<60) || mgrConf()<60) return;
   const rnd=careerRng(ccHashStr('mgrjob|'+MGR.club.name+'|'+monthKey)); if(rnd()>0.3) return;
   let list=[]; try{ list=mgrClubsFor(mgrDataYear(), MGR.region).filter(c=>!c.small && c.name!==MGR.club.name && c.avg>(MGR.club.avg||70) && c.n>=4); }catch(e){}
   if(!list.length) return;
@@ -185449,6 +185493,406 @@ function mgrMobileHTML(){
   return h;
 }
 
+/* ---- Этап 23: профиль менеджера и навыки, место среди менеджеров, рекорды и легенды клуба, сравнение игроков,
+   торг по предложениям, обмен, процент с перепродажи, аренда с выкупом, предконтракт, разбор соперника.
+   Числа подобраны, не замерены. */
+function mgrT23(){
+  const ru=(typeof LANG!=='undefined' && LANG==='ru');
+  return ru ? {
+    me:'Профиль', meNoName:'Менеджер', meName:'Имя', meSave:'Сохранить', meClub:'Клуб', meUntil:'Контракт до', meWage:'Зарплата', meMoney:'Личные деньги', meRep:'Репутация',
+    meRank:'Место среди менеджеров', meRankOf:(n, of)=>'#'+n+' из '+of, meHist:'Клубы', meFired:'уволен', meLeft:'ушёл сам', meNow:'сейчас', meBest:p=>'лучшее место #'+p,
+    meFrom:(n, e, m)=>'Карьера игрока: '+n+', призовые '+e+(m ? ', Мейджоров: '+m : ''), meNew:(c, y)=>c+' продлил с тобой контракт до '+y,
+    skH:'Навыки менеджера', skBuy:c=>'Курс · '+c, skMax:'максимум', skNoMoney:'Не хватает личных денег',
+    sk:{neg:'Переговоры', youth:'Работа с молодыми', motiv:'Мотивация', tactic:'Тактика'},
+    skN:{neg:'клубы и игроки просят на 3% меньше за уровень', youth:'академия растёт на 10% быстрее за уровень', motiv:'раз в месяц поднимает настрой недовольным, по игроку за уровень', tactic:'+0.2 к силе составов на турнире за уровень'},
+    rkH:'Менеджеры сезона по призовым', rkYou:'ты', moyScene:y=>'Лучший менеджер сцены '+y,
+    recH:'Рекорды клуба', recBuy:'Самая дорогая покупка', recSell:'Самая дорогая продажа', recKills:'Больше всех киллов за турнир', recPlace:'Лучшее место', recPrize:'Самые большие призовые',
+    legH:'Легенды клуба', legRow:(n, k, a, b)=>n+' турниров, '+k+' киллов, '+(a===b ? a : a+' по '+b), recNone:'Рекордов пока нет: они появятся после первых турниров и сделок',
+    cmp:'Сравнить', cmpH:'Сравнение', cmpPick:n=>n+' выбран, выбери второго', cmpClose:'Закрыть', cmpRating:'Рейтинг', cmpAge:'Возраст', cmpPot:'Потолок', cmpWage:'Зарплата', cmpValue:'Цена',
+    cmpRole:'Роль', cmpClub:'Клуб', cmpTrait:'Характер', cmpKills:'Киллы за сезон', cmpMorale:'Настрой', cmpFree:'свободен',
+    hagBtn:'Запросить больше', hagUp:(c, s)=>c+' поднял предложение до '+s, hagWalk:c=>c+' вышел из переговоров',
+    soBtn:p=>'85% сейчас и '+p+'% с перепродажи', soPaid:(h, c, s)=>h+' перепродан, твоя доля: '+s+' (платит '+c+')',
+    swH:'Отдать игрока в счёт суммы', swOn:(h, s)=>'В обмен: '+h+' (в счёт '+s+')', swGone:(h, c)=>h+' ушёл в '+c+' по обмену',
+    loanBtn:s=>'Аренда до конца сезона · '+s, loanDone:(h, s)=>h+' в аренде до конца сезона. Право выкупа: '+s, loanBuy:s=>'Выкупить · '+s, loanBack:(h, c)=>'Аренда закончилась: '+h+' вернулся в '+c,
+    loanBought:h=>h+' выкуплен и подписал контракт', loanTag:'в аренде',
+    preTag:'контракт до конца сезона', preBtn:'Предконтракт', preMsg:'Предконтракт: игрок придёт бесплатно после сезона и просит больше обычного', preDone:h=>h+' подписал предконтракт и придёт после сезона',
+    preIn:h=>h+' пришёл по предконтракту', preLost:h=>h+' не пришёл: его нет на сцене в новом сезоне', preWait:'Ждём после сезона',
+    preWarn:(h, s)=>'У '+h+' контракт кончается после сезона, с ним говорят другие клубы. Продлить сейчас за '+s+' в месяц?', preOut:(h, c)=>h+' подписал предконтракт с '+c+' и уйдёт после сезона',
+    preGone:(h, c)=>h+' ушёл в '+c+' по предконтракту', renewed:h=>h+' продлил контракт',
+    repRank:(t, n, of)=>t+': '+n+'-я сила из '+of, repStyles:'Кто ведёт сильнейших', repAggr:'Наверху много агрессивных составов: тихая высадка сбережёт твоих до концовки',
+    repPlace:'Наверху играют от места: очки возьмут киллы, а не выживание', repMix:'Наверху стили разные: играй своё'
+  } : {
+    me:'Profile', meNoName:'Manager', meName:'Name', meSave:'Save', meClub:'Club', meUntil:'Contract until', meWage:'Salary', meMoney:'Personal money', meRep:'Reputation',
+    meRank:'Rank among managers', meRankOf:(n, of)=>'#'+n+' of '+of, meHist:'Clubs', meFired:'sacked', meLeft:'left', meNow:'now', meBest:p=>'best place #'+p,
+    meFrom:(n, e, m)=>'Player career: '+n+', prize money '+e+(m ? ', Majors: '+m : ''), meNew:(c, y)=>c+' extended your contract until '+y,
+    skH:'Manager skills', skBuy:c=>'Course · '+c, skMax:'maxed', skNoMoney:'Not enough personal money',
+    sk:{neg:'Negotiation', youth:'Youth work', motiv:'Motivation', tactic:'Tactics'},
+    skN:{neg:'clubs and players ask 3% less per level', youth:'the academy grows 10% faster per level', motiv:'once a month lifts the mood of unhappy players, one per level', tactic:'+0.2 power to your rosters at a tournament per level'},
+    rkH:'Managers of the season by prize money', rkYou:'you', moyScene:y=>'Best manager of the scene '+y,
+    recH:'Club records', recBuy:'Record signing', recSell:'Record sale', recKills:'Most kills in a tournament', recPlace:'Best placement', recPrize:'Biggest prize',
+    legH:'Club legends', legRow:(n, k, a, b)=>n+' tournaments, '+k+' kills, '+(a===b ? a : a+' to '+b), recNone:'No records yet: they come with the first tournaments and deals',
+    cmp:'Compare', cmpH:'Comparison', cmpPick:n=>n+' picked, pick the second one', cmpClose:'Close', cmpRating:'Rating', cmpAge:'Age', cmpPot:'Potential', cmpWage:'Wage', cmpValue:'Value',
+    cmpRole:'Role', cmpClub:'Club', cmpTrait:'Trait', cmpKills:'Kills this season', cmpMorale:'Mood', cmpFree:'free agent',
+    hagBtn:'Ask for more', hagUp:(c, s)=>c+' raised the offer to '+s, hagWalk:c=>c+' walked away',
+    soBtn:p=>'85% now and '+p+'% of the next sale', soPaid:(h, c, s)=>h+' was sold on, your share: '+s+' (paid by '+c+')',
+    swH:'Give a player as part of the fee', swOn:(h, s)=>'In exchange: '+h+' (worth '+s+')', swGone:(h, c)=>h+' moved to '+c+' in the swap',
+    loanBtn:s=>'Loan until the season ends · '+s, loanDone:(h, s)=>h+' is on loan until the season ends. Option to buy: '+s, loanBuy:s=>'Buy · '+s, loanBack:(h, c)=>'The loan is over: '+h+' went back to '+c,
+    loanBought:h=>h+' was bought and signed a contract', loanTag:'on loan',
+    preTag:'contract ends this season', preBtn:'Pre-contract', preMsg:'Pre-contract: the player joins for free after the season and asks for more than usual', preDone:h=>h+' signed a pre-contract and joins after the season',
+    preIn:h=>h+' joined on a pre-contract', preLost:h=>h+' did not join: he is not on the scene in the new season', preWait:'Joins after the season',
+    preWarn:(h, s)=>h+' is out of contract after the season and other clubs are talking to him. Extend now for '+s+' a month?', preOut:(h, c)=>h+' signed a pre-contract with '+c+' and leaves after the season',
+    preGone:(h, c)=>h+' left for '+c+' on a pre-contract', renewed:h=>h+' extended his contract',
+    repRank:(t, n, of)=>t+': power rank '+n+' of '+of, repStyles:'Who runs the strongest', repAggr:'Many aggressive rosters at the top: a quiet drop keeps yours alive for the endgame',
+    repPlace:'The top plays for placement: kills will take the points, not survival', repMix:'Styles at the top are mixed: play your own game'
+  };
+}
+
+/* ПРОФИЛЬ. Свой контракт, зарплата на личный счёт, репутация. Из карьеры игрока приезжают имя и репутация. */
+const MGR_ME_REP0=30, MGR_SKILLS=['neg', 'youth', 'motiv', 'tactic'], MGR_SKILL_COST=[15000, 40000, 90000];
+function mgrMe(){
+  if(!MGR.me){
+    const fc=(typeof window!=='undefined' && window.MGR_FROM_CAREER) || null;
+    const fresh=!(MGR.history||[]).length && !(MGR.log||[]).some(r=>r && r.kind==='night');
+    if(fc && fresh){ MGR.me={name:String(fc.name||'').slice(0, 24), rep:fc.rep, money:fc.money||0, skills:{}, from:{nick:fc.name, earned:fc.earned||0, majors:fc.majors||0}}; window.MGR_FROM_CAREER=null; }
+    else MGR.me={name:'', rep:MGR_ME_REP0+Math.min(20, (MGR.history||[]).length*4)+Math.min(20, (MGR.trophies||[]).length*2), money:0, skills:{}};
+  }
+  const me=MGR.me; me.skills=me.skills||{};
+  if(!me.until || me.club!==MGR.club.name){ me.club=MGR.club.name; me.until=MGR.year+1; me.since=MGR.year; }
+  return me;
+}
+function mgrMeRep(){ return Math.max(0, Math.min(100, Math.round(mgrMe().rep||0))); }
+function mgrMeRepAdd(d){ const me=mgrMe(); me.rep=Math.max(0, Math.min(100, (me.rep||0)+d)); }
+function mgrMeWage(){ const a=MGR.club.avg||75; return Math.round((1500+Math.max(0, a-70)*350)*(1+mgrMeRep()/100)/50)*50; }
+function mgrSkill(k){ return (MGR && MGR.me && MGR.me.skills && MGR.me.skills[k])||0; }
+function mgrSkillBuy(k){
+  const me=mgrMe(), lv=mgrSkill(k); if(MGR_SKILLS.indexOf(k)<0 || lv>=MGR_SKILL_COST.length) return;
+  const cost=MGR_SKILL_COST[lv];
+  if((me.money||0)<cost){ mgrToast(mgrT23().skNoMoney); return; }
+  me.money-=cost; me.skills[k]=lv+1; mgrSave(); mgrRenderHub();
+}
+function mgrMeRename(){
+  const el=document.getElementById('mgMeName'); if(!el) return;
+  mgrMe().name=String(el.value||'').replace(/[<>]/g, '').trim().slice(0, 24); mgrSave(); mgrRenderHub();
+}
+function mgrMeMonth(monthKey){
+  const me=mgrMe(); if(me.paid===MGR.year+'|'+monthKey) return;
+  me.paid=MGR.year+'|'+monthKey; me.money=(me.money||0)+mgrMeWage();
+  const sad=mgrAll().filter(h=>mgrMorale(h)<0);
+  for(let i=0; i<mgrSkill('motiv') && sad.length; i++){ const at=Math.floor(careerRng(ccHashStr('mgrmot|'+monthKey+'|'+i+'|'+MGR.year))()*sad.length); mgrMoraleAdd(sad.splice(at, 1)[0], 1); }
+}
+// Менеджеры региона по призовым клуба за сезон; свой клуб считается по своей кассе сезона.
+function mgrMgrRank(){
+  const T=mgrT23(), mine=(MGR.club.earned||0)-((MGR.board||{}).earned0||0);
+  let tab=[]; try{ tab=mgrClubTable(); }catch(e){}
+  const rows=tab.filter(r=>r.org!==MGR.club.name && (MGR.rivals||{})[r.org]).map(r=>({org:r.org, name:MGR.rivals[r.org], prize:r.prize||0}));
+  rows.push({org:MGR.club.name, name:mgrMe().name || T.meNoName, prize:Math.max(0, mine), you:true});
+  rows.sort((a,b)=>b.prize-a.prize || (a.you ? -1 : 1));
+  return {rows:rows, at:rows.findIndex(r=>r.you)+1};
+}
+function mgrMgrRankHTML(){
+  const T=mgrT23(), rk=mgrMgrRank(); if(rk.rows.length<2) return '';
+  return '<h3 class="mg-sub">'+esc(T.rkH)+'</h3><ul class="mg-list">'+rk.rows.slice(0, 12).map((r,i)=>'<li'+(r.you ? ' class="mgc-you"' : '')+'><span>#'+(i+1)+'</span>'+esc(r.name)+(r.you ? ' ('+esc(T.rkYou)+')' : '')+' · '+esc(r.org)+' · '+mgrMoney(r.prize)+'</li>').join('')+
+    (rk.at>12 ? '<li class="mgc-you"><span>#'+rk.at+'</span>'+esc(rk.rows[rk.at-1].name)+' ('+esc(T.rkYou)+') · '+mgrMoney(rk.rows[rk.at-1].prize)+'</li>' : '')+'</ul>';
+}
+// Итог сезона для репутации: цели совета, место, увольнение, первое место среди менеджеров.
+function mgrMeSeason(okEarn, okPlace, fired){
+  const me=mgrMe(); if(me.seasonDone===MGR.year) return;
+  me.seasonDone=MGR.year;
+  const best=(MGR.board||{}).best;
+  mgrMeRepAdd((okEarn ? 4 : 0)+(okPlace ? 5 : 0)+(okEarn && okPlace ? 3 : 0)+(best===1 ? 5 : best!=null && best<=3 ? 2 : 0)-(fired ? 15 : 0));
+  const rk=mgrMgrRank();
+  if(rk.at===1 && rk.rows.length>=4 && rk.rows[0].prize>0){ mgrMeRepAdd(6); MGR.trophies=(MGR.trophies||[]).concat([{year:MGR.year, club:MGR.club.name, name:mgrT23().moyScene(MGR.year)}]); }
+  if(!fired && me.until<=MGR.year){ me.until=MGR.year+2; MGR.inbox=MGR.inbox||[]; MGR.inbox.unshift({id:'mec'+MGR.year, day:CAREER.career.day, kind:'info', done:'info', text:mgrT23().meNew(MGR.club.name, me.until)}); }
+}
+function mgrMeHTML(){
+  const T=mgrT23(), T2=mgrT2(), me=mgrMe(), rk=mgrMgrRank();
+  const row=(k, v)=>'<div class="mgn-row"><em>'+esc(k)+'</em><b>'+v+'</b></div>';
+  const hist=(MGR.history||[]).slice().reverse().map(x=>'<li><span>'+x.year+'</span>'+esc(x.club)+' · '+mgrMoney(x.earned||0)+(x.best!=null ? ' · '+esc(T.meBest(x.best)) : '')+(x.fired ? ' · '+esc(T.meFired) : x.left ? ' · '+esc(T.meLeft) : '')+'</li>').join('');
+  const skills=MGR_SKILLS.map(k=>{ const lv=mgrSkill(k), max=lv>=MGR_SKILL_COST.length;
+    return '<div class="mgc-skill"><b>'+esc(T.sk[k])+' <small>'+lv+'/'+MGR_SKILL_COST.length+'</small></b><small>'+esc(T.skN[k])+'</small>'+
+      (max ? '<em>'+esc(T.skMax)+'</em>' : '<button class="hg-go" onclick="mgrSkillBuy(\''+k+'\')">'+esc(T.skBuy(mgrMoney(MGR_SKILL_COST[lv])))+'</button>')+'</div>'; }).join('');
+  return '<div class="ch-tile mgc-me"><h4>'+esc(T.me)+'</h4>'+
+    '<div class="mgc-name"><input id="mgMeName" class="mgc-inp" maxlength="24" value="'+esc(me.name||'')+'" placeholder="'+esc(T.meNoName)+'" aria-label="'+esc(T.meName)+'"><button class="hg-go" onclick="mgrMeRename()">'+esc(T.meSave)+'</button></div>'+
+    row(T.meClub, esc(MGR.club.name))+row(T.meUntil, String(me.until))+row(T.meWage, mgrMoney(mgrMeWage())+' '+esc(mgrT().month))+row(T.meMoney, mgrMoney(me.money||0))+
+    row(T.meRep, mgrMeRep()+' / 100')+(rk.rows.length>1 ? row(T.meRank, esc(T.meRankOf(rk.at, rk.rows.length))) : '')+
+    (me.from ? '<p class="mg-hint">'+esc(T.meFrom(me.from.nick, mgrMoney(me.from.earned), me.from.majors))+'</p>' : '')+'</div>'+
+    '<div class="ch-tile"><h4>'+esc(T.skH)+'</h4><div class="mgc-skills">'+skills+'</div></div>'+
+    '<div class="ch-tile"><h4>'+esc(T.meHist)+'</h4><ul class="mg-list"><li><span>'+MGR.year+'</span>'+esc(MGR.club.name)+' · '+esc(T.meNow)+'</li>'+hist+'</ul></div>';
+}
+
+/* РЕКОРДЫ И ЛЕГЕНДЫ. Считаются по журналу клуба; строка журнала помечается, чтобы не считаться дважды. */
+function mgrRecTick(){
+  const rec=MGR.rec=MGR.rec||{}, apps=MGR.apps=MGR.apps||{};
+  const log=MGR.log||[];
+  for(let i=log.length-1; i>=0; i--){
+    const r=log[i]; if(!r || r._rec) continue; r._rec=1;
+    const yr=r.year!=null ? r.year : MGR.year;
+    if(r.kind==='sign' && r.sum>0 && (!rec.buy || r.sum>rec.buy.sum)) rec.buy={h:r.name, sum:r.sum, year:yr};
+    if(r.kind==='sell' && r.sum>0 && (!rec.sell || r.sum>rec.sell.sum)) rec.sell={h:r.name, sum:r.sum, year:yr};
+    if(r.kind!=='night') continue;
+    (r.teams||[]).forEach(t=>{
+      if(t.place>0 && t.of>=10 && (!rec.place || t.place<rec.place.p)) rec.place={p:t.place, ev:r.name, year:yr};
+      if(t.prize>0 && (!rec.prize || t.prize>rec.prize.sum)) rec.prize={sum:t.prize, ev:r.name, year:yr};
+      Object.keys(t.kills||{}).forEach(h=>{ const k=t.kills[h]||0, a=apps[hKey(h)]=apps[hKey(h)]||{h:h, n:0, k:0, y0:yr, y1:yr};
+        a.n++; a.k+=k; a.y1=Math.max(a.y1, yr); a.y0=Math.min(a.y0, yr);
+        if(k>0 && (!rec.kills || k>rec.kills.n)) rec.kills={h:h, n:k, ev:r.name, year:yr}; });
+    });
+  }
+}
+function mgrLegends(){
+  const poy=new Set((MGR.awards||[]).filter(x=>x.kind==='poy' && x.h).map(x=>hKey(x.h)));
+  return Object.keys(MGR.apps||{}).map(k=>MGR.apps[k]).filter(a=>a.n>=25 || a.k>=120 || poy.has(hKey(a.h))).sort((a,b)=>b.k-a.k).slice(0, 10);
+}
+function mgrRecordsHTML(){
+  const T=mgrT23(), r=MGR.rec||{}, li=(k, v)=>'<li><span>'+esc(k)+'</span>'+v+'</li>';
+  const rows=(r.buy ? li(T.recBuy, esc(r.buy.h)+' · '+mgrMoney(r.buy.sum)+' · '+r.buy.year) : '')+(r.sell ? li(T.recSell, esc(r.sell.h)+' · '+mgrMoney(r.sell.sum)+' · '+r.sell.year) : '')+
+    (r.kills ? li(T.recKills, esc(r.kills.h)+' · '+r.kills.n+' · '+esc(r.kills.ev)+' '+r.kills.year) : '')+(r.place ? li(T.recPlace, '#'+r.place.p+' · '+esc(r.place.ev)+' '+r.place.year) : '')+
+    (r.prize ? li(T.recPrize, mgrMoney(r.prize.sum)+' · '+esc(r.prize.ev)+' '+r.prize.year) : '');
+  const leg=mgrLegends().map(a=>'<li><span>'+esc(a.h)+'</span>'+esc(T.legRow(a.n, a.k, a.y0, a.y1))+'</li>').join('');
+  return '<h3 class="mg-sub">'+esc(T.recH)+'</h3>'+(rows ? '<ul class="mg-list mgc-rec">'+rows+'</ul>' : '<p class="mg-hint">'+esc(T.recNone)+'</p>')+
+    (leg ? '<h3 class="mg-sub">'+esc(T.legH)+'</h3><ul class="mg-list mgc-rec">'+leg+'</ul>' : '');
+}
+
+/* СРАВНЕНИЕ. Два игрока рядом: свои и с рынка. */
+let MGR_CMP=[];
+function mgrCmpBtnHTML(h){
+  const hq=esc(String(h).replace(/'/g, '')), on=MGR_CMP.some(x=>hKey(x)===hKey(h));
+  return '<button class="mgt-star mgc-cmp'+(on ? ' on' : '')+'" title="'+esc(mgrT23().cmp)+'" aria-label="'+esc(mgrT23().cmp)+'" onclick="mgrCmp(\''+hq+'\')">⇄</button>';
+}
+function mgrCmp(h){
+  try{ mgrMktEnsure(h); }catch(e){}
+  const at=MGR_CMP.findIndex(x=>hKey(x)===hKey(h));
+  if(at>=0) MGR_CMP.splice(at, 1); else MGR_CMP.push(h);
+  if(MGR_CMP.length<2){ if(MGR_CMP.length) mgrToast(mgrT23().cmpPick(MGR_CMP[0])); mgrSheetClose(); mgrRenderHub(); return; }
+  const pair=MGR_CMP.slice(0, 2); MGR_CMP=[];
+  mgrSheetClose(); mgrCmpOpen(pair[0], pair[1]);
+}
+function mgrCmpOpen(a, b){
+  const T=mgrT23(), T9=mgrT9(), ca=mgrCard(a), cb=mgrCard(b); if(!ca || !cb){ mgrRenderHub(); return; }
+  const own=h=>mgrOwned().some(x=>hKey(x)===hKey(h)), by=mgrKillsBy(mgrSeasonNights());
+  const wage=(h, c)=>own(h) ? mgrWage(h) : mgrSalary(c), pot=h=>mgrPot(h)||0;
+  // dir: 1 больше лучше, -1 меньше лучше, 0 без подсветки
+  const line=(k, va, vb, ta, tb, dir)=>{ const wa=dir && va!==vb && (dir>0 ? va>vb : va<vb), wb=dir && va!==vb && !wa;
+    return '<div class="mgc-row"><b class="'+(wa ? 'win' : '')+'">'+ta+'</b><em>'+esc(k)+'</em><b class="'+(wb ? 'win' : '')+'">'+tb+'</b></div>'; };
+  const ra=Math.round(ccCardOvr(ca)||0), rb=Math.round(ccCardOvr(cb)||0), aa=mgrAgeNow(a), ab=mgrAgeNow(b);
+  const role=c=>esc(L()[(attrsFor(c)||{}).roleKey]||'-'), club=(h, c)=>esc(own(h) ? MGR.club.name : (mgrOrgOf(c) || T.cmpFree));
+  const head=c=>'<div class="mgc-head">'+mgrAvaHTML(c)+'<b>'+(c.nat ? flagImg(c.nat, 13)+' ' : '')+esc(c.handle)+'</b></div>';
+  const html='<h3>'+esc(T.cmpH)+'</h3><div class="mgc-heads">'+head(ca)+head(cb)+'</div>'+
+    line(T.cmpRating, ra, rb, ra, rb, 1)+
+    (aa!=null && ab!=null ? line(T.cmpAge, aa, ab, aa, ab, -1) : '')+
+    line(T.cmpPot, pot(a), pot(b), esc(mgrPotText(a)), esc(mgrPotText(b)), 1)+
+    line(T.cmpWage, wage(a, ca), wage(b, cb), mgrMoney(wage(a, ca)), mgrMoney(wage(b, cb)), -1)+
+    line(T.cmpValue, mgrSaleValue(a), mgrSaleValue(b), mgrMoney(mgrSaleValue(a)), mgrMoney(mgrSaleValue(b)), 0)+
+    line(T.cmpKills, by[a]||0, by[b]||0, by[a]||0, by[b]||0, 1)+
+    line(T.cmpRole, 0, 0, role(ca), role(cb), 0)+
+    line(T.cmpTrait, 0, 0, MGR_TRAIT_ICON[mgrTrait(a)]+' '+esc(T9.traits[mgrTrait(a)]), MGR_TRAIT_ICON[mgrTrait(b)]+' '+esc(T9.traits[mgrTrait(b)]), 0)+
+    line(T.cmpClub, 0, 0, club(a, ca), club(b, cb), 0)+
+    (own(a) || own(b) ? line(T.cmpMorale, own(a) ? mgrMorale(a) : 0, own(b) ? mgrMorale(b) : 0, own(a) ? mgrMorale(a) : '-', own(b) ? mgrMorale(b) : '-', own(a) && own(b) ? 1 : 0) : '')+
+    '<button class="hero-btn hero-btn-go" data-mg="go">'+esc(T.cmpClose)+'</button>';
+  mgrModal(html).then(()=>mgrRenderHub());
+}
+
+/* ПРЕДЛОЖЕНИЯ ЗА СВОИХ: торг и доля с перепродажи. */
+const MGR_SELLON_PCT=15;
+function mgrOfferMore(id){
+  const T=mgrT23(), m=(MGR.inbox||[]).find(x=>x.id===id); if(!m || m.done || m.kind!=='offer' || m.hag) return;
+  const rnd=careerRng(ccHashStr('mgrhag|'+id+'|'+m.h+'|'+MGR.year)), val=mgrSaleValue(m.h)||m.sum, ratio=m.sum/Math.max(1, val);
+  const p=(ratio<0.9 ? 0.75 : ratio<1.1 ? 0.55 : 0.3)+0.08*mgrSkill('neg');
+  if(rnd()<p){ m.sum=Math.round(m.sum*(1.12+rnd()*0.18)/100)*100; m.hag=1; m.text=mgrT2().offer(m.from, m.h, mgrMoney(m.sum)); mgrToast(T.hagUp(m.from, mgrMoney(m.sum))); }
+  else { m.done='expired'; mgrToast(T.hagWalk(m.from)); }
+  mgrSave(); mgrOpenHub();
+}
+function mgrOfferSellOn(id){
+  const m=(MGR.inbox||[]).find(x=>x.id===id); if(!m || m.done || m.kind!=='offer') return;
+  if(!mgrOwned().some(x=>hKey(x)===hKey(m.h)) || mgrLoanInOf(m.h)){ m.done='expired'; mgrSave(); mgrOpenHub(); return; }
+  const now=Math.round(m.sum*(1-MGR_SELLON_PCT/100)/100)*100;
+  MGR.sellOn=(MGR.sellOn||[]).concat([{h:m.h, club:m.from||'', pct:MGR_SELLON_PCT, base:m.sum, year:MGR.year}]).slice(-12);
+  m.done='yes'; m.sum=now;
+  MGR.club.cash+=now; mgrTransferAdd(now); mgrConfSell(now); mgrFeedPost('sell', {h:m.h, club:m.from||''}); mgrDrop(m.h);
+  (MGR.inbox||[]).forEach(x=>{ if(x!==m && !x.done && x.kind==='offer' && hKey(x.h)===hKey(m.h)) x.done='expired'; });
+  MGR.log.unshift({day:CAREER.career.day, kind:'sell', name:m.h, sum:now}); MGR.moves=MGR.moves||{}; MGR.moves[hKey(m.h)]=m.from||null;
+  mgrSave(); mgrOpenHub();
+}
+function mgrOfferBtnsHTML(m){
+  if(m.done || m.kind!=='offer' || m.sale) return '';
+  const T=mgrT23();
+  return (m.hag ? '' : '<button class="hero-btn hero-btn-alt mg-take" onclick="mgrOfferMore(\''+m.id+'\')">'+esc(T.hagBtn)+'</button>')+
+    '<button class="hero-btn hero-btn-alt mg-take" onclick="mgrOfferSellOn(\''+m.id+'\')">'+esc(T.soBtn(MGR_SELLON_PCT))+'</button>';
+}
+function mgrSellOnWeek(d){
+  const list=MGR.sellOn||[]; if(!list.length) return;
+  MGR.sellOn=list.filter(s=>{
+    if(MGR.year-s.year>3) return false;
+    if(MGR.year===s.year) return true;   // перепродают не раньше следующего сезона
+    const rnd=careerRng(ccHashStr('mgrso|'+hKey(s.h)+'|'+d+'|'+MGR.year));
+    if(rnd()>=0.06) return true;
+    const pay=Math.round(s.base*(1.1+rnd()*0.7)*s.pct/100/100)*100;
+    MGR.club.cash+=pay; mgrTransferAdd(pay);
+    MGR.inbox.unshift({id:'so'+hKey(s.h)+d, day:d, kind:'info', done:'info', from:s.club, text:mgrT23().soPaid(s.h, s.club, mgrMoney(pay))});
+    return false;
+  });
+}
+
+/* ПЕРЕГОВОРЫ С КЛУБОМ: игрок в обмен и аренда с правом выкупа. */
+function mgrSwapList(){
+  return mgrAll().filter(h=>!mgrLoanInOf(h)).map(h=>({h:h, v:Math.round(mgrSaleValue(h)*0.8/500)*500})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0, 6);
+}
+function mgrNegBuyDefault(n){ return Math.max(0, Math.round(((n.buyCounter ? n.buyAsk : n.buyAsk*0.8)-(n.swapVal||0))/500)*500); }
+function mgrLoanFee(n){ return Math.round(n.buyAsk*0.15/500)*500; }
+function mgrLoanPrice(n){ return Math.round(n.buyAsk*0.9/500)*500; }
+function mgrNegExtraHTML(n){
+  if(n.step!=='club') return '';
+  const T=mgrT23(), list=mgrSwapList();
+  return (list.length ? '<small>'+esc(n.swap ? T.swOn(n.swap, mgrMoney(n.swapVal)) : T.swH)+'</small><div class="mg-seg mgc-swap">'+
+      list.map(x=>'<button data-sw="'+esc(x.h)+'" class="'+(n.swap===x.h ? 'on' : '')+'">'+esc(x.h)+' · '+mgrMoney(x.v)+'</button>').join('')+'</div>' : '')+
+    '<div class="mg-cta"><button class="hero-btn hero-btn-alt" data-act="loan">'+esc(T.loanBtn(mgrMoney(mgrLoanFee(n))))+'</button></div>';
+}
+function mgrNegSwapPick(h){
+  const n=MGR_NEG; if(!n) return;
+  if(n.swap===h){ n.swap=null; n.swapVal=0; }
+  else { const x=mgrSwapList().find(y=>y.h===h); if(!x) return; n.swap=x.h; n.swapVal=x.v; }
+  mgrNegDraw();
+}
+function mgrSwapDone(n){
+  if(!n.swap || !n.club) return;
+  mgrDrop(n.swap); MGR.moves=MGR.moves||{}; MGR.moves[hKey(n.swap)]=n.club;
+  MGR.log.unshift({day:CAREER.career.day, kind:'leave', name:n.swap, sum:0});
+  MGR.inbox=MGR.inbox||[]; MGR.inbox.unshift({id:'sw'+hKey(n.swap)+CAREER.career.day, day:CAREER.career.day, kind:'info', done:'info', from:n.club, text:mgrT23().swGone(n.swap, n.club)});
+}
+function mgrLoanInOf(h){ const k=(MGR.contracts||{})[hKey(h)]; return (k && k.loanIn) || null; }
+function mgrLoanIn(){
+  const n=MGR_NEG, T=mgrT23(); if(!n || n.step!=='club' || !n.club) return;
+  const c=mgrCard(n.h); if(!c) return;
+  const fee=mgrLoanFee(n), wage=Math.round(mgrSalary(c)/50)*50;
+  if(MGR.club.cash<fee){ n.msg=mgrT2().noMoney; mgrNegDraw(); return; }
+  if(MGR.club.wageCap!=null && wage>mgrWageRoom()){ n.msg=mgrT9().overCap(mgrMoney(MGR.club.wageCap)); mgrNegDraw(); return; }
+  const box=document.getElementById('mgNeg'); if(box) box.remove();
+  MGR.club.cash-=fee; mgrPlaceNew(n.h);
+  MGR.contracts=MGR.contracts||{};
+  MGR.contracts[hKey(n.h)]={salary:wage, since:CAREER.career.day, until:MGR.year, clause:0, loanIn:{club:n.club, price:mgrLoanPrice(n), year:MGR.year}};
+  MGR.log.unshift({day:CAREER.career.day, kind:'sign', name:n.h, sum:fee});
+  mgrToast(T.loanDone(n.h, mgrMoney(mgrLoanPrice(n))));
+  MGR_NEG=null; mgrSave(); mgrOpenHub();
+}
+function mgrLoanBuy(h){
+  const l=mgrLoanInOf(h), T=mgrT23(); if(!l) return;
+  if(MGR.club.cash<l.price){ mgrToast(mgrT2().noMoney); return; }
+  MGR.club.cash-=l.price; if(MGR.club.transfer!=null) MGR.club.transfer=Math.max(0, MGR.club.transfer-l.price);
+  const k=MGR.contracts[hKey(h)]; delete k.loanIn; k.until=MGR.year+2; k.clause=Math.round(k.salary*12/1000)*1000;
+  MGR.log.unshift({day:CAREER.career.day, kind:'sign', name:h, sum:l.price});
+  mgrToast(T.loanBought(h)); mgrFeedPost('sign', {h:h}); mgrSave(); mgrRenderHub();
+}
+function mgrSheetExtraHTML(h){
+  const l=mgrLoanInOf(h), hq=esc(String(h).replace(/'/g, ''));
+  return mgrCmpBtnHTML(h)+(l ? '<button class="hg-go" onclick="mgrSheetClose();mgrLoanBuy(\''+hq+'\')">'+esc(mgrT23().loanBuy(mgrMoney(l.price)))+'</button>' : '');
+}
+
+/* ПРЕДКОНТРАКТ. У чужого игрока контракт кончается после сезона (у каждого четвёртого, по нику и году): со второй
+   половины сезона с ним можно договориться, придёт бесплатно. Своих с истекающим контрактом так же уводят. */
+function mgrPreOpen(){
+  const from=MGR.season0||CAREER.career.day, to=ccYearTo();
+  return ccDaysBetween(from, CAREER.career.day)>=ccDaysBetween(from, to)/2;
+}
+function mgrExpiring(c){
+  const o=mgrOrgOf(c); if(!o || o===MGR.club.name) return false;
+  return Math.abs(ccHashStr('mgrexp|'+hKey(c)+'|'+MGR.year))%4===0;
+}
+function mgrPreHas(h){ return (MGR.pre||[]).some(x=>hKey(x.h)===hKey(h)); }
+function mgrMktExtraHTML(c){
+  const T=mgrT23(), hq=esc(String(c.handle).replace(/'/g, ''));
+  if(!mgrExpiring(c)) return mgrCmpBtnHTML(c.handle);
+  return mgrCmpBtnHTML(c.handle)+(mgrPreHas(c.handle) ? '<em class="mgc-tag">'+esc(T.preWait)+'</em>'
+    : mgrPreOpen() ? '<button class="hero-btn hero-btn-alt mg-take" onclick="mgrPreSign(\''+hq+'\')">'+esc(T.preBtn)+'</button>'
+    : '<em class="mgc-tag">'+esc(T.preTag)+'</em>');
+}
+function mgrPreSign(h){
+  mgrMktEnsure(h);
+  const c=mgrCard(h), T2=mgrT2(); if(!c || !mgrExpiring(c) || !mgrPreOpen() || mgrPreHas(h)) return;
+  if(mgrOwned().some(x=>hKey(x)===hKey(h))){ mgrToast(T2.already); return; }
+  if((ccCardOvr(c)||0)>mgrSignCap(true)){ mgrToast(T2.tooGood(c.handle)); return; }
+  const rnd=careerRng(ccHashStr('mgrpre|'+hKey(h)+'|'+MGR.year));
+  MGR_NEG={h:c.handle, acad:false, owned:false, club:null, preClub:mgrOrgOf(c), pre:true, step:'player', buyAsk:0, buyCounter:false, buyDeal:0,
+    wageAsk:Math.max(100, Math.round(mgrSalary(c)*mgrDiff().wage*(1.1+rnd()*0.15)*(1-0.03*mgrStaff('agent'))*(1-0.03*mgrSkill('neg'))/50)*50), wageCounter:false, years:2, clause:true, msg:mgrT23().preMsg};
+  mgrNegDraw();
+}
+function mgrPreDone(n, wage){
+  MGR.pre=(MGR.pre||[]).concat([{h:n.h, wage:wage, years:n.years, clause:n.clause ? mgrClauseOf(n) : 0, club:n.preClub||'', year:MGR.year}]);
+  mgrToast(mgrT23().preDone(n.h)); MGR_NEG=null; mgrSave(); mgrOpenHub();
+}
+// Приход по предконтракту: в новом сезоне, как только клуб открыт.
+function mgrPreArrive(){
+  const due=(MGR.pre||[]).filter(x=>x.year<MGR.year); if(!due.length) return;
+  MGR.pre=(MGR.pre||[]).filter(x=>x.year>=MGR.year);
+  MGR.inbox=MGR.inbox||[];
+  due.forEach(x=>{
+    let c=null; try{ c=mgrCard(x.h); }catch(e){}
+    const day=CAREER.career.day;
+    if(!c || mgrOwned().some(y=>hKey(y)===hKey(x.h))){ MGR.inbox.unshift({id:'prl'+hKey(x.h)+MGR.year, day:day, kind:'info', done:'info', text:mgrT23().preLost(x.h)}); return; }
+    mgrPlaceNew(x.h); MGR.contracts=MGR.contracts||{};
+    MGR.contracts[hKey(x.h)]={salary:x.wage, since:day, until:MGR.year+x.years-1, clause:x.clause||0};
+    MGR.log.unshift({day:day, kind:'sign', name:x.h, sum:0});
+    MGR.inbox.unshift({id:'pri'+hKey(x.h)+MGR.year, day:day, kind:'info', done:'info', h:x.h, text:mgrT23().preIn(x.h)});
+    mgrFeedPost('sign', {h:x.h});
+  });
+  mgrSave();
+}
+function mgrPreOutOf(h){ const p=(MGR.preOut||{})[hKey(h)]; return p && p.year===MGR.year ? p : null; }
+function mgrNoRenew(h){ return !!(mgrLoanInOf(h) || mgrPreOutOf(h)); }
+function mgrPreWeek(d){
+  if(!mgrPreOpen()) return;
+  const T=mgrT23(); MGR.preWarn=MGR.preWarn||{}; MGR.preOut=MGR.preOut||{};
+  let clubs=[]; try{ clubs=[...new Set((ccSceneRoster(MGR.region)||[]).map(c=>mgrOrgOf(c)).filter(o=>o && o!==MGR.club.name))]; }catch(e){}
+  mgrAll().forEach(h=>{
+    const k=hKey(h); if(mgrUntil(h)>MGR.year || mgrNoRenew(h)) return;
+    if(MGR.preWarn[k]!==MGR.year){ MGR.preWarn[k]=MGR.year;
+      MGR.inbox.unshift({id:'rn'+k+MGR.year, day:d, kind:'renewnow', h:h, sum:mgrRenewAsk(h), text:T.preWarn(h, mgrMoney(mgrRenewAsk(h)))}); return; }
+    if(!clubs.length) return;
+    const rnd=careerRng(ccHashStr('mgrpo|'+k+'|'+d+'|'+MGR.year));
+    if(rnd()<(mgrMorale(h)<0 ? 0.12 : 0.05)){
+      const by=clubs[Math.floor(rnd()*clubs.length)];
+      MGR.preOut[k]={club:by, year:MGR.year};
+      (MGR.inbox||[]).forEach(m=>{ if(!m.done && m.kind==='renewnow' && hKey(m.h)===k) m.done='expired'; });
+      MGR.inbox.unshift({id:'po'+k+MGR.year, day:d, kind:'info', done:'info', h:h, from:by, text:T.preOut(h, by)});
+    }
+  });
+}
+// Ответ на «продлить сейчас»: true, если письмо закрыто.
+function mgrRenewNow(m, ok){
+  if(!ok){ m.done='no'; return true; }
+  if(!mgrOwned().some(x=>hKey(x)===hKey(m.h)) || mgrNoRenew(m.h)){ m.done='expired'; return true; }
+  const k=(MGR.contracts||{})[hKey(m.h)]||{}, sal=mgrRenewAsk(m.h);
+  if(MGR.club.wageCap!=null && sal-(k.salary||mgrWage(m.h))>mgrWageRoom()){ mgrToast(mgrT9().capNo); return false; }
+  MGR.contracts[hKey(m.h)]=Object.assign({}, k, {salary:sal, until:MGR.year+2, clause:Math.round(sal*12/1000)*1000});
+  mgrMoraleAdd(m.h, 1); mgrToast(mgrT23().renewed(m.h)); m.done='yes'; return true;
+}
+// Конец сезона: арендованные возвращаются, подписавшие предконтракт уходят.
+function mgrSeasonEnd23(){
+  const T=mgrT23(), day=CAREER.career.day; MGR.inbox=MGR.inbox||[]; MGR.moves=MGR.moves||{};
+  mgrAll().slice().forEach(h=>{
+    const l=mgrLoanInOf(h), p=mgrPreOutOf(h); if(!l && !p) return;
+    const to=l ? l.club : p.club;
+    mgrDrop(h); MGR.moves[hKey(h)]=to||null; MGR.log.unshift({day:day, kind:'leave', name:h, sum:0});
+    MGR.inbox.unshift({id:'se'+hKey(h)+MGR.year, day:day, kind:'info', done:'info', from:to, text:l ? T.loanBack(h, to) : T.preGone(h, to)});
+  });
+  MGR.preOut={}; MGR.preWarn={};
+}
+
+/* РАЗБОР СОПЕРНИКА. К списку сильнейших: чей менеджер как играет, какая по силе твоя команда и совет на вечер. */
+function mgrReportMore(field, club, top){
+  const T=mgrT23(), T7=mgrT7(), st={place:T7.stPlace, bal:T7.stBal, aggr:T7.stAggr};
+  const sorted=field.slice().sort((a,b)=>(b.pow||0)-(a.pow||0));
+  const mine=club.map(t=>'<p>'+esc(T.repRank(mgrPlainName(t), sorted.indexOf(t)+1, sorted.length))+'</p>').join('');
+  const seen={}, styles=[];
+  top.forEach(t=>{ const org=(t.squad||[]).map(c=>mgrOrgOf(c)).find(Boolean), m=org && (MGR.rivals||{})[org];
+    if(!m || seen[org]) return; seen[org]=1; styles.push({org:org, m:m, s:mgrStyleOf(m)}); });
+  const aggr=styles.filter(x=>x.s==='aggr').length, place=styles.filter(x=>x.s==='place').length;
+  const tip=styles.length<2 ? '' : aggr>=styles.length/2 ? T.repAggr : place>=styles.length/2 ? T.repPlace : T.repMix;
+  return '<div class="mg-tips">'+mine+(styles.length ? '<em>'+esc(T.repStyles)+'</em>'+styles.map(x=>'<p>'+esc(x.org)+': '+esc(x.m)+' · '+esc(st[x.s])+'</p>').join('') : '')+(tip ? '<p><b>'+esc(tip)+'</b></p>' : '')+'</div>';
+}
+
+// Общие тики этапа: при отрисовке хаба, раз в неделю и раз в месяц.
+function mgrTick23(){ mgrMe(); mgrPreArrive(); mgrRecTick(); }
+function mgrWeek23(d){ mgrSellOnWeek(d); mgrPreWeek(d); }
 /*@@MGR-TILL@@*/
 /*@@PART js/career/hub-stats-mobile.js@@*/
 function careerBackToHub(){
