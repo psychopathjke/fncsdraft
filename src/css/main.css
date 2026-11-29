@@ -10888,3 +10888,10 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .wg-pick .wg-opp{width:100%;cursor:pointer;font:inherit;color:#e6ecff;text-align:left;}
   @media(max-width:900px){ .wg-opps{grid-template-columns:repeat(2,minmax(0,1fr));} }
   @media(max-width:520px){ .wg-opps{grid-template-columns:1fr;} .wg-pick{grid-template-columns:1fr;} }
+  /* Шапка в два ряда на любом языке: сверху логотип с соцсетями, ниже меню слева, а режим, языки и две кнопки справа.
+     Раньше меню вставало в первый ряд только там, где хватало места, и от языка к языку всё менялось местами. */
+  @media(min-width:890px){
+    .top > div:first-child{flex:1 1 100%;}
+    .top > .site-nav{order:1;}
+    .top > div:last-child{order:2;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;row-gap:8px;}
+  }

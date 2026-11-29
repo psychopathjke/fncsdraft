@@ -35,16 +35,24 @@ const BOOT = `
     out.notes.rows = {logo: logo && Math.round(logo.top), nav: nav && Math.round(nav.top),
                       langs: langs && Math.round(langs.top)};
     check('the navbar is in the page', !!nav && !!pill);
-    if (w > 760) {
-      // Одна строка: середина пилюли лежит внутри высоты строки логотипа.
-      const mid = pill.top + pill.height / 2;
-      check('career sits on the logo line at ' + w,
-            mid > logo.top - pill.height && mid < logo.bottom + pill.height,
+    if (w >= 890) {
+      // Шапка в два ряда на любом языке: меню под логотипом слева, языки и кнопки в том же ряду правее.
+      check('the navbar sits under the logo line at ' + w, pill.top >= logo.bottom - 2,
             JSON.stringify({logo: [Math.round(logo.top), Math.round(logo.bottom)],
                             pill: [Math.round(pill.top), Math.round(pill.bottom)]}));
-      // Языки могут уйти на вторую строку (узкое окно ~900 px) — тогда они и так после пилюли.
       check('and it comes before the languages', pill.right <= langs.left || langs.top >= pill.bottom,
             JSON.stringify({pill: Math.round(pill.right), langs: Math.round(langs.left)}));
+      // Тот же порядок на каждом языке: меню слева, языки справа, и ряд у них один на широком окне.
+      const rows = {}; const langWas = LANG;
+      ['en', 'ru', 'de'].forEach(lg => { try { setLang(lg); } catch (e) {}
+        const p = box('.top .nav-pill.nav-main'), l = box('#langEn');
+        rows[lg] = [Math.round(p.left), p.left < l.left, w >= 1280 ? Math.abs(p.top - l.top) < 30 : true].join(); });
+      try { setLang(langWas); } catch (e) {}
+      check('the header is laid out the same in every language at ' + w, rows.en === rows.ru && rows.ru === rows.de && /true,true$/.test(rows.en), JSON.stringify(rows));
+    } else if (w > 760) {
+      // Между телефоном и широким окном меню стоит своим рядом по центру.
+      check('the navbar keeps its own row at ' + w, pill.top >= logo.bottom - 2,
+            JSON.stringify({pill: Math.round(pill.top), logo: Math.round(logo.bottom)}));
     } else {
       check('on a phone it keeps its own row', pill.top >= logo.bottom,
             JSON.stringify({pill: Math.round(pill.top), logo: Math.round(logo.bottom)}));

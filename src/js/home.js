@@ -1457,6 +1457,9 @@ function svT(){
       ['IGL', 'leads the team: zone, rotations, calls'], ['FRG', 'fragger: takes the fights and the kills'], ['Energy', 'spent on training and tournaments, comes back over a day']]
   };
 }
+// Две кнопки шапки подписаны на всех семи языках; остальное в окнах на русском и английском.
+const SV_BTN={fr:['Nouveautés', 'Signaler un bug'], it:['Novità', 'Segnala un bug'], pt:['Novidades', 'Reportar bug'], de:['Neuigkeiten', 'Bug melden'], es:['Novedades', 'Reportar un bug']};
+function svBtnText(i){ const lg=(typeof LANG!=='undefined' ? LANG : 'en'), T=svT(); return SV_BTN[lg] ? SV_BTN[lg][i] : (i ? T.bug : T.news); }
 function svBase(){ try{ return ccErrLogBase(); }catch(e){ return ''; } }
 function svPost(kind, msg, src){
   try{
@@ -1578,16 +1581,16 @@ function svFootDraw(){
   try{ const es=document.getElementById('langEs'), rowTop=es && es.parentNode && es.parentNode.parentNode;
     if(rowTop){ let b=document.getElementById('svTopNews');
       if(!b){ b=document.createElement('button'); b.type='button'; b.id='svTopNews'; b.setAttribute('onclick', 'svNewsOpen()'); rowTop.appendChild(b); }
-      b.className='sv-link sv-top sv-news'+(svNewsUnseen() ? ' dot' : ''); b.textContent=svT().news;
+      b.className='sv-link sv-top sv-news'+(svNewsUnseen() ? ' dot' : ''); b.textContent=svBtnText(0);
       let g=document.getElementById('svTopBug');
       if(!g){ g=document.createElement('button'); g.type='button'; g.id='svTopBug'; g.className='sv-link sv-top sv-bug'; g.setAttribute('onclick', 'svBugOpen()'); rowTop.appendChild(g); }
-      g.textContent=svT().bug; } }catch(e){}
+      g.textContent=svBtnText(1); } }catch(e){}
   const foot=document.querySelector('.site-foot'); if(!foot) return;
   let box=document.getElementById('svFoot');
   if(!box){ box=document.createElement('span'); box.id='svFoot'; box.className='sv-foot'; foot.insertBefore(box, foot.firstChild); }
   const T=svT();
-  box.innerHTML='<button type="button" class="sv-link sv-news'+(svNewsUnseen() ? ' dot' : '')+'" onclick="svNewsOpen()">'+esc(T.news)+'</button>'+
-    '<button type="button" class="sv-link sv-bug" onclick="svBugOpen()">'+esc(T.bug)+'</button>';
+  box.innerHTML='<button type="button" class="sv-link sv-news'+(svNewsUnseen() ? ' dot' : '')+'" onclick="svNewsOpen()">'+esc(svBtnText(0))+'</button>'+
+    '<button type="button" class="sv-link sv-bug" onclick="svBugOpen()">'+esc(svBtnText(1))+'</button>';
 }
 
 /* БЫСТРЫЙ СТАРТ. Для того, кто не знает сцену: ник и одна кнопка, страна по языку браузера, остальное по умолчанию. */
@@ -1626,6 +1629,8 @@ function svQuickGo(){
   }catch(e){}
   const wrap=()=>{ try{ if(typeof show==='function' && !show._sv){ const was=show; show=function(id){ const r=was.apply(this, arguments); try{ svOnShow(id); svFootDraw(); }catch(e){} return r; }; show._sv=1; } }catch(e){}
     [['dailyStart', 'daily_play'], ['gdNote', 'minigame'], ['mgrStart', 'mgr_start'], ['homeOpenDraft', 'draft_open']].forEach(x=>{ try{ const f=window[x[0]]; if(typeof f==='function' && !f._sv){ const g=function(){ try{ svEv(x[1]); }catch(e){} return f.apply(this, arguments); }; g._sv=1; window[x[0]]=g; } }catch(e){} }); };
-  const start=()=>{ wrap(); try{ svFootDraw(); }catch(e){} svEv('visit'); };
+  // Смена языка: кнопки и блок быстрого старта перерисовываются сразу и ещё раз, когда догрузится словарь.
+  const lang=()=>{ try{ const f=window.setLang; if(typeof f==='function' && !f._sv){ const g=function(){ const r=f.apply(this, arguments); const again=()=>{ try{ svFootDraw(); if(document.getElementById('svQuick')) svQuickDraw(); }catch(e){} }; again(); setTimeout(again, 600); return r; }; g._sv=1; window.setLang=g; } }catch(e){} };
+  const start=()=>{ wrap(); lang(); try{ svFootDraw(); }catch(e){} svEv('visit'); };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start, 0);
 })();
