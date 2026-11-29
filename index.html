@@ -11337,6 +11337,22 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .mgc-row b.win{color:#8be0a8;}
   .mg-seg.mgc-swap{flex-wrap:wrap;gap:6px;}
   @media(max-width:600px){ .mg-list.mgc-rec li span{min-width:0;display:block;} }
+  /* Менеджер: первые шаги, причины настроя, упражнения недели, разбор соперника. */
+  .mg24-steps{display:flex;flex-direction:column;gap:5px;margin:0 0 12px;padding:12px 14px;}
+  .mg24-steps em{font-style:normal;font-size:11px;font-weight:800;color:#a9bbe3;}
+  .mg24-steps b{font-size:14px;color:#fff;}
+  .mg24-steps small{font-size:12px;line-height:1.4;color:#a9bbe3;}
+  .mg24-mood{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;}
+  .mg24-mood em{flex:1 1 100%;font-style:normal;font-size:11px;font-weight:800;color:#a9bbe3;}
+  .mg24-mood span{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.06);color:#e6ecff;}
+  .mg24-mood span.up{color:#8be0a8;}
+  .mg24-mood span.down{color:#ff9b9b;}
+  .mg24-drill{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px;}
+  .mg24-drill em{font-style:normal;font-size:12px;font-weight:800;color:#a9bbe3;min-width:56px;}
+  .mg24-drill .mg-seg{flex-wrap:wrap;gap:6px;}
+  .mg24-drill .mg-seg button{min-height:36px;}
+  .mg24-drill small{flex:1 1 100%;font-size:12px;color:#a9bbe3;}
+  .mg24-brief .mg-tips{margin:6px 0 0;}
 /*@@PART shell.html@@*/
 </style>
 <!-- ?v= — это НЕ украшение, это починка того, что он поймал 24 августа.
@@ -124654,7 +124670,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='f2aee957';
+const CC_BUILD='9a59c4da';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
@@ -180654,6 +180670,7 @@ function mgrPayMonths(toDay){
     try{ mgrAcadCupMonth(m); }catch(e){ console.error('mgrAcadCupMonth', e); }
     try{ mgrRivalMonth(m); mgrJobMonth(m); }catch(e){}
     try{ mgrMeMonth(m); }catch(e){ console.error('mgrMeMonth', e); }
+    try{ mgrMonth24(m); }catch(e){ console.error('mgrMonth24', e); }
     try{ mgrStreamAskMonth(m); }catch(e){ console.error('mgrStreamAskMonth', e); }
     /* Долг (его слово 8.10: «если в карьере −500к, то завершается карьера — это слишком большой минус»): было −8 доверия
        за любой месяц в минусе — к −500 тыс. совет увольнял. Теперь −1…−4 по размеру долга против оборота клуба, первый
@@ -180750,7 +180767,7 @@ function mgrTabBody(tab){
   if(tab==='inbox') return mgrSubTabsHTML('inbox', [['mail', T9.mail], ['feed', T9.feed], ['world', T9.wMedia]])+(MGR_SUB.inbox==='world' ? mgrWorldFeedHTML() : MGR_SUB.inbox==='feed' ? mgrFeedHTML() : '<div class="ch-tile mgi"><h4>'+esc(T9.tabs.inbox)+'</h4>'+mgrInboxHTML()+'</div>');
   if(tab==='club'){ const s=MGR_SUB.club;
     return mgrSubTabsHTML('club', [['train', T9.train], ['sponsors', T9.tabs.sponsors], ['mobile', mgrT22M().tab], ['youth', T9.youth], ['creators', T9.creators], ['base', T9.base], ['press', T9.press]])+
-      '<div class="mgk-body">'+(s==='sponsors' ? mgrSponsorsTabHTML() : s==='mobile' ? mgrMobileHTML() : s==='creators' ? mgrCreatorsHTML() : s==='youth' ? mgrYouthHTML() : s==='base' ? mgrFacHTML() : s==='sponsor' ? mgrDealHTML() : s==='press' ? mgrEvFreqHTML() : mgrTrainHTML()+mgrScrimPickHTML()+mgrContentHTML())+'</div>'; }
+      '<div class="mgk-body">'+(s==='sponsors' ? mgrSponsorsTabHTML() : s==='mobile' ? mgrMobileHTML() : s==='creators' ? mgrCreatorsHTML() : s==='youth' ? mgrYouthHTML() : s==='base' ? mgrFacHTML() : s==='sponsor' ? mgrDealHTML() : s==='press' ? mgrEvFreqHTML() : mgrTrainHTML()+mgrDrillsHTML()+mgrScrimPickHTML()+mgrContentHTML())+'</div>'; }
   if(tab==='tables'){ const s=MGR_SUB.tables;
     return mgrSubTabsHTML('tables', [['stats', T9.stats], ['events', T9.wEvents], ['clubs', T9.wClubs], ['trophies', T9.trophies], ['managers', T9.managers], ['me', mgrT23().me]])+
       '<div class="mgk-body">'+(s==='events' ? mgrWorldEventsHTML() : s==='clubs' ? mgrWorldClubsHTML() : s==='trophies' ? mgrTrophiesHTML()+mgrRecordsHTML() : s==='managers' ? mgrMgrRankHTML()+mgrRivalsHTML() : s==='me' ? mgrMeHTML() : mgrStatsHTML())+'</div>'; }
@@ -180908,7 +180925,7 @@ function mgrCentreHTML(){
   const dls=mgrDeadlineSoon();
   const dl=dls ? '<div class="ch-tile mgc-dl" onclick="MGR_SUB.transfers=\'market\';mgrRenderHub(\'transfers\')"><b>⏰ '+esc(T9.dlSoon(dls.left))+'</b></div>' : '';
   setTimeout(mgrNewsTick, 0);
-  return dl+'<div class="mfc-grid">'+play+news+notes+table+sched+dev+'</div>'+'<div class="mg22-row">'+mgrRivalTileHTML()+mgrBootTileHTML()+'</div>';
+  return dl+mgrStepsHTML()+'<div class="mfc-grid">'+play+news+notes+table+sched+dev+'</div>'+'<div class="mg22-row">'+mgrRivalTileHTML()+mgrBootTileHTML()+'</div>';
 }
 // Картинка турнира: арт этого дня из календаря сцены (как в карьере), иначе — арт сезона FNCS.
 function mgrEvArt(ev){
@@ -181018,7 +181035,7 @@ function mgrSheetOpen(h){
           [['', T9.planNone], ['roleIGL', L().roleIGL], ['roleFRG', L().roleFRG]].map(([v,l])=>'<option value="'+v+'"'+((p.role||'')===v ? ' selected' : '')+'>'+esc(T9.planRole+': '+l)+'</option>').join('')+'</select>'+
         (left!=null ? '<small>'+esc(T9.planLeft(left))+'</small>' : '')+
         '<button class="hg-go'+(p.focus ? ' on' : '')+'" onclick="mgrPlanSet(\''+hq+'\', \'focus\', '+(p.focus ? 'false' : 'true')+');mgrSheetOpen(\''+hq+'\')">'+esc(T9.planFocus)+': '+esc(p.focus ? T9.planOn : T9.planOff)+'</button></div>'; })()+
-    '<div class="mgs-act"><button class="hg-go" onclick="mgrSheetClose();mgrTalk(\''+hq+'\')">'+esc(mgrT5().talk)+'</button>'+mgrSheetExtraHTML(h)+move+mgrSaleHTML(h)+
+    mgrMoodWhyHTML(h)+'<div class="mgs-act"><button class="hg-go" onclick="mgrSheetClose();mgrTalk(\''+hq+'\')">'+esc(mgrT5().talk)+'</button>'+mgrSheetExtraHTML(h)+move+mgrSaleHTML(h)+
       ((inAcad || team<0) ? '<button class="hg-go" onclick="mgrSheetClose();mgrLoan(\''+hq+'\');mgrRenderHub()">'+esc(T9.toLoan)+'</button>' : '')+
       '<button class="hg-go mgs-bad" onclick="mgrSheetClose();mgrRelease(\''+hq+'\')">'+esc(T2.release)+'</button></div></div>';
   el.hidden=false;
@@ -183794,6 +183811,7 @@ function mgrEventWeek(d){
   MGR.inbox.unshift(m);
 }
 function mgrEventDo(m, ok){
+  if(m.saga) return mgrSagaDo(m, ok);
   const c=MGR.club; c.rep=(c.rep!=null ? c.rep : 50);
   const rep=d=>{ c.rep=Math.max(0, Math.min(100, c.rep+d)); };
   const mod=(h, d)=>{ MGR.nightMod=MGR.nightMod||{}; MGR.nightMod[hKey(h)]=(MGR.nightMod[hKey(h)]||0)+d; };
@@ -184252,7 +184270,7 @@ function mgrClubTeams(size){
      каждый игрок клуба сам за себя (без гостей и академии), все в одном поле, как составы. */
   if(size===1) return MGR.teams.flatMap(t=>t.cards).map((h,i)=>{ const c=mgrCard(h); if(!c) return null;
     const tm=careerTeam([c]); tm.name=c.handle; tm.isClub=true; tm.mgrId='s:'+hKey(h); tm.mgrReg=mgrRegOfCard(c); if(i===0) tm.isYou=true;
-    tm.pow+=mgrMorale(h)+mgrNightPow(); return tm; }).filter(Boolean);
+    tm.pow+=mgrMorale(h)+mgrNightPow(); tm.closeEdge=(tm.closeEdge||0)+mgrDrillEdge(); tm._drE=1; return tm; }).filter(Boolean);
   return MGR.teams.filter(t=>mgrTeamSize(t)===size).map((t,i)=>{
     const cards=mgrTeamPeople(t).map(mgrCard).filter(Boolean); const tm=careerTeam(cards);
     tm.name=teamLabel(cards); tm.isClub=true; tm.mgrId=t.id; tm.mgrReg=mgrTeamRegion(t); if(i===0) tm.isYou=true;
@@ -184260,6 +184278,7 @@ function mgrClubTeams(size){
     const foc=cards.filter(c=>(MGR.focus||{})[hKey(c.handle)]).length*0.5;
     const evMod=cards.reduce((s,c)=>s+((MGR.nightMod||{})[hKey(c.handle)]||0), 0)/Math.max(1, cards.length);
     tm.pow+=mor+mgrNightPow()+(mgrTeamTier(t, 'analyst')-mgrStaff('analyst'))*0.4+mgrTeamChem(t)/5+foc+evMod;   // аналитик состава вместо общего
+    tm.closeEdge=(tm.closeEdge||0)+mgrDrillEdge(); tm._drE=1;   // упражнение «Файты»: только ближний бой
     return tm; });
 }
 /* АКАДЕМИЯ НА КАПАХ (Notion «19.10», скрин 44, отзыв игрока: «add that the academy players participate in competitions»).
@@ -184364,6 +184383,7 @@ async function mgrPlay(){
   MGR_NIGHT=club;
   club.forEach(t=>{ t._mgrStyle=t._mgrStyle||'bal'; });
   mgrSetYou(club, await mgrPickTeam(club));
+  try{ mgrBriefBox(field, club); }catch(e){ console.error('mgrBriefBox', e); }
   const ranked=await mgrRunStage(field, club, CC_VICTORY_R1_GAMES, victoryR1Points, CC_VICTORY_R1_KILL, ev.name, ccVictoryLobby(ev, size===1));
   try{ mgrWorldStore(ev, ranked, true); }catch(e){}
   const row={day:ev.day, kind:'night', name:ev.name, teams:[]};
@@ -184676,7 +184696,7 @@ function mgrCarJoinRecord(field, opts){
 function mgrCarHooks(on){
   if(on && !mgrCarHooks.sim){
     const sim=simulateGamesLive, money=careerMoneyAdd; mgrCarHooks.sim=sim; mgrCarHooks.money=money;
-    simulateGamesLive=async function(teams){ try{ mgrCarJoinField(teams, arguments[8]); }catch(e){ console.error('mgrCarJoinField', e); }
+    simulateGamesLive=async function(teams){ try{ mgrDrillField(teams); }catch(e){} try{ mgrCarJoinField(teams, arguments[8]); }catch(e){ console.error('mgrCarJoinField', e); }
       // Составы клуба — в ОДНОЙ сотне большого поля (его слово 8.10: «все должны играть в одном лобби»; исключение — разные
       // хиты или не прошедшие: их просто нет в этом поле). opts.together — тот же механизм, что держит вместе людей гонки.
       try{ const o=arguments[8]; const tg=(teams||[]).filter(t=>t && (t.isYou || t.isClub)); if(o && tg.length>1 && !mgrCarIsHeat(o)) o.together=tg; }catch(e){}
@@ -185598,6 +185618,7 @@ function mgrMgrRankHTML(){
 function mgrMeSeason(okEarn, okPlace, fired){
   const me=mgrMe(); if(me.seasonDone===MGR.year) return;
   me.seasonDone=MGR.year;
+  try{ mgrGoalSeason(); }catch(e){ console.error('mgrGoalSeason', e); }
   const best=(MGR.board||{}).best;
   mgrMeRepAdd((okEarn ? 4 : 0)+(okPlace ? 5 : 0)+(okEarn && okPlace ? 3 : 0)+(best===1 ? 5 : best!=null && best<=3 ? 2 : 0)-(fired ? 15 : 0));
   const rk=mgrMgrRank();
@@ -185616,7 +185637,7 @@ function mgrMeHTML(){
     row(T.meClub, esc(MGR.club.name))+row(T.meUntil, String(me.until))+row(T.meWage, mgrMoney(mgrMeWage())+' '+esc(mgrT().month))+row(T.meMoney, mgrMoney(me.money||0))+
     row(T.meRep, mgrMeRep()+' / 100')+(rk.rows.length>1 ? row(T.meRank, esc(T.meRankOf(rk.at, rk.rows.length))) : '')+
     (me.from ? '<p class="mg-hint">'+esc(T.meFrom(me.from.nick, mgrMoney(me.from.earned), me.from.majors))+'</p>' : '')+'</div>'+
-    '<div class="ch-tile"><h4>'+esc(T.skH)+'</h4><div class="mgc-skills">'+skills+'</div></div>'+
+    mgrGoalHTML()+'<div class="ch-tile"><h4>'+esc(T.skH)+'</h4><div class="mgc-skills">'+skills+'</div></div>'+
     '<div class="ch-tile"><h4>'+esc(T.meHist)+'</h4><ul class="mg-list"><li><span>'+MGR.year+'</span>'+esc(MGR.club.name)+' · '+esc(T.meNow)+'</li>'+hist+'</ul></div>';
 }
 
@@ -185891,8 +185912,327 @@ function mgrReportMore(field, club, top){
 }
 
 // Общие тики этапа: при отрисовке хаба, раз в неделю и раз в месяц.
-function mgrTick23(){ mgrMe(); mgrPreArrive(); mgrRecTick(); }
-function mgrWeek23(d){ mgrSellOnWeek(d); mgrPreWeek(d); }
+function mgrTick23(){ mgrMe(); mgrPreArrive(); mgrRecTick(); try{ mgrTick24(); }catch(e){ console.error('mgrTick24', e); } }
+function mgrWeek23(d){ mgrSellOnWeek(d); mgrPreWeek(d); try{ mgrWeek24(d); }catch(e){ console.error('mgrWeek24', e); } }
+/* ---- Этап 24: первые шаги менеджера, отчёт о развитии и рывок после подиума, причины настроя, проверка совета
+   в середине сезона и своя цель сезона, упражнения недели с разным эффектом, истории в почте из нескольких писем,
+   разбор соперника на экране турнира. Числа подобраны, не замерены. */
+function mgrT24(){
+  const ru=(typeof LANG!=='undefined' && LANG==='ru');
+  return ru ? {
+    stCap:'Первые шаги', stNext:'Дальше', stRew:'Награда: +1 к репутации менеджера',
+    st:{train:'выбрать тренировку недели', night:'сыграть первый турнир', scout:'заказать отчёт скаута', staff:'нанять человека в штаб', sign:'подписать игрока',
+      sponsor:'подписать спонсора', drill:'поставить упражнение недели', top10:'войти в топ-10 турнира', goal:'выбрать цель сезона', skill:'пройти первый курс'},
+    stH:{train:'Клуб, вкладка «Тренировки».', night:'Центр, кнопка «Играть».', scout:'Трансферы, «Рынок»: кнопка «Скаут» у игрока.', staff:'Клуб, «Тренировки»: штаб под тренировками.',
+      sign:'Трансферы, «Рынок».', sponsor:'Клуб, «Спонсоры».', drill:'Клуб, «Тренировки»: два упражнения под планом недели.', top10:'Место считается по итогу турнира.',
+      goal:'Таблицы, «Профиль».', skill:'Таблицы, «Профиль»: курсы за личные деньги.'},
+    devH:m=>'Развитие за месяц', devUp:l=>'Выросли: '+l, devNone:'За месяц никто не вырос', devStall:(h, w)=>h+' стоит: '+w,
+    devWhy:{cap:'упёрся в потолок', tired:'команда вымотана', sad:'плохой настрой', bench:'сидит в запасе', luck:'месяц без прорыва'},
+    devJump:(h, e)=>h+' прибавил после '+e,
+    moodH:'Что влияет на настрой',
+    mood:{bench:'сидит в запасе', promise:d=>'ждёт обещанного до '+d, lowWage:'зарплата ниже рынка', expiring:'контракт кончается после сезона', tired:'команда вымотана',
+      chemUp:'сыгран с составом', chemDown:'в составе нет сыгранности', hot:'рядом вспыльчивый напарник', goodNight:'хороший последний турнир', badNight:'провальный последний турнир',
+      preOut:'уходит после сезона', loan:'в аренде до конца сезона', none:'Ничего особенного: настрой ровный'},
+    midOk:'Совет доволен серединой сезона: клуб идёт по плану', midBad:(e, p)=>'Совет недоволен серединой сезона: заработано '+e+', лучшее место '+p+'. Доверие упало',
+    midMix:'Середина сезона: одна цель совета идёт по плану, вторая отстаёт',
+    goalH:'Цель сезона', goalPick:'Выбери одну цель на сезон. Выполнишь: репутация и личные деньги.', goalRew:(r, m)=>'+'+r+' к репутации, '+m,
+    goal:{cup:'Выиграть турнир', top3:'Три раза войти в топ-3', profit:s=>'Закончить сезон с плюсом '+s, youth:'Дать игроку до 18 лет 8 турниров'},
+    goalBtn:'Выбрать', goalProg:(a, b)=>a+' из '+b, goalDone:n=>'Цель сезона выполнена: '+n, goalFail:n=>'Цель сезона не выполнена: '+n,
+    drH:'Упражнения недели', drNote:'Два упражнения сверх плана. Каждое, кроме отдыха, добавляет усталости.', drSlot:n=>'Слот '+n,
+    dr:{none:'Пусто', fight:'Файты', chem:'Сыгранность', mind:'Разговоры', rest:'Отдых'},
+    drN:{none:'ничего', fight:'+0.6 в ближнем бою на турнире', chem:'+1 сыгранности каждой паре в неделю', mind:'раз в неделю поднимает настрой одному недовольному', rest:'−8 усталости в неделю'},
+    sgFeud1:(a, b)=>a+' и '+b+' поссорились после скрима и не разговаривают', sgSide:a=>'Встать на сторону '+a, sgStay:'Не вмешиваться',
+    sgFeud2a:b=>b+' считает, что ты выбрал сторону, и просит трансфер', sgPromise:'Пообещать место в основе', sgList:'Выставить на трансфер',
+    sgFeud2b:'Состав просит тебя решить ссору: играть так дальше нельзя', sgTeam:s=>'Тимбилдинг · '+s, sgFine:'Оштрафовать обоих',
+    sgPoach1:(c, h)=>'Слух: '+c+' ведёт разговоры с '+h, sgNoSale:'Заявить: не продаётся', sgSilent:'Промолчать',
+    sgPoach2:(h, s)=>h+' узнал об интересе и просит '+s+' в месяц', sgRaise:'Дать прибавку', sgNoRaise:'Отказать',
+    sgSp1:'Спонсор недоволен результатами и хочет разговора', sgSpTop:'Пообещать топ-10 на ближайшем турнире', sgSpContent:'Предложить контент вместо результата',
+    sgSpOk:s=>'Обещание спонсору сдержано: бонус '+s, sgSpBad:s=>'Обещание спонсору не сдержано: штраф '+s+', доверие совета упало',
+    brief:'Разбор соперника'
+  } : {
+    stCap:'First steps', stNext:'Next', stRew:'Reward: +1 manager reputation',
+    st:{train:'pick the training of the week', night:'play your first tournament', scout:'order a scout report', staff:'hire someone to the staff', sign:'sign a player',
+      sponsor:'sign a sponsor', drill:'set a drill of the week', top10:'finish a tournament in the top 10', goal:'pick a season goal', skill:'take your first course'},
+    stH:{train:'Club, the Training tab.', night:'Centre, the Play button.', scout:'Transfers, Market: the Scout button on a player.', staff:'Club, Training: the staff under the training.',
+      sign:'Transfers, Market.', sponsor:'Club, Sponsors.', drill:'Club, Training: two drills under the weekly plan.', top10:'Placement is taken from the final table.',
+      goal:'Tables, Profile.', skill:'Tables, Profile: courses for personal money.'},
+    devH:m=>'Development this month', devUp:l=>'Improved: '+l, devNone:'Nobody improved this month', devStall:(h, w)=>h+' is stuck: '+w,
+    devWhy:{cap:'at his ceiling', tired:'the team is worn out', sad:'low mood', bench:'sits on the bench', luck:'a month without a breakthrough'},
+    devJump:(h, e)=>h+' stepped up after '+e,
+    moodH:'What moves his mood',
+    mood:{bench:'sits on the bench', promise:d=>'waits for a promise until '+d, lowWage:'wage below the market', expiring:'contract ends after the season', tired:'the team is worn out',
+      chemUp:'clicks with the roster', chemDown:'no chemistry in the roster', hot:'a hot-headed teammate nearby', goodNight:'a good last tournament', badNight:'a poor last tournament',
+      preOut:'leaves after the season', loan:'on loan until the season ends', none:'Nothing special: the mood is even'},
+    midOk:'The board is happy at mid-season: the club is on plan', midBad:(e, p)=>'The board is unhappy at mid-season: earned '+e+', best place '+p+'. Confidence dropped',
+    midMix:'Mid-season: one board goal is on plan, the other is behind',
+    goalH:'Season goal', goalPick:'Pick one goal for the season. Reach it for reputation and personal money.', goalRew:(r, m)=>'+'+r+' reputation, '+m,
+    goal:{cup:'Win a tournament', top3:'Finish in the top 3 three times', profit:s=>'End the season '+s+' up', youth:'Give a player aged 18 or under 8 tournaments'},
+    goalBtn:'Pick', goalProg:(a, b)=>a+' of '+b, goalDone:n=>'Season goal reached: '+n, goalFail:n=>'Season goal missed: '+n,
+    drH:'Drills of the week', drNote:'Two drills on top of the plan. Each one, except rest, adds fatigue.', drSlot:n=>'Slot '+n,
+    dr:{none:'Empty', fight:'Fights', chem:'Chemistry', mind:'Talks', rest:'Rest'},
+    drN:{none:'nothing', fight:'+0.6 in close fights at a tournament', chem:'+1 chemistry to every pair a week', mind:'once a week lifts the mood of one unhappy player', rest:'−8 fatigue a week'},
+    sgFeud1:(a, b)=>a+' and '+b+' fell out after a scrim and are not talking', sgSide:a=>'Take the side of '+a, sgStay:'Stay out of it',
+    sgFeud2a:b=>b+' thinks you picked a side and asks for a transfer', sgPromise:'Promise a starting place', sgList:'Put on the transfer list',
+    sgFeud2b:'The roster asks you to settle the quarrel: they cannot play like this', sgTeam:s=>'Team building · '+s, sgFine:'Fine both',
+    sgPoach1:(c, h)=>'Rumour: '+c+' is talking to '+h, sgNoSale:'State: not for sale', sgSilent:'Say nothing',
+    sgPoach2:(h, s)=>h+' heard about the interest and asks for '+s+' a month', sgRaise:'Give the raise', sgNoRaise:'Refuse',
+    sgSp1:'The sponsor is unhappy with the results and wants a talk', sgSpTop:'Promise a top 10 at the next tournament', sgSpContent:'Offer content instead of results',
+    sgSpOk:s=>'The promise to the sponsor is kept: bonus '+s, sgSpBad:s=>'The promise to the sponsor is broken: penalty '+s+', board confidence dropped',
+    brief:'Opponent report'
+  };
+}
+function mgrInfo24(id, text, extra){ MGR.inbox=MGR.inbox||[]; MGR.inbox.unshift(Object.assign({id:id, day:CAREER.career.day, kind:'info', done:'info', text:text}, extra||{})); }
+function mgrNightsNow(){ let a=[]; try{ a=mgrSeasonNights(); }catch(e){} return a; }
+
+/* ПЕРВЫЕ ШАГИ. Что уже сделано к первому показу, отмечается молча. */
+const MGR_STEPS=[
+  {id:'train', ok:()=>!!MGR.train},
+  {id:'night', ok:()=>(MGR.log||[]).some(r=>r && r.kind==='night')},
+  {id:'scout', ok:()=>Object.keys(MGR.scouted||{}).length>0},
+  {id:'staff', ok:()=>['coach', 'agent', 'analyst', 'psych', 'smm'].some(k=>mgrStaff(k)>0)},
+  {id:'sign', ok:()=>(MGR.log||[]).some(r=>r && r.kind==='sign')},
+  {id:'sponsor', ok:()=>mgrSponsor()>0},
+  {id:'drill', ok:()=>(MGR.drills||[]).some(k=>k && k!=='none')},
+  {id:'top10', ok:()=>(MGR.log||[]).some(r=>r && r.kind==='night' && (r.teams||[]).some(t=>t.place>0 && t.place<=10 && t.of>=20))},
+  {id:'goal', ok:()=>!!(MGR.goal && MGR.goal.id)},
+  {id:'skill', ok:()=>MGR_SKILLS.some(k=>mgrSkill(k)>0)}
+];
+function mgrStepsTick(){
+  const first=!MGR.steps; if(first) MGR.steps={done:{}};
+  MGR_STEPS.forEach(s=>{
+    if(MGR.steps.done[s.id]) return;
+    let ok=false; try{ ok=!!s.ok(); }catch(e){}
+    if(!ok) return;
+    MGR.steps.done[s.id]=1;
+    if(!first){ mgrMeRepAdd(1); }
+  });
+}
+function mgrStepsHTML(){
+  const T=mgrT24(), st=MGR.steps; if(!st) return '';
+  const n=MGR_STEPS.filter(s=>st.done[s.id]).length; if(n>=MGR_STEPS.length) return '';
+  const next=MGR_STEPS.find(s=>!st.done[s.id]);
+  return '<div class="ch-tile mg24-steps"><em>'+esc(T.stCap)+' · '+n+'/'+MGR_STEPS.length+'</em><span class="nb-dots">'+
+    MGR_STEPS.map(s=>'<i class="'+(st.done[s.id] ? 'on' : s===next ? 'next' : '')+'" title="'+esc(T.st[s.id])+'"></i>').join('')+'</span>'+
+    '<b>'+esc(T.stNext)+': '+esc(T.st[next.id])+'</b><small>'+esc(T.stH[next.id])+' '+esc(T.stRew)+'</small></div>';
+}
+
+/* ОТЧЁТ О РАЗВИТИИ раз в месяц: кто вырос и почему стоят молодые. Рывок: после подиума игрок может прибавить сразу. */
+function mgrDevReport(monthKey){
+  const T=mgrT24(), dev=MGR.dev||{}, seen=MGR.devSeen;
+  MGR.devSeen=Object.assign({}, dev);
+  if(!seen) return;
+  const all=mgrAllAcad(), up=all.filter(h=>(dev[hKey(h)]||0)>(seen[hKey(h)]||0));
+  const stall=all.filter(h=>up.indexOf(h)<0 && mgrAgeNow(h)!=null && mgrAgeNow(h)<=21).slice(0, 3).map(h=>{
+    const c=mgrCard(h), r=c ? (ccCardOvr(c)||0) : 0, pot=mgrPot(h)||97;
+    const why=r>=Math.min(97, pot) ? 'cap' : mgrFatigue()>80 ? 'tired' : mgrMorale(h)<0 ? 'sad' : (MGR.bench||[]).indexOf(h)>=0 ? 'bench' : 'luck';
+    return T.devStall(h, T.devWhy[why]); });
+  if(!up.length && !stall.length) return;
+  mgrInfo24('dv'+MGR.year+monthKey, T.devH(monthKey)+'. '+(up.length ? T.devUp(up.join(', ')) : T.devNone)+(stall.length ? '. '+stall.join('. ') : ''));
+}
+function mgrJumpTick(){
+  const log=MGR.log||[], day=CAREER.career.day;
+  for(let i=log.length-1; i>=0; i--){
+    const r=log[i]; if(!r || r.kind!=='night' || r._jmp) continue; r._jmp=1;
+    if(r.day!==day || (r.year!=null && r.year!==MGR.year)) continue;
+    (r.teams||[]).forEach(t=>{ if(!(t.place>0 && t.place<=3 && t.of>=20)) return;
+      Object.keys(t.kills||{}).forEach(h=>{
+        if(!mgrOwned().some(x=>hKey(x)===hKey(h))) return;
+        const c=mgrCard(h), rt=c ? (ccCardOvr(c)||0) : 99;
+        if(rt>=Math.min(97, mgrPot(h)||97) || careerRng(ccHashStr('mgrjmp|'+hKey(h)+'|'+day+'|'+MGR.year))()>=0.35) return;
+        MGR.dev=MGR.dev||{}; MGR.dev[hKey(h)]=(MGR.dev[hKey(h)]||0)+1;
+        mgrInfo24('jm'+hKey(h)+day+MGR.year, mgrT24().devJump(h, r.name), {h:h});
+      }); });
+  }
+}
+
+/* ПРИЧИНЫ НАСТРОЯ. Сам настрой прежний (от −2 до +2); список говорит, что сейчас на него давит и что держит. */
+function mgrMoodWhy(h){
+  const T=mgrT24().mood, out=[], k=hKey(h), add=(s, t)=>out.push({s:s, t:t});
+  const team=MGR.teams.find(t=>t.cards.some(x=>hKey(x)===k)), c=mgrCard(h);
+  if((MGR.bench||[]).some(x=>hKey(x)===k)) add(-1, T.bench);
+  const pr=(MGR.promises||[]).find(p=>hKey(p.h)===k); if(pr) add(1, T.promise(ccDayLabel(pr.due)));
+  if(c && mgrWage(h)<mgrSalary(c)*0.9) add(-1, T.lowWage);
+  if(mgrLoanInOf(h)) add(0, T.loan); else if(mgrPreOutOf(h)) add(-1, T.preOut); else if(mgrUntil(h)<=MGR.year) add(-1, T.expiring);
+  if(mgrFatigue()>70) add(-1, T.tired);
+  if(team && team.cards.length>1){ const ch=mgrTeamChem(team); if(ch>=6) add(1, T.chemUp); else if(ch<=1) add(-1, T.chemDown);
+    if(team.cards.some(x=>hKey(x)!==k && mgrTrait(x)==='hothead')) add(-1, T.hot); }
+  const last=(MGR.log||[]).find(r=>r && r.kind==='night' && (r.teams||[]).some(t=>t.kills && Object.keys(t.kills).some(x=>hKey(x)===k)));
+  if(last){ const t=last.teams.find(t=>t.kills && Object.keys(t.kills).some(x=>hKey(x)===k));
+    if(t && t.of>=10){ if(t.place<=Math.max(3, t.of*0.2)) add(1, T.goodNight); else if(t.place>t.of*0.6) add(-1, T.badNight); } }
+  return out;
+}
+function mgrMoodWhyHTML(h){
+  const T=mgrT24(), list=mgrMoodWhy(h);
+  return '<div class="mg24-mood"><em>'+esc(T.moodH)+'</em>'+(list.length ? list.map(x=>'<span class="'+(x.s>0 ? 'up' : x.s<0 ? 'down' : '')+'">'+(x.s>0 ? '▲ ' : x.s<0 ? '▼ ' : '')+esc(x.t)+'</span>').join('') : '<span>'+esc(T.mood.none)+'</span>')+'</div>';
+}
+
+/* СЕРЕДИНА СЕЗОНА: совет сверяет обе цели. Своя цель сезона выбирается в профиле, итог считается в конце сезона. */
+function mgrMidSeason(){
+  if(MGR.midDone===MGR.year || !mgrPreOpen()) return;
+  MGR.midDone=MGR.year;
+  const T=mgrT24(), b=MGR.board||{}, earned=(MGR.club.earned||0)-(b.earned0||0);
+  const okEarn=earned>=(b.earn||0)*0.45, okPlace=b.best!=null && b.best<=Math.round((b.place||50)*1.3);
+  if(okEarn && okPlace){ mgrConfAdd(3); mgrInfo24('mid'+MGR.year, T.midOk); }
+  else if(!okEarn && !okPlace){ mgrConfAdd(-5); mgrInfo24('mid'+MGR.year, T.midBad(mgrMoney(earned), b.best!=null ? '#'+b.best : '-')); }
+  else mgrInfo24('mid'+MGR.year, T.midMix);
+}
+const MGR_GOALS={cup:{rep:6, money:20000}, top3:{rep:4, money:12000}, profit:{rep:4, money:12000}, youth:{rep:5, money:15000}};
+function mgrGoalNeed(){ return Math.max(20000, Math.round((MGR.club.turnover||100000)*0.2/1000)*1000); }
+function mgrGoalName(id){ const T=mgrT24(); return id==='profit' ? T.goal.profit(mgrMoney((MGR.goal && MGR.goal.need) || mgrGoalNeed())) : T.goal[id]; }
+function mgrGoalPick(id){
+  if(!MGR_GOALS[id] || (MGR.goal && MGR.goal.year===MGR.year)) return;
+  MGR.goal={year:MGR.year, id:id, cash0:MGR.club.cash, need:mgrGoalNeed()}; mgrSave(); mgrRenderHub();
+}
+function mgrGoalState(){
+  const g=MGR.goal; if(!g || g.year!==MGR.year) return null;
+  const nights=mgrNightsNow(), teams=nights.flatMap(r=>r.teams||[]);
+  if(g.id==='cup'){ const n=teams.filter(t=>t.place===1 && t.of>=20).length; return {a:Math.min(1, n), b:1, done:n>0}; }
+  if(g.id==='top3'){ const n=teams.filter(t=>t.place>0 && t.place<=3 && t.of>=20).length; return {a:Math.min(3, n), b:3, done:n>=3}; }
+  if(g.id==='profit'){ const d=MGR.club.cash-g.cash0; return {a:mgrMoney(Math.max(0, d)), b:mgrMoney(g.need), done:d>=g.need}; }
+  const by={}; nights.forEach(r=>(r.teams||[]).forEach(t=>Object.keys(t.kills||{}).forEach(h=>{ by[h]=(by[h]||0)+1; })));
+  const best=Object.keys(by).filter(h=>{ const a=mgrAgeNow(h); return a!=null && a<=18 && mgrOwned().some(x=>hKey(x)===hKey(h)); }).reduce((m, h)=>Math.max(m, by[h]), 0);
+  return {a:Math.min(8, best), b:8, done:best>=8};
+}
+function mgrGoalSeason(){
+  const g=MGR.goal; if(!g || g.year!==MGR.year || g.closed) return;
+  g.closed=true;
+  const st=mgrGoalState(), T=mgrT24(), R=MGR_GOALS[g.id], name=mgrGoalName(g.id);
+  if(st && st.done){ mgrMeRepAdd(R.rep); mgrMe().money=(mgrMe().money||0)+R.money; mgrInfo24('gl'+MGR.year, T.goalDone(name)); }
+  else mgrInfo24('gl'+MGR.year, T.goalFail(name));
+}
+function mgrGoalHTML(){
+  const T=mgrT24(), g=MGR.goal && MGR.goal.year===MGR.year ? MGR.goal : null;
+  if(g){ const st=mgrGoalState()||{a:0, b:0};
+    return '<div class="ch-tile"><h4>'+esc(T.goalH)+'</h4><div class="mgn-row"><em>'+esc(mgrGoalName(g.id))+'</em><b>'+esc(T.goalProg(st.a, st.b))+'</b></div>'+
+      '<p class="mg-hint">'+esc(T.goalRew(MGR_GOALS[g.id].rep, mgrMoney(MGR_GOALS[g.id].money)))+'</p></div>'; }
+  return '<div class="ch-tile"><h4>'+esc(T.goalH)+'</h4><p class="mg-hint">'+esc(T.goalPick)+'</p><div class="mgc-skills">'+
+    Object.keys(MGR_GOALS).map(id=>'<div class="mgc-skill"><b>'+esc(mgrGoalName(id))+'</b><small>'+esc(T.goalRew(MGR_GOALS[id].rep, mgrMoney(MGR_GOALS[id].money)))+'</small>'+
+      '<button class="hg-go" onclick="mgrGoalPick(\''+id+'\')">'+esc(T.goalBtn)+'</button></div>').join('')+'</div></div>';
+}
+
+/* УПРАЖНЕНИЯ НЕДЕЛИ. Два слота сверх плана, у каждого свой эффект: ближний бой на турнире, сыгранность пар,
+   настрой, усталость. Ближний бой идёт в closeEdge состава, а не в общую силу. */
+const MGR_DRILLS=['none', 'fight', 'chem', 'mind', 'rest'], MGR_DRILL_EDGE=0.6;
+function mgrDrillN(k){ return (MGR.drills||[]).filter(x=>x===k).length; }
+function mgrDrillEdge(){ return MGR_DRILL_EDGE*mgrDrillN('fight'); }
+// Турниры, которые клуб играет раннерами карьеры (Мейджоры, кубки дивизиона): та же прибавка, один раз на состав.
+function mgrDrillField(teams){ const e=mgrDrillEdge(); if(!e) return; (teams||[]).forEach(t=>{ if(t && (t.isYou || t.isClub) && !t._drE){ t._drE=1; t.closeEdge=(t.closeEdge||0)+e; } }); }
+function mgrDrillSet(slot, k){
+  if(MGR_DRILLS.indexOf(k)<0 || !(slot===0 || slot===1)) return;
+  MGR.drills=MGR.drills||['none', 'none']; MGR.drills[slot]=k; mgrSave(); mgrOpenHub();
+}
+function mgrDrillWeek(d){
+  const dr=MGR.drills||[]; if(!dr.length) return;
+  const work=dr.filter(k=>k && k!=='none' && k!=='rest').length;
+  MGR.fatigue=Math.max(0, Math.min(100, (MGR.fatigue||0)+2*work-8*mgrDrillN('rest')));
+  const nc=mgrDrillN('chem');
+  if(nc){ MGR.chem=MGR.chem||{};
+    MGR.teams.forEach(t=>{ for(let i=0;i<t.cards.length;i++) for(let j=i+1;j<t.cards.length;j++){ const k=mgrPairKey(t.cards[i], t.cards[j]); MGR.chem[k]=Math.min(10, (MGR.chem[k]||0)+nc); } }); }
+  const sad=mgrAll().filter(h=>mgrMorale(h)<0);
+  for(let i=0; i<mgrDrillN('mind') && sad.length; i++){ const at=Math.floor(careerRng(ccHashStr('mgrdrm|'+d+'|'+i+'|'+MGR.year))()*sad.length); mgrMoraleAdd(sad.splice(at, 1)[0], 1); }
+}
+function mgrDrillsHTML(){
+  const T=mgrT24(), dr=MGR.drills||['none', 'none'];
+  return '<h3 class="mg-sub">'+esc(T.drH)+'</h3><p class="mg-hint">'+esc(T.drNote)+'</p>'+[0, 1].map(s=>'<div class="mg24-drill"><em>'+esc(T.drSlot(s+1))+'</em><div class="mg-seg">'+
+    MGR_DRILLS.map(k=>'<button class="'+((dr[s]||'none')===k ? 'on' : '')+'" title="'+esc(T.drN[k])+'" onclick="mgrDrillSet('+s+', \''+k+'\')">'+esc(T.dr[k])+'</button>').join('')+'</div>'+
+    '<small>'+esc(T.drN[dr[s]||'none'])+'</small></div>').join('');
+}
+
+/* ИСТОРИИ В ПОЧТЕ. Одна за раз, из двух-трёх писем: следующий шаг зависит от прошлого ответа. Письмо идёт как
+   событие с двумя кнопками (kind 'event', поле saga), ответ разбирает mgrSagaDo. */
+function mgrSagaMsg(text, a, b, extra){
+  const s=MGR.saga; s.msg='sg'+s.id+s.step+CAREER.career.day+MGR.year; s.asked=CAREER.career.day;
+  MGR.inbox.unshift(Object.assign({id:s.msg, day:CAREER.career.day, kind:'event', saga:s.id, step:s.step, text:text, a:a, b:b}, extra||{}));
+}
+function mgrSagaStart(d){
+  const T=mgrT24(), rnd=careerRng(ccHashStr('mgrsg|'+MGR.club.name+'|'+d+'|'+MGR.year));
+  if(rnd()>=0.08) return;
+  const duo=MGR.teams.find(t=>t.cards.length>=2);
+  let clubs=[]; try{ clubs=[...new Set((ccSceneRoster(MGR.region)||[]).map(c=>mgrOrgOf(c)).filter(o=>o && o!==MGR.club.name))]; }catch(e){}
+  const kinds=[].concat(duo ? ['feud'] : [], clubs.length && mgrAll().length ? ['poach'] : [], mgrSponsor()>0 ? ['sponsor'] : []);
+  if(!kinds.length) return;
+  const id=kinds[Math.floor(rnd()*kinds.length)];
+  MGR.saga={id:id, step:1, due:d};
+  if(id==='feud'){ const a=duo.cards[0], b=duo.cards[1]; MGR.saga.h=a; MGR.saga.h2=b; mgrSagaMsg(T.sgFeud1(a, b), T.sgSide(a), T.sgStay, {h:a}); }
+  else if(id==='poach'){ const best=mgrAll().map(h=>mgrCard(h)).filter(Boolean).sort((x,y)=>(ccCardOvr(y)||0)-(ccCardOvr(x)||0))[0];
+    if(!best){ MGR.saga=null; return; }
+    MGR.saga.h=best.handle; MGR.saga.club=clubs[Math.floor(rnd()*clubs.length)]; mgrSagaMsg(T.sgPoach1(MGR.saga.club, best.handle), T.sgNoSale, T.sgSilent, {h:best.handle}); }
+  else mgrSagaMsg(T.sgSp1, T.sgSpTop, T.sgSpContent);
+}
+function mgrSagaWeek(d){
+  const s=MGR.saga, T=mgrT24();
+  if(!s){ mgrSagaStart(d); return; }
+  const open=(MGR.inbox||[]).find(m=>m.id===s.msg && !m.done);
+  if(open){ if(ccDaysBetween(s.asked, d)>21 || s.year!=null && s.year!==MGR.year){ open.done='expired'; MGR.saga=null; } return; }
+  const own=h=>mgrOwned().some(x=>hKey(x)===hKey(h));
+  if(s.id==='feud'){
+    if(s.step!==2 || d<s.due) return;
+    if(!own(s.h) || !own(s.h2)){ MGR.saga=null; return; }
+    if(s.pick==='side') mgrSagaMsg(T.sgFeud2a(s.h2), T.sgPromise, T.sgList, {h:s.h2});
+    else mgrSagaMsg(T.sgFeud2b, T.sgTeam(mgrMoney(3000)), T.sgFine);
+  } else if(s.id==='poach'){
+    if(d<s.due) return;
+    if(!own(s.h)){ MGR.saga=null; return; }
+    if(s.step===2){ s.sum=Math.round(mgrWage(s.h)*1.2/50)*50; mgrSagaMsg(T.sgPoach2(s.h, mgrMoney(s.sum)), T.sgRaise, T.sgNoRaise, {h:s.h}); }
+    else if(s.step===3){ const sum=Math.round(mgrSaleValue(s.h)*(s.raised ? 1.1 : 1.3)/100)*100;
+      MGR.inbox.unshift({id:'sgo'+hKey(s.h)+d+MGR.year, day:d, kind:'offer', h:s.h, from:s.club, sum:sum, text:mgrT2().offer(s.club, s.h, mgrMoney(sum))}); MGR.saga=null; }
+  } else if(s.id==='sponsor'){
+    if(s.step!==2) return;
+    const nights=mgrNightsNow(); if(nights.length<=(s.n0||0)) return;
+    const last=(MGR.log||[]).find(r=>r && r.kind==='night'), best=last ? Math.min.apply(null, (last.teams||[]).map(t=>t.place>0 ? t.place : 999)) : 999;
+    const month=mgrSponsor();
+    if(best<=10){ const sum=Math.round(month*0.5/100)*100; MGR.club.cash+=sum; mgrInfo24('sgs'+d+MGR.year, T.sgSpOk(mgrMoney(sum))); }
+    else { const sum=Math.round(month*0.25/100)*100; MGR.club.cash-=sum; mgrConfAdd(-3); mgrInfo24('sgs'+d+MGR.year, T.sgSpBad(mgrMoney(sum))); }
+    MGR.saga=null;
+  }
+}
+// Ответ на письмо истории. true: письмо закрыто.
+function mgrSagaDo(m, ok){
+  const s=MGR.saga; if(!s || s.msg!==m.id) return true;
+  const d=CAREER.career.day, own=h=>mgrOwned().some(x=>hKey(x)===hKey(h));
+  if(s.id==='feud'){
+    if(s.step===1){
+      if(ok){ mgrMoraleAdd(s.h, 1); mgrMoraleAdd(s.h2, -1); s.pick='side'; }
+      else { MGR.chem=MGR.chem||{}; const k=mgrPairKey(s.h, s.h2); MGR.chem[k]=Math.max(0, (MGR.chem[k]||0)-3); s.pick='none'; }
+      s.step=2; s.due=ccAddDays(d, 7);
+    } else {
+      if(s.pick==='side' && own(s.h2)){
+        if(ok){ MGR.promises=(MGR.promises||[]).concat([{h:s.h2, kind:'start', made:d, due:ccAddDays(d, MGR_PROMISE_DAYS), base:mgrWage(s.h2), bar:MGR.club.avg||70}]); mgrMoraleAdd(s.h2, 1); }
+        else { mgrSaleSet(s.h2, 'mid'); mgrMoraleAdd(s.h2, -1); }
+      } else if(s.pick==='none'){
+        if(ok){ MGR.club.cash-=3000; MGR.chem=MGR.chem||{}; const k=mgrPairKey(s.h, s.h2); MGR.chem[k]=Math.min(10, (MGR.chem[k]||0)+4); [s.h, s.h2].forEach(h=>{ if(own(h)) mgrMoraleAdd(h, 1); }); }
+        else { [s.h, s.h2].forEach(h=>{ if(own(h)) mgrMoraleAdd(h, -1); }); mgrConfAdd(1); }
+      }
+      MGR.saga=null;
+    }
+  } else if(s.id==='poach'){
+    if(s.step===1){
+      if(ok){ const t=mgrTrait(s.h); mgrMoraleAdd(s.h, t==='ambitious' || t==='star' ? -1 : 1); mgrConfAdd(1); }
+      s.step=2; s.due=ccAddDays(d, 7);
+    } else {
+      if(ok && own(s.h)){ MGR.contracts=MGR.contracts||{}; MGR.contracts[hKey(s.h)]=Object.assign({}, MGR.contracts[hKey(s.h)]||{}, {salary:s.sum}); mgrMoraleAdd(s.h, 1); s.raised=true; }
+      else if(own(s.h)) mgrMoraleAdd(s.h, -1);
+      s.step=3; s.due=ccAddDays(d, 7);
+    }
+  } else if(s.id==='sponsor'){
+    if(ok){ s.step=2; s.n0=mgrNightsNow().length; }
+    else { MGR.fatigue=Math.min(100, mgrFatigue()+8); MGR.club.cash+=Math.round(mgrSponsor()*0.3/100)*100; MGR.saga=null; }
+  }
+  return true;
+}
+
+// Разбор соперника: карточкой на экране турнира, перед первой игрой. Нужен аналитик.
+function mgrBriefBox(field, club){
+  const html=mgrReportHTML(field, club); if(!html) return;
+  const host=document.getElementById('majorStages'); if(!host) return;
+  const box=document.createElement('div'); box.className='stage-card mg24-brief';
+  box.innerHTML='<h4>'+esc(mgrT24().brief)+'</h4>'+html;
+  host.appendChild(box);
+}
+
+function mgrTick24(){ mgrStepsTick(); mgrJumpTick(); }
+function mgrWeek24(d){ mgrDrillWeek(d); mgrSagaWeek(d); mgrMidSeason(); }
+function mgrMonth24(monthKey){ mgrDevReport(monthKey); }
 /*@@MGR-TILL@@*/
 /*@@PART js/career/hub-stats-mobile.js@@*/
 function careerBackToHub(){

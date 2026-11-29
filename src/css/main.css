@@ -10816,3 +10816,19 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .mgc-row b.win{color:#8be0a8;}
   .mg-seg.mgc-swap{flex-wrap:wrap;gap:6px;}
   @media(max-width:600px){ .mg-list.mgc-rec li span{min-width:0;display:block;} }
+  /* Менеджер: первые шаги, причины настроя, упражнения недели, разбор соперника. */
+  .mg24-steps{display:flex;flex-direction:column;gap:5px;margin:0 0 12px;padding:12px 14px;}
+  .mg24-steps em{font-style:normal;font-size:11px;font-weight:800;color:#a9bbe3;}
+  .mg24-steps b{font-size:14px;color:#fff;}
+  .mg24-steps small{font-size:12px;line-height:1.4;color:#a9bbe3;}
+  .mg24-mood{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;}
+  .mg24-mood em{flex:1 1 100%;font-style:normal;font-size:11px;font-weight:800;color:#a9bbe3;}
+  .mg24-mood span{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.06);color:#e6ecff;}
+  .mg24-mood span.up{color:#8be0a8;}
+  .mg24-mood span.down{color:#ff9b9b;}
+  .mg24-drill{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px;}
+  .mg24-drill em{font-style:normal;font-size:12px;font-weight:800;color:#a9bbe3;min-width:56px;}
+  .mg24-drill .mg-seg{flex-wrap:wrap;gap:6px;}
+  .mg24-drill .mg-seg button{min-height:36px;}
+  .mg24-drill small{flex:1 1 100%;font-size:12px;color:#a9bbe3;}
+  .mg24-brief .mg-tips{margin:6px 0 0;}
