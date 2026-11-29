@@ -7063,7 +7063,7 @@ Object.assign(I18N.en, {dlLbl:'Contract type', dl_std:'Standard', dl_safe:'Guara
   dlTermLbl:'Length', dlTerm1:'1 season', dlTerm2:b=>'2 seasons · signing fee '+b, dlTermNote:'On a two-season deal you can only leave early through a buyout.'});
 ['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) Object.keys(I18N.en).filter(k=>/^dl[A-Z_]/.test(k)).forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });
 
-/* ПЕРВЫЕ ШАГИ, МЕСТО В ИСТОРИИ, СЛОВО, ПАУЗА НА КОНТЕНТ.
+/* ПЕРВЫЕ ШАГИ, МЕСТО В ИСТОРИИ, СЛОВО НАПАРНИКУ, ПАУЗА НА КОНТЕНТ.
    Всё считается из того, что карьера уже хранит (журнал вечеров, призовые, состав), и сверяется одним тиком при
    отрисовке хаба вне вечера. Числа наград и штрафов подобраны, не замерены. */
 const CC_STEP_REP=1;
@@ -7194,33 +7194,6 @@ function ccVowBtnHTML(at, rec){
                       : '<button type="button" class="nb-vow" onclick="careerVowAsk('+at+')">'+esc(L().vwBtn)+'</button>';
 }
 
-/* СЛОВО ПЕРЕД ТУРНИРОМ. В день турнира можно пообещать подписчикам результат: сдержал, репутация растёт,
-   не сдержал, падает. Одно слово на вечер, после нажатия не отменяется. */
-const CC_WORD={half:{f:0.5, win:1, lose:1}, q25:{f:0.25, win:2, lose:2}, q10:{f:0.1, win:4, lose:3}};
-function careerWordSet(k){
-  const cr=CAREER.career; if(!CC_WORD[k] || (cr.word && cr.word.day===careerToday())) return;
-  cr.word={day:careerToday(), k:k, at:(cr.log||[]).length};
-  careerNews('flat', 'wdNews', [L()['wd_'+k]]);
-  careerSave(); careerRenderHub(CH_TAB);
-}
-function ccWordTick(){
-  const cr=CAREER.career, w=cr.word; if(!w) return;
-  const row=(cr.log||[]).slice(w.at||0).find(r=>r && r.day===w.day && r.of>1);
-  if(!row){ if(careerToday()>w.day) delete cr.word; return; }
-  const W=CC_WORD[w.k], ok=row.place<=Math.max(1, Math.floor(row.of*W.f));
-  careerRepAdd(ok ? W.win : -W.lose);
-  careerNews(ok ? 'good' : 'bad', ok ? 'wdKept' : 'wdBroke', [L()['wd_'+w.k], row.place, row.of]);
-  delete cr.word;
-}
-function ccWordRowHTML(){
-  if(!CAREER || !CAREER.career || ccMpOn() || (typeof ccRaceOn==='function' && ccRaceOn())) return '';
-  const cr=CAREER.career, T=L(), w=cr.word && cr.word.day===careerToday() ? cr.word : null;
-  if(w) return '<div class="nb-word"><span class="ch-ffcap">'+esc(T.wdCap)+'</span><b>'+esc(T.wdSaid(T['wd_'+w.k]))+'</b></div>';
-  return '<div class="nb-word"><span class="ch-ffcap">'+esc(T.wdCap)+'</span><div class="nb-word-row">'+
-    Object.keys(CC_WORD).map(k=>'<button type="button" class="cc-chip" onclick="careerWordSet(\''+k+'\')">'+esc(T['wd_'+k])+
-      ' <small>+'+CC_WORD[k].win+' / −'+CC_WORD[k].lose+'</small></button>').join('')+'</div><small>'+esc(T.wdHint)+'</small></div>';
-}
-
 /* ПАУЗА НА КОНТЕНТ. На 30, 60 или 90 дней турниры не играются, а аудитория со стримов и роликов растёт быстрее.
    Возвращение стоит формы: та же ржавчина, что после межсезонья (cr.rust). Досрочный выход тоже через неё. */
 const CC_HIATUS_DAYS=[30, 60, 90], CC_HIATUS_REACH=1.5, CC_HIATUS_NEED=1000;   // без аудитории паузу брать не на что
@@ -7260,9 +7233,9 @@ function ccNbTick(){
   if(!CAREER || !CAREER.career || (typeof CAREER_RUN!=='undefined' && CAREER_RUN) || careerRetired()) return;
   if(ccMpOn() || (typeof ccRaceOn==='function' && ccRaceOn())) return;
   const cr=CAREER.career, sig=[(cr.log||[]).length, careerToday(), cr.earnings||0, cr.division, careerMateRecords().length, CAREER.org ? 1 : 0].join('|');
-  if(cr.nbSig===sig && !cr.word && !cr.hiatus) return;
+  if(cr.nbSig===sig && !cr.hiatus) return;
   cr.nbSig=sig;
-  try{ ccWordTick(); }catch(e){}
+  if(cr.word) delete cr.word;   // обещание перед турниром снято
   try{ ccHiatusTick(); }catch(e){}
   try{ ccStepsTick(); }catch(e){}
   try{ ccHistTick(); }catch(e){}
@@ -7286,8 +7259,8 @@ Object.assign(I18N.ru, {
   vwBtn:'Дать слово', vwOn:'слово дано до конца сезона',
   vwAsk:(n, r)=>'Пообещать '+n+', что доиграете сезон вместе? Настрой вырастет сразу. Заменишь его до конца сезона: −'+r+' к репутации.',
   vwNews:n=>'Дал слово '+n+': доигрываем сезон вместе', vwKept:n=>'Слово сдержано: сезон с '+n+' доигран', vwBroke:n=>'Слово нарушено: '+n+' заменён до конца сезона',
-  wdCap:'Слово перед турниром', wdHint:'Обещание подписчикам. Сдержал: репутация растёт, нет: падает. Отменить нельзя.',
-  wd_half:'верхняя половина', wd_q25:'лучшая четверть', wd_q10:'лучшие 10%', wdSaid:t=>'Обещано: '+t,
+  // Строки обещания перед турниром оставлены для старых постов в ленте: сама механика снята.
+  wd_half:'верхняя половина', wd_q25:'лучшая четверть', wd_q10:'лучшие 10%',
   wdNews:t=>'Обещаю на сегодня: '+t, wdKept:(t, p, o)=>'Обещал: '+t+'. Сделал: #'+p+' из '+o, wdBroke:(t, p, o)=>'Обещал: '+t+'. Не вышло: #'+p+' из '+o,
   hiCap:'Пауза на контент', hiNote:'Турниры не играются, аудитория со стримов и роликов растёт в полтора раза быстрее. После возвращения форма просядет, как после межсезонья.',
   hiDays:d=>d+' дней', hiAsk:d=>'Уйти в контент на '+d+' дней? Турниры в эти дни пройдут без тебя.', hiOn:d=>'Ты в контенте до '+d+'. Турниры идут без тебя.',
@@ -7312,8 +7285,7 @@ Object.assign(I18N.en, {
   vwBtn:'Give your word', vwOn:'word given until the season ends',
   vwAsk:(n, r)=>'Promise '+n+' you will finish the season together? Mood goes up at once. Replace them before the season ends: −'+r+' reputation.',
   vwNews:n=>'Gave my word to '+n+': we finish the season together', vwKept:n=>'Word kept: finished the season with '+n, vwBroke:n=>'Word broken: '+n+' replaced before the season ended',
-  wdCap:'A word before the tournament', wdHint:'A promise to your followers. Keep it and reputation grows, miss it and it drops. It cannot be taken back.',
-  wd_half:'top half', wd_q25:'top quarter', wd_q10:'top 10%', wdSaid:t=>'Promised: '+t,
+  wd_half:'top half', wd_q25:'top quarter', wd_q10:'top 10%',
   wdNews:t=>'My promise for today: '+t, wdKept:(t, p, o)=>'Promised: '+t+'. Done: #'+p+' of '+o, wdBroke:(t, p, o)=>'Promised: '+t+'. Missed: #'+p+' of '+o,
   hiCap:'Content break', hiNote:'No tournaments, and your audience from streams and videos grows one and a half times faster. Coming back costs form, like after an off-season.',
   hiDays:d=>d+' days', hiAsk:d=>'Go on a content break for '+d+' days? Tournaments on those days go on without you.', hiOn:d=>'You are on a content break until '+d+'. Tournaments go on without you.',

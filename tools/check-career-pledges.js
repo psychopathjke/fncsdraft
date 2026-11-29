@@ -1,4 +1,4 @@
-// First steps, place in history, a word to a teammate, a word before a tournament,
+// First steps, place in history, a word to a teammate,
 // a content break, fast-forward halts and the key-games mode.
 //
 //   node tools/check-career-pledges.js
@@ -86,22 +86,10 @@ const BOOT = `
     ccVowSeasonEnd();
     check('a kept word pays at the end of the season', careerRep() === rep + CC_VOW_KEEP && keys().indexOf('vwKept') >= 0 && !CAREER.partners[0].vow, rep + ' -> ' + careerRep());
 
-    /* ---- a word before a tournament -------------------------------------- */
-    seed();
-    check('the row offers three promises', (ccWordRowHTML().match(/careerWordSet/g) || []).length === 3);
-    careerWordSet('q25'); careerWordSet('half');
-    check('one word a day, the first one stands', CAREER.career.word.k === 'q25');
-    check('and the row shows it', ccWordRowHTML().indexOf(L().wdSaid(L().wd_q25)) >= 0);
-    CAREER.career.log.push({day:careerToday(), place:25, of:100, elims:0});
-    rep = careerRep(); ccWordTick();
-    check('a kept promise pays', careerRep() === rep + CC_WORD.q25.win && !CAREER.career.word && keys().indexOf('wdKept') >= 0, rep + ' -> ' + careerRep());
-    seed(); careerWordSet('q10');
-    CAREER.career.log.push({day:careerToday(), place:11, of:100, elims:0});
-    rep = careerRep(); ccWordTick();
-    check('a missed promise costs', careerRep() === rep - CC_WORD.q10.lose && keys().indexOf('wdBroke') >= 0, rep + ' -> ' + careerRep());
-    seed(); careerWordSet('half'); rep = careerRep();
-    CAREER.career.day = ccAddDays(careerToday(), 1); ccWordTick();
-    check('a promise on a night that was not played lapses for free', !CAREER.career.word && careerRep() === rep);
+    /* ---- no promise before a tournament: the row and its mechanics are gone ---- */
+    seed(); CAREER.career.word = {day:careerToday(), k:'q25', at:0};
+    check('the play mode row carries no promise', careerSimRowHTML().indexOf('nb-word') < 0 && typeof careerWordSet === 'undefined');
+    ccNbTick(); check('a promise left in an old save is dropped quietly', !CAREER.career.word && careerRep() === 0);
 
     /* ---- a content break ------------------------------------------------- */
     seed();

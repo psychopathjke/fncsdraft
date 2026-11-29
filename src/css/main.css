@@ -10764,7 +10764,7 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .dm-deal .dm-ask-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
   .dm-deal .cc-chip{min-height:36px;}
   .dm-deal-note{font-size:12px;line-height:1.4;color:#a9bbe3;}
-  /* Остановка перемотки, первые шаги, место в истории, слово и пауза на контент. */
+  /* Остановка перемотки, первые шаги, место в истории, слово напарнику и пауза на контент. */
   .cc-ffo-halt{margin:0 20px 12px;padding:10px 12px;border-radius:8px;background:rgba(255,221,0,.1);border:1px solid rgba(255,221,0,.45);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;}
   .cc-ffo-halt b{flex:1 1 100%;font-size:12px;font-weight:900;color:#ffdd00;}
   .cc-ffo-halt span{flex:1 1 160px;font-size:13px;line-height:1.4;color:#e6ecff;}
@@ -10783,9 +10783,6 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .nb-hrow small{grid-column:1/-1;font-size:12px;line-height:1.4;color:#c9d6f5;}
   .nb-vow{display:block;margin-top:4px;font-size:11px;color:#8be0a8;}
   button.nb-vow{min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid rgba(228,235,247,.3);background:none;color:#e6ecff;font:inherit;font-size:11px;font-weight:700;cursor:pointer;}
-  .nb-word{display:flex;flex-direction:column;gap:6px;margin-top:10px;}
-  .nb-word b{font-size:13px;color:#ffdd00;}
-  .nb-word small{font-size:12px;line-height:1.4;color:#a9bbe3;}
   .nb-word-row{display:flex;flex-wrap:wrap;gap:6px;}
   .nb-word-row .cc-chip{min-height:40px;}
   .nb-hiatus p{margin:0 0 8px;font-size:13px;line-height:1.45;color:#c9d6f5;}
