@@ -522,6 +522,9 @@ function ccAwardsShelfHTML(){
     if(e.kind==='globals') return 'Global Championship';
     try{ return ccLockerPlain(ccLogName(e)); }catch(x){ return e.name||''; } };
   const cupDay=e=>{ try{ return ccDayLabel ? ccDayLabel(e.day) : e.day; }catch(x){ return e.day||''; } };
+  // Режим, которым взят кубок: по составу из строки журнала (соло, дуо, трио, сквад).
+  const cupMode=e=>{ try{ const n=1+(Array.isArray(e.mates) ? e.mates.length : e.mate ? 1 : 0), T=L();
+    const w=n===1 ? T.lfWordSoloOne : n===2 ? T.ccWordDuos : n===3 ? T.ccWordTrios : String(T.dyRules||'').split(' · ')[0]; return w ? ' · '+w : ''; }catch(x){ return ''; } };
   /* 30.10 (2), его «слопно; кубки пусть лого фнкса, который он выиграл»: кубок — заставка того самого турнира
      (ccLogArt, те же картинки, что на стене истории) в рамке с табличкой: название и год. */
   const cupHTML=e=>{
@@ -529,9 +532,11 @@ function ccAwardsShelfHTML(){
     if(t) return '<div class="aw-plq aw-plq-t"><img src="items/trophies/'+t+'.png" alt="" loading="lazy">'+
       '<div class="aw-plq-plate"><b>'+esc(cupName(e))+'</b><small>'+esc(String(cupDay(e)))+' '+esc(String(e.day||'').slice(0,4))+'</small></div></div>';
     let art=null; try{ art=ccLogArt(e); }catch(x){ art=null; }
+    // У турнира нет своей заставки (FNCS прошлых лет): вместо общей картинки вида турнира берётся арт сезона того дня.
+    try{ if(!art || art===CAREER_EV_ART[e.kind||'cup'] || art===CAREER_EV_ART.cup){ const sa=ccSeasonArtOn(e.day); if(sa) art=sa; } }catch(x){}
     return '<div class="aw-plq'+(e.kind==='globals' ? ' aw-plq-g' : '')+'">'+
       (art ? '<img src="'+esc(art)+'" alt="" loading="lazy" onerror="this.remove()">' : '')+
-      '<div class="aw-plq-plate"><b>'+esc(cupName(e))+'</b><small>'+esc(String(cupDay(e)))+' '+esc(String(e.day||'').slice(0,4))+'</small></div></div>';
+      '<div class="aw-plq-plate"><b>'+esc(cupName(e)+cupMode(e))+'</b><small>'+esc(String(cupDay(e)))+' '+esc(String(e.day||'').slice(0,4))+'</small></div></div>';
   };
   /* Игрок месяца — медаль на ленте (30.10, «игрок месяца чет другое» после карточек): золотой круг с выбитым месяцем,
      лента цветов FNCS, год и очки под ней. */

@@ -10900,3 +10900,4 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
     .top > div:last-child{flex-wrap:wrap;justify-content:center;row-gap:8px;max-width:100%;}
     .sv-link.sv-top{min-height:36px;}
   }
+  .cc-ffo-go.cc-ffo-undo{background:rgba(255,255,255,.08);color:#e6ecff;border:1px solid rgba(228,235,247,.3);box-shadow:none;margin-left:8px;}

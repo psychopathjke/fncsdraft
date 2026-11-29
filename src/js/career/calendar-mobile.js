@@ -51,9 +51,13 @@ function ccFfMarks(){
   const ids={}; careerDms().forEach(t=>{ if(ccFfDmKind(t)) ids[ccFfDmKey(t)]=1; });
   const r=ccMateAtRisk();
   let q=false; try{ q=!!ccNb3Ask(); }catch(e){}
-  return {ids:ids, low:!!(r && r.patience<CC_FF_MOOD_LOW), q:q};
+  // Большой вечер, на котором перемотку запустили: его игрок решил отдать перемотке сам.
+  let big=null; try{ const nx=careerNext(); if(nx && ccFfBigNight(nx)) big=nx.day; }catch(e){}
+  return {ids:ids, low:!!(r && r.patience<CC_FF_MOOD_LOW), q:q, big:big};
 }
 function ccFfHaltWhy(m){
+  // Большой вечер (финал Мейджора, ЛАН, Глобалы) перемотка сама не играет: встаёт перед ним. Нажал ещё раз: пойдёт дальше.
+  try{ const nx=careerNext(); if(nx && nx.day!==m.big && ccFfBigNight(nx) && careerCanPlay(nx)) return {text:L().ffHaltBig(String(nx.title||nx.label||'')), tab:'centre'}; }catch(e){}
   const T=L(), t=careerDms().find(x=>ccFfDmKind(x) && !m.ids[ccFfDmKey(x)]);
   if(t){ const k=ccFfDmKind(t), nm=String(t.who.handle||'');
     return {text:(k==='club' ? T.ffHaltClub : k==='agent' ? T.ffHaltAgent : T.ffHaltSponsor)(nm), dm:t.id}; }
@@ -62,6 +66,19 @@ function ccFfHaltWhy(m){
   const r=ccMateAtRisk();
   if(!m.low && r && r.patience<CC_FF_MOOD_LOW) return {text:T.ffHaltMate(String((r.card && (r.card.handle||r.card.nick))||'')), tab:'me'};
   return null;
+}
+// Вечер, который решает сезон: финал Мейджора или Reload, ЛАН, Глобалы. Отборы и кубки недели сюда не входят.
+function ccFfBigNight(nx){
+  if(!nx) return false;
+  const k=nx.type, words=String(nx.stage||'')+' '+String(nx.label||'')+' '+String(nx.sub||'')+' '+String(nx.title||'');
+  if(k==='globals' || k==='summit' || k==='gc' || k==='rc') return true;
+  if(k==='victory'){ try{ const v=careerVictoryOn(nx.day); return !!(v && v.lan); }catch(e){ return false; } }
+  if(k==='major' || k==='reload' || k==='solo') return /grand final|гранд.?финал/i.test(words) || nx.stage==='final';
+  return false;
+}
+// Снимок карьеры перед перемоткой с кнопок: после неё можно вернуться ровно сюда кнопкой «Переиграть».
+function ccFfUndoSnap(){
+  try{ if(!ccUndoOk() || ccUndoShared()) return; const key=ccUndoKey(); if(CC_LZ_Q[key]) delete CC_LZ_Q[key]; localStorage.removeItem(key); ccUndoSnap(); }catch(e){}
 }
 function ccFfHaltGo(dm, tab){
   ccFfClose();
@@ -72,7 +89,7 @@ function careerFfConfirm(days){
   if(!(days>0)) return;
   const ask=L().ccFfConfirm(days)+' '+ccFfEtaText(ccAddDays(careerToday(), days));
   if(ccMpOn() || ccRaceFfOn()){ ccAsk(ask, ()=>careerFfToDay(ccAddDays(careerToday(), days))); return; }
-  ccAsk(ask, ()=>{ CC_FF_WATCH=true; careerFastForward(days); });
+  ccAsk(ask, ()=>{ ccFfUndoSnap(); CC_FF_WATCH=true; careerFastForward(days); });
 }
 /* На каком острове играется этот вечер.
 
@@ -551,7 +568,7 @@ function careerFfToDay(iso){
   if(ccMpOn() || ccRaceFfOn()){ ccMpFfPropose(iso); careerRenderHub(); return; }
   CH_FF_ASK=null;
   const days=ccFfDays(iso);
-  if(days>0){ CC_FF_WATCH=true; careerFastForward(days); }
+  if(days>0){ ccFfUndoSnap(); CC_FF_WATCH=true; careerFastForward(days); }
 }
 async function careerFastForward(days, agreed){
   if(CC_FF) return;
@@ -866,6 +883,8 @@ function careerFfDigest(ff){
     '<div class="cc-ffo-foot">'+
       '<button type="button" class="cc-ffo-go" onclick="ccFfClose()">'+
         esc(L().ccFfGo)+'</button>'+
+      // Вернуться к моменту до перемотки: снимок снят перед её стартом (ccFfUndoSnap).
+      (()=>{ let u=null; try{ u=ccUndoShared() ? null : ccUndoInfo(); }catch(e){} return u ? '<button type="button" class="cc-ffo-go cc-ffo-undo" onclick="ccFfClose();ccUndoAskRestore()">'+esc(L().ccUndoBtn(ccDayLabel(u.day)))+'</button>' : ''; })()+
     '</div>'+
   '</div>';
   // Клик по тёмному фону — тоже «продолжить»: слой перекрывает хаб целиком, и
