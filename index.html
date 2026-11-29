@@ -120374,6 +120374,15 @@ function dailyRoll(tag, fn){ return fn(); }
 /* ФИНАЛ FNCS ДНЯ. Вместе с островом день выбирает один гранд-финал FNCS того же года, кроме сольных: паки собираются
    из его участников, а режим (дуо, трио, сквад) берётся из него же. Нет подходящего финала в этом году: как раньше,
    сквад из игроков года. Размер состава считается по самому финалу: сколько человек делят одно место. */
+/* Имя сезона из названия финала: «FNCS 2023 Major 1: Grand Finals (Europe)» и «FNCS 2025 Major 1: Europe Grand Finals»
+   это «FNCS 2023 Major 1» и «FNCS 2025 Major 1»; «FNCS Chapter 2 Season 5» и «FNCS 2021 C2S5» это один сезон. */
+function dailySeasonName(ev, year){
+  let t=String(ev||'').split('—')[0];
+  t=t.split('FNCS').join(' ').split(String(year)).join(' ');
+  const m=t.match(/Chapter +([0-9]) +Season +([0-9])/i); if(m) t=t.split(m[0]).join('C'+m[1]+'S'+m[2]);
+  t=t.split(' ').filter(Boolean).join(' ');
+  return ('FNCS '+year+' '+t).trim();
+}
 const DAILY_EV_MIN=10;   // игроков финала на одно место в составе, иначе паки повторяются
 let DAILY_EVS=null;
 function dailyEvents(year){
@@ -120383,9 +120392,11 @@ function dailyEvents(year){
   (typeof PLAYERS_BASE!=='undefined' ? PLAYERS_BASE : []).forEach(p=>{
     if(!p || !p.handle || !p.event || !(p.placement>0) || getPlayerYear(p)!==year) return;
     if(!/fncs/i.test(p.event) || !hlIsFinal(p.event)) return;
-    let g=by.get(p.event); if(!g){ g={ev:p.event, hs:new Set(), places:new Map()}; by.set(p.event, g); }
+    // Сезон целиком: финалы всех регионов одного турнира идут одним пулом.
+    const sk=dailySeasonName(p.event, year);
+    let g=by.get(sk); if(!g){ g={ev:sk, hs:new Set(), places:new Map()}; by.set(sk, g); }
     g.hs.add(hKey(p));
-    const k=p.region+'|'+p.placement; let s=g.places.get(k); if(!s){ s=new Set(); g.places.set(k, s); } s.add(hKey(p));
+    const k=p.event+'|'+p.region+'|'+p.placement; let s=g.places.get(k); if(!s){ s=new Set(); g.places.set(k, s); } s.add(hKey(p));
   });
   // Карточки драфта этого года: финал годится, если его участников среди них хватает на паки.
   let cards=[]; try{ cards=freeModePool().filter(p=>getPlayerYear(p)===year); }catch(e){ cards=[]; }
@@ -120417,8 +120428,7 @@ function dailyEvent(day){
   return list.length ? list[Math.abs(ccHashStr('daily-ev|'+day))%list.length] : null;
 }
 function dailyModeWord(size){ const T=L(); return size===2 ? T.ccWordDuos : size===3 ? T.ccWordTrios : String(T.dyRules).split(' · ')[0]; }
-// С финалом дня слова «все регионы» не пишутся: пул это участники одного финала.
-function dailyRulesText(size, ev){ return [dailyModeWord(size)].concat(String(L().dyRules).split(' · ').slice(ev ? 2 : 1)).join(' · '); }
+function dailyRulesText(size, ev){ return [dailyModeWord(size)].concat(String(L().dyRules).split(' · ').slice(1)).join(' · '); }
 // Название финала из данных, без длинного тире.
 function dailyEvName(ev){ return String(ev||'').split(' — ').join(': ').split('—').join(':'); }
 function dailySimOn(){
@@ -124775,7 +124785,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='05dc5c3b';
+const CC_BUILD='a6d9b649';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
