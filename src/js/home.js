@@ -1574,6 +1574,11 @@ function svBugSend(){
 }
 // Кнопки в подвале: «что нового» с точкой, пока не открыто, и «сообщить о баге».
 function svFootDraw(){
+  // Та же кнопка «что нового» наверху, в ряду с языками: там её видно сразу.
+  try{ const es=document.getElementById('langEs'), rowTop=es && es.parentNode && es.parentNode.parentNode;
+    if(rowTop){ let b=document.getElementById('svTopNews');
+      if(!b){ b=document.createElement('button'); b.type='button'; b.id='svTopNews'; b.setAttribute('onclick', 'svNewsOpen()'); rowTop.appendChild(b); }
+      b.className='sv-link sv-top'+(svNewsUnseen() ? ' dot' : ''); b.textContent=svT().news; } }catch(e){}
   const foot=document.querySelector('.site-foot'); if(!foot) return;
   let box=document.getElementById('svFoot');
   if(!box){ box=document.createElement('span'); box.id='svFoot'; box.className='sv-foot'; foot.insertBefore(box, foot.firstChild); }

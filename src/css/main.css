@@ -10872,3 +10872,5 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   /* Три кнопки режима вечера помещаются в узкую панель: текст переносится, поля меньше. */
   #screen-career-hub .ch-sim{flex-wrap:wrap;gap:6px;max-width:100%;}
   #screen-career-hub .ch-simbtn{flex:1 1 30%;padding:8px 6px;letter-spacing:.02em;white-space:normal;text-align:center;line-height:1.2;}
+  .sv-link.sv-top{min-height:32px;padding:5px 12px;white-space:nowrap;}
+  .sv-link.sv-top.dot{border-color:#ffdd00;color:#ffdd00;}

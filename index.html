@@ -11393,6 +11393,8 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   /* Три кнопки режима вечера помещаются в узкую панель: текст переносится, поля меньше. */
   #screen-career-hub .ch-sim{flex-wrap:wrap;gap:6px;max-width:100%;}
   #screen-career-hub .ch-simbtn{flex:1 1 30%;padding:8px 6px;letter-spacing:.02em;white-space:normal;text-align:center;line-height:1.2;}
+  .sv-link.sv-top{min-height:32px;padding:5px 12px;white-space:nowrap;}
+  .sv-link.sv-top.dot{border-color:#ffdd00;color:#ffdd00;}
 /*@@PART shell.html@@*/
 </style>
 <!-- ?v= — это НЕ украшение, это починка того, что он поймал 24 августа.
@@ -124710,7 +124712,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='a1798b05';
+const CC_BUILD='bb4dc7ca';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
@@ -179962,6 +179964,11 @@ function svBugSend(){
 }
 // Кнопки в подвале: «что нового» с точкой, пока не открыто, и «сообщить о баге».
 function svFootDraw(){
+  // Та же кнопка «что нового» наверху, в ряду с языками: там её видно сразу.
+  try{ const es=document.getElementById('langEs'), rowTop=es && es.parentNode && es.parentNode.parentNode;
+    if(rowTop){ let b=document.getElementById('svTopNews');
+      if(!b){ b=document.createElement('button'); b.type='button'; b.id='svTopNews'; b.setAttribute('onclick', 'svNewsOpen()'); rowTop.appendChild(b); }
+      b.className='sv-link sv-top'+(svNewsUnseen() ? ' dot' : ''); b.textContent=svT().news; } }catch(e){}
   const foot=document.querySelector('.site-foot'); if(!foot) return;
   let box=document.getElementById('svFoot');
   if(!box){ box=document.createElement('span'); box.id='svFoot'; box.className='sv-foot'; foot.insertBefore(box, foot.firstChild); }

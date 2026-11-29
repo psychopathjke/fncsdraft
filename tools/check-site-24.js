@@ -20,10 +20,12 @@ try{
     const b=document.querySelectorAll('#svFoot .sv-link');
     check('в подвале две кнопки', b.length===2 && b[0].textContent===svT().news && b[1].textContent===svT().bug, b.length);
     check('у новостей точка, пока не открыты', b[0].classList.contains('dot'));
+    const top=document.getElementById('svTopNews');
+    check('та же кнопка стоит наверху, с точкой', !!top && top.textContent===svT().news && top.classList.contains('dot') && top.getBoundingClientRect().top<200, top ? String(top.getBoundingClientRect().top) : 'нет');
     svNewsOpen();
     const m=document.getElementById('svModal');
     check('окно новостей с записями', !!m && m.querySelectorAll('.sv-day').length===SV_LOG.length && m.querySelectorAll('li').length>=6);
-    check('после открытия точки нет', !document.querySelector('#svFoot .sv-link.dot') && localStorage.getItem('fncsdraft_news_seen')===SV_LOG[0].id);
+    check('после открытия точки нет', !document.querySelector('#svFoot .sv-link.dot') && !document.querySelector('#svTopNews.dot') && localStorage.getItem('fncsdraft_news_seen')===SV_LOG[0].id);
     svModalClose(); check('окно закрывается', !document.getElementById('svModal'));
     SV_LOG.forEach(x=>check('запись '+x.id+' на двух языках', x.ru.length===x.en.length && x.ru.length>0));
     check('без длинных тире', JSON.stringify(SV_LOG).indexOf(String.fromCharCode(8212))<0 && JSON.stringify(svT()).indexOf(String.fromCharCode(8212))<0);
