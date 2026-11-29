@@ -11432,6 +11432,17 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .bk-wk b{font-size:16px;color:#fff;}
   .bk-wk small{font-size:11px;color:#a9bbe3;white-space:nowrap;}
   .bk-wk:hover,.bk-wk:focus-visible{border-color:#ffdd00;outline:none;}
+  /* Рекорды мини-игр: три ника на плитке и ник для таблицы. */
+  .mgl-top{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:6px;}
+  .mgl-row{display:flex;align-items:center;gap:6px;font-size:11.5px;line-height:1.3;color:#c9d6f5;min-width:0;}
+  .mgl-row i{font-style:normal;flex:0 0 auto;font-size:12px;}
+  .mgl-row b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:#e6ecff;}
+  .mgl-row em{font-style:normal;font-weight:800;color:#ffdd00;font-variant-numeric:tabular-nums;}
+  .mgl-row.you b{color:#8be0a8;}
+  .mgl-nick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0;font-size:13px;color:#c9d6f5;}
+  .mgl-nick .sv-inp{flex:1 1 180px;width:auto;}
+  .mgl-nick-ch{min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid rgba(228,235,247,.3);background:none;color:#e6ecff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;}
+  .mgl-nick-bad{flex:1 1 100%;color:#ff9b9b;}
 /*@@PART shell.html@@*/
 </style>
 <!-- ?v= — это НЕ украшение, это починка того, что он поймал 24 августа.
@@ -124834,7 +124845,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='e4f9e449';
+const CC_BUILD='41805c54';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
@@ -179785,20 +179796,20 @@ function gmOpen(){
   try{ if(location.hash!=='#games') history.replaceState(null, '', '#games'); }catch(e){}
   const T=L();
   const tile=g=>'<button type="button" class="gm-tile" onclick="'+g.fn+'">'+gmPreview(g.fn)+'<span class="gm-txt"><b>'+esc(g.name)+(g.tag ? ' <i>'+esc(g.tag)+'</i>' : '')+'</b>'+
-    '<small>'+esc(g.sub)+'</small><span class="gm-rec">'+esc(g.rec)+'</span></span></button>';
+    '<small>'+esc(g.sub)+'</small><span class="gm-rec">'+esc(g.rec)+'</span>'+mgTopHTML(g.key)+'</span></button>';
   document.getElementById('gmBody').innerHTML='<div class="hl-top"><button type="button" class="hl-back" onclick="gmHome()">‹ '+esc(T.hlBack)+'</button></div>'+
-    '<h1 class="hl-title">'+esc(T.gmTitle)+'</h1>'+gdBarHTML(true)+gmRegsHTML()+'<div class="gm-list">'+gmGames().map(tile).join('')+'</div>';
+    '<h1 class="hl-title">'+esc(T.gmTitle)+'</h1>'+gdBarHTML(true)+gmRegsHTML()+'<div class="gm-list">'+gmGames().map(tile).join('')+'</div>'+mgNickHTML();
 }
 // Все мини-игры по порядку: что открыть, название, подпись, рекорд, метка «сегодня» у игры дня.
 function gmGames(){
   const T=L(), gs=gpLoad(), hb=Math.max(hlBest('pl'), hlBest('org'), hlBest('mix'));
   return [
-    {fn:'gpOpen()', name:T.gpTitle, sub:T.gmSubGuess, rec:T.gpStreak(gs.streak||0), tag:gs.day===gpDay() && gs.done ? '' : T.gmToday},
-    {fn:'hlOpen()', name:T.hlTitle, sub:T.gmSubHl, rec:T.hlBest(hb), tag:''},
-    {fn:'wqOpen()', name:T.wqTitle, sub:T.gmSubWq, rec:T.hlBest(wqBest()), tag:''},
-    {fn:"qzOpen('mate')", name:T.qzTitle_mate, sub:T.gmSubMate, rec:T.hlBest(qzBest('mate')), tag:''},
-    {fn:"qzOpen('clubs')", name:T.qzTitle_clubs, sub:T.gmSubClubs, rec:T.hlBest(qzBest('clubs')), tag:''},
-    {fn:"qzOpen('year')", name:T.qzTitle_year, sub:T.gmSubYear, rec:T.hlBest(qzBest('year')), tag:''}];
+    {key:'guess', fn:'gpOpen()', name:T.gpTitle, sub:T.gmSubGuess, rec:T.gpStreak(gs.streak||0), tag:gs.day===gpDay() && gs.done ? '' : T.gmToday},
+    {key:'hl', fn:'hlOpen()', name:T.hlTitle, sub:T.gmSubHl, rec:T.hlBest(hb), tag:''},
+    {key:'wq', fn:'wqOpen()', name:T.wqTitle, sub:T.gmSubWq, rec:T.hlBest(wqBest()), tag:''},
+    {key:'mate', fn:"qzOpen('mate')", name:T.qzTitle_mate, sub:T.gmSubMate, rec:T.hlBest(qzBest('mate')), tag:''},
+    {key:'clubs', fn:"qzOpen('clubs')", name:T.qzTitle_clubs, sub:T.gmSubClubs, rec:T.hlBest(qzBest('clubs')), tag:''},
+    {key:'year', fn:"qzOpen('year')", name:T.qzTitle_year, sub:T.gmSubYear, rec:T.hlBest(qzBest('year')), tag:''}];
 }
 function gmHome(){
   try{ if(/^#(games|champ)$/.test(location.hash)) history.replaceState(null, '', location.pathname+location.search); }catch(e){}
@@ -179820,7 +179831,9 @@ function homeHlDraw(){
   const box=document.getElementById('homeGames'); if(!box) return;
   const rg=document.getElementById('homeGmRegs'); if(rg) rg.innerHTML=gdBarHTML(false)+gmRegsHTML();
   box.innerHTML=gmGames().map(g=>'<button type="button" class="hmg-tile" onclick="'+g.fn+'">'+gmPreview(g.fn)+
-    '<b>'+esc(g.name)+'</b><small>'+(g.tag ? '<i>'+esc(g.tag)+'</i>' : '')+esc(g.rec)+'</small></button>').join('');
+    '<b>'+esc(g.name)+'</b><small>'+(g.tag ? '<i>'+esc(g.tag)+'</i>' : '')+esc(g.rec)+'</small>'+mgTopHTML(g.key)+'</button>').join('');
+  { let nb=document.getElementById('homeGmNick'); if(!nb){ nb=document.createElement('div'); nb.id='homeGmNick'; box.parentNode.insertBefore(nb, box.nextSibling); } nb.innerHTML=mgNickHTML(); }
+  if(!MG_BOARD || !mgLoad._at || Date.now()-mgLoad._at>60000){ mgLoad._at=Date.now(); mgLoad(); }
 }
 Object.assign(I18N.ru, {gmHomeSub:'Шесть быстрых игр на настоящих игроках, финалах и призовых. У каждой свой рекорд.'});
 Object.assign(I18N.en, {gmHomeSub:'Six quick games on real players, finals and earnings. Each keeps its own record.'});
@@ -180013,6 +180026,7 @@ function gdStreakNow(){ const s=gdLoad(), d=gpDay(); return (s.last===d || s.las
 function gdToday(){ const s=gdLoad(); return s.day===gpDay() && s.r && typeof s.r==='object' ? s.r : {}; }
 function gdNote(game, score){
   if(GD_GAMES.indexOf(game)<0) return;
+  setTimeout(()=>{ try{ mgSend(game).then(ok=>{ if(ok){ MG_BOARD=null; mgLoad(); } }); }catch(e){} }, 0);   // рекорд в общую таблицу
   const d=gpDay(), s=gdLoad();
   if(s.day!==d){
     s.streak=s.last===gdPrev(d) ? (+s.streak||0)+1 : 1;
@@ -180288,6 +180302,70 @@ function svQuickGo(){
   const start=()=>{ wrap(); lang(); try{ svFootDraw(); }catch(e){} svEv('visit'); };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start, 0);
 })();
+
+/* РЕКОРДЫ МИНИ-ИГР У ВСЕХ. Лучший результат каждого браузера по каждой игре уходит на сервер (/games), на плитке
+   три лучших ника и своё место. Ник тот же, что у таблицы драфта дня (dailyNick); нет ника, ничего не уходит,
+   а под плитками поле, чтобы его задать. «Угадай игрока» считается по лучшей серии дней. */
+function mgT(){
+  const ru=(typeof LANG!=='undefined' && LANG==='ru');
+  return ru ? {nickH:'Ник в рекордах', nickPh:'Твой ник', nickSave:'Сохранить', nickNone:'Задай ник, чтобы твои рекорды попали в таблицу', nickBad:'Такой ник не пускаем, выбери другой',
+      change:'сменить', you:r=>'ты #'+r, empty:'Рекордов пока нет'}
+    : {nickH:'Name on the leaderboard', nickPh:'Your nickname', nickSave:'Save', nickNone:'Set a nickname to put your records on the board', nickBad:'This name is not allowed, pick another',
+      change:'change', you:r=>'you #'+r, empty:'No records yet'};
+}
+const MG_CACHE_KEY='fd_mg_board';
+let MG_BOARD=null, MG_LOADING=false, MG_NICK_EDIT=false, MG_NICK_BAD=false;
+function mgBase(){ try{ const b=dailyBase(); return b ? b.replace(/\/daily$/, '/games') : null; }catch(e){ return null; } }
+function mgQ(){ try{ return dailyDbg() ? 't=dbg&' : ''; }catch(e){ return ''; } }
+// Лучший результат этого браузера по игре: те же числа, что на плитке.
+function mgBestOf(g){
+  try{
+    if(g==='guess') return +(gpLoad().best||0)||0;
+    if(g==='hl') return Math.max(hlBest('pl'), hlBest('org'), hlBest('mix'));
+    if(g==='wq') return wqBest();
+    return qzBest(g);
+  }catch(e){ return 0; }
+}
+function mgSend(g){
+  const base=mgBase(), nick=(typeof dailyNick==='function' ? dailyNick() : ''), score=mgBestOf(g);
+  if(!base || !nick || !(score>0)) return Promise.resolve(false);
+  return fetch(base+'?'+mgQ(), {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({game:g, id:dailyId(), nick:nick, score:score})})
+    .then(r=>r.json().then(j=>{ if(j && j.err==='nick'){ MG_NICK_BAD=true; } return r.ok; }, ()=>r.ok)).catch(()=>false);
+}
+function mgSendAll(){ return Promise.all(GD_GAMES.map(mgSend)).then(()=>{ MG_BOARD=null; mgLoad(); }); }
+function mgLoad(){
+  if(MG_LOADING) return;
+  if(!MG_BOARD){ try{ MG_BOARD=JSON.parse(localStorage.getItem(MG_CACHE_KEY)||'null'); }catch(e){ MG_BOARD=null; } }
+  const base=mgBase(); if(!base) return;
+  MG_LOADING=true;
+  fetch(base+'?'+mgQ()+'me='+encodeURIComponent(dailyId())).then(r=>r.json()).then(j=>{
+    if(j && j.games){ MG_BOARD=j.games; try{ localStorage.setItem(MG_CACHE_KEY, JSON.stringify(j.games)); }catch(e){} mgRedraw(); }
+  }).catch(()=>{}).then(()=>{ MG_LOADING=false; });
+}
+function mgRedraw(){
+  try{ homeHlDraw(); }catch(e){}
+  try{ if(document.querySelector('#screen-games.active')) gmOpen(); }catch(e){}
+}
+// Три ника под превью плитки и своё место, если оно ниже третьего.
+function mgTopHTML(g){
+  const b=MG_BOARD && MG_BOARD[g]; if(!b || !b.top || !b.top.length) return '';
+  const T=mgT(), med=['🥇', '🥈', '🥉'];
+  const rows=b.top.map((r, i)=>'<span class="mgl-row'+(r.you ? ' you' : '')+'"><i>'+med[i]+'</i><b>'+esc(r.nick)+'</b><em>'+esc(String(r.score))+'</em></span>').join('');
+  const you=b.you && b.you.rank>3 ? '<span class="mgl-row you"><i>#'+b.you.rank+'</i><b>'+esc(T.you(b.you.rank).replace(/^.*#\d+$/, (typeof dailyNick==='function' && dailyNick()) || ''))+'</b><em>'+esc(String(b.you.score))+'</em></span>' : '';
+  return '<span class="mgl-top">'+rows+you+'</span>';
+}
+function mgNickHTML(){
+  const T=mgT(), nick=(typeof dailyNick==='function' ? dailyNick() : '');
+  if(nick && !MG_NICK_EDIT) return '<div class="mgl-nick"><span>'+esc(T.nickH)+': <b>'+esc(nick)+'</b></span><button type="button" class="mgl-nick-ch" onclick="MG_NICK_EDIT=true;mgRedraw()">'+esc(T.change)+'</button></div>';
+  return '<div class="mgl-nick"><span>'+esc(nick ? T.nickH : T.nickNone)+'</span><input id="mgNickIn" class="sv-inp" maxlength="24" autocomplete="nickname" placeholder="'+esc(T.nickPh)+'" value="'+esc(nick)+'" onkeydown="if(event.key===\'Enter\') mgNickSave()">'+
+    '<button type="button" class="hero-btn hero-btn-go" onclick="mgNickSave()">'+esc(T.nickSave)+'</button>'+(MG_NICK_BAD ? '<small class="mgl-nick-bad">'+esc(T.nickBad)+'</small>' : '')+'</div>';
+}
+function mgNickSave(){
+  const el=document.getElementById('mgNickIn'); const nick=String(el && el.value || '').replace(/[<>&"'`\\]/g, '').trim().slice(0, 24);
+  if(!nick){ if(el) el.focus(); return; }
+  const s=dailyStore(); s.nick=nick; dailySave(s);
+  MG_NICK_EDIT=false; MG_NICK_BAD=false; mgRedraw(); mgSendAll();
+}
 /*@@PART js/manager.js@@*/
 /*@@MGR-FROM@@*/
 /* ============================================================================

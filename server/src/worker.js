@@ -22,6 +22,7 @@ import { createBoard, REGIONS, TOP, OLD_CUP_PER_SEASON } from './board.js';
 import { CODE_RE, MAX_ONE, MAX_ALL, MAX_KEYS, checkReq, parts } from './vault.js';
 import { normalize as dailyRow, dayOf, DAY_RE, TOP as DAILY_TOP, badNick, bannedNick } from './daily.js';
 import { normalize as errRow, keyOf as errKey, KEEP as ERR_KEEP } from './errlog.js';
+import { normalize as gameRow, GAMES as MG_GAMES } from './games.js';
 
 export class Lobby {
   // Тридцать дней тишины — и лобби убирается. См. touch/alarm ниже.
@@ -206,6 +207,9 @@ export class Board {
     // Реестр кодов облака (22.10): объекты Vault по одному на код, перечислить их у Cloudflare нельзя — для резервной
     // копии код записывается здесь при каждом сохранении. Только внутренний путь /vreg, снаружи сюда не попасть.
     this.sql.exec('CREATE TABLE IF NOT EXISTS vcodes(code TEXT PRIMARY KEY, at INTEGER)');
+    // Рекорды мини-игр (29.11, games.js): лучший результат браузера по каждой игре; mg_dbg для debug и локальных сборок.
+    this.sql.exec('CREATE TABLE IF NOT EXISTS mg(game TEXT, id TEXT, nick TEXT, score INTEGER, at INTEGER, PRIMARY KEY(game, id))');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS mg_dbg(game TEXT, id TEXT, nick TEXT, score INTEGER, at INTEGER, PRIMARY KEY(game, id))');
     this.sql.exec('CREATE TABLE IF NOT EXISTS errs(k TEXT PRIMARY KEY, kind TEXT, build TEXT, msg TEXT, src TEXT, ctx TEXT, ua TEXT, n INTEGER, first INTEGER, at INTEGER)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS daily_dbg(day TEXT, id TEXT, nick TEXT, country TEXT, score INTEGER, place INTEGER, field INTEGER, team TEXT, at INTEGER, power INTEGER DEFAULT 0, p100 INTEGER DEFAULT 0, syn INTEGER DEFAULT 0, PRIMARY KEY(day, id))');
   }
@@ -253,6 +257,30 @@ export class Board {
     if(you && mine) Object.assign(you.row, med(mine.id));
     return json({day, total, rows:rows.map(r=>Object.assign(strip(r), med(r.id), r.id===me ? {you:true} : {})), you});
   }
+  /* /games: POST — результат мини-игры (остаётся лучший), GET ?me= — три лучших по каждой игре и свой рекорд с местом. */
+  async games(req, url){
+    const T=url.searchParams.get('t')==='dbg' ? 'mg_dbg' : 'mg';
+    if(req.method==='POST'){
+      let e=null; try{ e=await req.json(); }catch(err){ return json({err:'json'}, 400); }
+      const r=gameRow(e, Date.now()); if(r.err) return json({err:r.err}, 400);
+      const w=r.row, had=this.sql.exec('SELECT score FROM '+T+' WHERE game=? AND id=?', w.game, w.id).toArray()[0];
+      if(!had) this.sql.exec('INSERT INTO '+T+'(game,id,nick,score,at) VALUES(?,?,?,?,?)', w.game, w.id, w.nick, w.score, w.at);
+      else if(w.score>had.score) this.sql.exec('UPDATE '+T+' SET nick=?, score=?, at=? WHERE game=? AND id=?', w.nick, w.score, w.at, w.game, w.id);
+      else this.sql.exec('UPDATE '+T+' SET nick=? WHERE game=? AND id=?', w.nick, w.game, w.id);
+      return json({ok:true, nick:w.nick});
+    }
+    const me=String(url.searchParams.get('me')||''), out={};
+    MG_GAMES.forEach(g=>{
+      const top=this.sql.exec('SELECT nick, score, id FROM '+T+' WHERE game=? ORDER BY score DESC, at ASC LIMIT 3', g).toArray()
+        .map(r=>Object.assign({nick:r.nick, score:r.score}, r.id===me ? {you:true} : {}));
+      const total=this.sql.exec('SELECT COUNT(*) AS n FROM '+T+' WHERE game=?', g).toArray()[0].n;
+      let you=null;
+      if(/^[a-z0-9-]{16,40}$/.test(me)){ const m=this.sql.exec('SELECT score, at FROM '+T+' WHERE game=? AND id=?', g, me).toArray()[0];
+        if(m) you={score:m.score, rank:this.sql.exec('SELECT COUNT(*) AS n FROM '+T+' WHERE game=? AND (score>? OR (score=? AND at<?))', g, m.score, m.score, m.at).toArray()[0].n+1}; }
+      out[g]={top, total, you};
+    });
+    return json({games:out});
+  }
   /* /errlog: POST — запись о поломке; GET — последние (?kind=, ?build=, ?limit= до 200). */
   async errlog(req, url){
     if(req.method==='POST'){
@@ -279,6 +307,7 @@ export class Board {
     const url=new URL(req.url);
     if(url.pathname==='/daily') return this.daily(req, url);
     if(url.pathname==='/errlog') return this.errlog(req, url);
+    if(url.pathname==='/games') return this.games(req, url);
     // Внутренние пути (зовёт только воркер, см. /vault и /backup в fetch ниже): наружу маршрута нет.
     if(url.pathname==='/vreg'){ let e=null; try{ e=await req.json(); }catch(err){ return json({err:'json'}, 400); }
       if(e && CODE_RE.test(String(e.code||''))) this.sql.exec('INSERT OR REPLACE INTO vcodes(code, at) VALUES(?,?)', String(e.code), Date.now());
@@ -400,7 +429,7 @@ function keyOk(env, req){ const key=env.BACKUP_KEY||''; return key.length>=24 &&
 export default {
   async fetch(req, env){
     const url=new URL(req.url);
-    if(url.pathname==='/board' || url.pathname==='/daily' || url.pathname==='/errlog'){
+    if(url.pathname==='/board' || url.pathname==='/daily' || url.pathname==='/errlog' || url.pathname==='/games'){
       if(req.method==='OPTIONS') return new Response(null, {status:204, headers:CORS});
       if(req.method!=='GET' && req.method!=='POST') return new Response('no', {status:405, headers:CORS});
       if(req.method==='GET' && (url.pathname==='/errlog' || url.searchParams.get('rejects')) && !keyOk(env, req)) return new Response('no', {status:404, headers:CORS});

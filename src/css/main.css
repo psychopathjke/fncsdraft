@@ -10911,3 +10911,14 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .bk-wk b{font-size:16px;color:#fff;}
   .bk-wk small{font-size:11px;color:#a9bbe3;white-space:nowrap;}
   .bk-wk:hover,.bk-wk:focus-visible{border-color:#ffdd00;outline:none;}
+  /* Рекорды мини-игр: три ника на плитке и ник для таблицы. */
+  .mgl-top{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:6px;}
+  .mgl-row{display:flex;align-items:center;gap:6px;font-size:11.5px;line-height:1.3;color:#c9d6f5;min-width:0;}
+  .mgl-row i{font-style:normal;flex:0 0 auto;font-size:12px;}
+  .mgl-row b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:#e6ecff;}
+  .mgl-row em{font-style:normal;font-weight:800;color:#ffdd00;font-variant-numeric:tabular-nums;}
+  .mgl-row.you b{color:#8be0a8;}
+  .mgl-nick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0;font-size:13px;color:#c9d6f5;}
+  .mgl-nick .sv-inp{flex:1 1 180px;width:auto;}
+  .mgl-nick-ch{min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid rgba(228,235,247,.3);background:none;color:#e6ecff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;}
+  .mgl-nick-bad{flex:1 1 100%;color:#ff9b9b;}
