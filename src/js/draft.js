@@ -8572,7 +8572,11 @@ async function simulateGamesLive(teams, numGames, pointsFn, killMult, fieldPrefi
       teams.forEach(t=>{ if(t && !t.isYou && (t.isRival || t.isMate)){ t._styleGame=null; ccApplyPlayStyle(t); } });
       // Вопрос лежит на острове (CC_RUN_MAP) — остров целиком, а не последний круг прошлой игры.
       if(replay && ZoneReplay.whole && !(skipAnimation && !(typeof ccMpLock==='function' && ccMpLock()))) ZoneReplay.whole(replay);   // под скипом вопросов не видно — остаётся кадр прошлой игры
-      await ccStyleAskGame(teams);
+      // Менеджер выбирает стиль один раз на вечер, перед первой игрой: дальше составы играют так же без вопроса
+      // (игрок, 29.11: «после смерти зачем-то всё равно надо выбирать как играть катку»).
+      if(g>0 && typeof MGR_ACTIVE!=='undefined' && MGR_ACTIVE){
+        teams.forEach(t=>{ if(t && t.isYou){ t._styleGame=CAREER.career.playStyle || ccTeamStyleNow(t); ccApplyPlayStyle(t); CC_STYLE_TEAM=t; } });
+      } else await ccStyleAskGame(teams);
     }
     if(typeof opts.dropEachGame==='function'){
       // Спрашивают, глядя на остров, а не на последний круг прошлой игры:
