@@ -34,18 +34,26 @@ window.addEventListener('load', () => setTimeout(async () => {
     check('three days later no weekly snapshot', ccBackSnap(false) === false);
     check('but a fast-forward takes one anyway', ccBackSnap(true) === true);
     await CC_BACK_LAST; await wait(50);
-    for (let w = 1; w <= 9; w++) { CAREER.career.day = ccAddDays('2026-03-05', 7 * w); CAREER.career.earnings = 100 + w * 1000; ccBackSnap(false); await CC_BACK_LAST; }
+    for (let w = 1; w <= 30; w++) { CAREER.career.day = ccAddDays('2026-03-05', 7 * w); CAREER.career.earnings = 100 + w * 1000; ccBackSnap(false); await CC_BACK_LAST; }
     list = ccBackList();
     out.notes.kept = list.map(x => x.day);
-    check('only the last ' + CC_BACK_KEEP + ' are kept', list.length === CC_BACK_KEEP && list[0].day > '2026-03-05', list.length + ' ' + list[0].day);
+    check('every week of the season is kept', list.length === 32 && list[0].day === '2026-03-02', list.length + ' ' + list[0].day);
+    const z = await ccIdbGet(ccBackKey() + '_' + list[5].day);
+    check('snapshots are stored packed', /^[gp]:/.test(String(z)), String(z).slice(0, 4));
+    out.notes.packed = String(z).length;
+    // Новый сезон: недели прошлого уходят, кроме последних CC_BACK_KEEP.
+    CAREER.career.season = 2; CAREER.career.day = ccAddDays(list[list.length - 1].day, 7); ccBackSnap(false); await CC_BACK_LAST; await wait(50);
+    const l2 = ccBackList();
+    check('a new season keeps only the last weeks of the old one', l2.length === CC_BACK_KEEP && l2.filter(x => x.season === 1).length === CC_BACK_KEEP - 1 && l2[l2.length - 1].season === 2, l2.length);
     const gone = await ccIdbGet(ccBackKey() + '_2026-03-02');
-    check('the dropped one is removed from the database too', !gone);
+    check('dropped weeks are removed from the database too', !gone);
+    list = ccBackList().filter(x => x.season === 1);
     const btn = ccBackBtnHTML();
     check('the button shows when there is a past snapshot', btn.indexOf('ccBackOpen()') >= 0 && btn.indexOf(L().bkBtn) >= 0);
     check('the fast-forward row carries it', careerFfButtonsHTML().indexOf('ccBackOpen()') >= 0);
     ccBackOpen();
-    const rows = [...document.querySelectorAll('#svModal .bk-row')];
-    check('the window lists the past snapshots, newest first', rows.length === CC_BACK_KEEP - 1 && rows[0].getAttribute('onclick').indexOf(list[list.length - 2].day) >= 0, rows.length);
+    const rows = [...document.querySelectorAll('#svModal .bk-wk')];
+    check('the window is a calendar of the weeks, newest month first', rows.length === CC_BACK_KEEP - 1 && document.querySelectorAll('#svModal .bk-month').length >= 2 && rows[0].getAttribute('onclick').indexOf(list[list.length - 1].day) >= 0, rows.length + ' ' + document.querySelectorAll('#svModal .bk-month').length);
     const pick = list[1];
     let restored = null; const was = ccUndoRestore; ccUndoRestore = u => { restored = u; };
     rows.find(r => r.getAttribute('onclick').indexOf(pick.day) >= 0).click();

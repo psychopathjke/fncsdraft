@@ -84,7 +84,9 @@ function ccFfUndoSnap(){
 /* НАЗАД ВО ВРЕМЕНИ. Снимок карьеры раз в неделю (при отрисовке хаба) и перед каждой перемоткой с кнопок, последние
    CC_BACK_KEEP штук: это около полутора месяцев игры. Снимки в IndexedDB (ключ слота + _back_ + день), список в localStorage.
    Только одиночная карьера: в команде и гонке день общий. */
-const CC_BACK_KEEP=7, CC_BACK_GAP=7;
+/* Хранятся все недели текущего сезона карьеры и ещё последние CC_BACK_KEEP снимков (на стыке сезонов), не больше
+   CC_BACK_MAX. Снимок сжат (gzip, ccCloudPack): год недель занимает около 10-15 МБ вместо 50-150. */
+const CC_BACK_KEEP=7, CC_BACK_GAP=7, CC_BACK_MAX=60;
 let CC_BACK_LAST=null;   // запись последнего снимка: её дожидаются пробы
 function ccBackOk(){ return !!(CAREER && CAREER.career) && ccUndoOk() && !ccUndoShared() && typeof indexedDB!=='undefined'; }
 function ccBackKey(){ return LS_SLOT(ccSlotMine())+'_back'; }
@@ -97,10 +99,13 @@ function ccBackSnap(force){
   if(!force && last && Math.abs(ccDaysBetween(last.day, day))<CC_BACK_GAP && last.season===cr.season) return false;
   const pl=CAREER.player||{}, row={day:day, season:cr.season, ovr:Math.round(pl.ovrExact!=null ? pl.ovrExact : (pl.ovr||0)), earn:Math.round(cr.earnings||0), div:cr.division||null, at:Date.now()};
   const key=ccBackKey()+'_'+day;
-  CC_BACK_LAST=ccIdbPut(key, JSON.stringify(CAREER)).then(()=>{
+  const raw=JSON.stringify(CAREER), season=cr.season;
+  CC_BACK_LAST=ccCloudPack(raw).then(z=>ccIdbPut(key, z)).then(()=>{
     const now=ccBackList().filter(x=>x.day!==day); now.push(row); now.sort((a,b)=>a.at-b.at);
-    while(now.length>CC_BACK_KEEP){ const old=now.shift(); try{ ccIdbDel(ccBackKey()+'_'+old.day); }catch(e){} }
-    try{ localStorage.setItem(ccBackKey(), JSON.stringify(now)); }catch(e){}
+    // Остаются недели этого сезона и последние CC_BACK_KEEP; остальное и всё сверх CC_BACK_MAX уходит, старое первым.
+    const keep=now.filter((x, i)=>x.season===season || i>=now.length-CC_BACK_KEEP).slice(-CC_BACK_MAX);
+    now.filter(x=>keep.indexOf(x)<0).forEach(old=>{ try{ ccIdbDel(ccBackKey()+'_'+old.day); }catch(e){} });
+    try{ localStorage.setItem(ccBackKey(), JSON.stringify(keep)); }catch(e){}
   }, ()=>{});
   return true;
 }
@@ -112,9 +117,14 @@ function ccBackBtnHTML(){
 function ccBackOpen(){
   const T=L(), list=ccBackList().filter(x=>x.day<careerToday()).sort((a,b)=>a.day<b.day ? 1 : -1);
   if(!list.length || typeof svModal!=='function') return;
+  // Календарь: месяцы сверху вниз, в месяце недели кнопками с числом; под кнопкой рейтинг и призовые на тот день.
+  const months=[]; list.slice().reverse().forEach(x=>{ const m=String(x.day).slice(0,7); let g=months.find(y=>y.m===m); if(!g){ g={m:m, rows:[]}; months.push(g); } g.rows.push(x); });
+  months.reverse();
+  const MN=(L().calMonthsShort||[]), mLabel=m=>(MN[+m.slice(5,7)-1]||m.slice(5,7))+' '+m.slice(0,4);
   svModal('<h3>'+esc(T.bkH)+'</h3><p class="sv-note">'+esc(T.bkNote)+'</p><div class="bk-list">'+
-    list.map(x=>'<button type="button" class="wg-opp bk-row" onclick="ccBackAsk(\''+esc(x.day)+'\')"><b>'+esc(ccDayLabel(x.day))+' '+esc(String(x.day).slice(0,4))+'</b>'+
-      '<em>'+esc(T.bkRow(x.ovr, ccMoney(x.earn), x.div, ccDaysBetween(x.day, careerToday())))+'</em></button>').join('')+'</div>'+
+    months.map(g=>'<div class="bk-month"><em>'+esc(mLabel(g.m))+'</em><div class="bk-weeks">'+
+      g.rows.map(x=>'<button type="button" class="bk-wk" title="'+esc(T.bkRow(x.ovr, ccMoney(x.earn), x.div, ccDaysBetween(x.day, careerToday())))+'" onclick="ccBackAsk(\''+esc(x.day)+'\')">'+
+        '<b>'+(+String(x.day).slice(8,10))+'</b><small>'+esc(String(x.ovr))+' · '+esc(ccMoney(x.earn))+'</small></button>').join('')+'</div></div>').join('')+'</div>'+
     '<button type="button" class="hero-btn hero-btn-alt" onclick="svModalClose()">'+esc(T.bkClose)+'</button>');
 }
 function ccBackAsk(day){
@@ -123,7 +133,9 @@ function ccBackAsk(day){
   ccAsk(L().bkAsk(ccDayLabel(day)+' '+String(day).slice(0,4)), ()=>ccBackGo(day));
 }
 function ccBackGo(day){
-  ccIdbGet(ccBackKey()+'_'+day).then(d=>{ if(d) ccUndoRestore({day:day, data:d}); }, ()=>{});
+  // Снимок сжат (g:/p:, ccCloudPack); снятые до сжатия лежат строкой сейва как есть.
+  ccIdbGet(ccBackKey()+'_'+day).then(d=>{ if(!d) return; const s=String(d);
+    return (/^[gp]:/.test(s) ? ccCloudUnpack(s) : Promise.resolve(s)).then(raw=>{ if(raw) ccUndoRestore({day:day, data:raw}); }); }).catch(()=>{});
 }
 function ccFfHaltGo(dm, tab){
   ccFfClose();

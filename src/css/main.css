@@ -10903,3 +10903,11 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .cc-ffo-go.cc-ffo-undo{background:rgba(255,255,255,.08);color:#e6ecff;border:1px solid rgba(228,235,247,.3);box-shadow:none;margin-left:8px;}
   .bk-list{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto;}
   .bk-list .bk-row{width:100%;cursor:pointer;font:inherit;color:#e6ecff;text-align:left;}
+  /* Назад во времени: месяцы, в месяце недели кнопками. */
+  .bk-month{display:flex;flex-direction:column;gap:6px;}
+  .bk-month em{font-style:normal;font-size:12px;font-weight:800;color:#a9bbe3;text-transform:uppercase;}
+  .bk-weeks{display:flex;flex-wrap:wrap;gap:6px;}
+  .bk-wk{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:72px;min-height:48px;padding:6px 8px;border-radius:10px;border:1px solid rgba(228,235,247,.28);background:rgba(255,255,255,.05);color:#e6ecff;font:inherit;cursor:pointer;}
+  .bk-wk b{font-size:16px;color:#fff;}
+  .bk-wk small{font-size:11px;color:#a9bbe3;white-space:nowrap;}
+  .bk-wk:hover,.bk-wk:focus-visible{border-color:#ffdd00;outline:none;}

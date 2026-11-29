@@ -11424,6 +11424,14 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .cc-ffo-go.cc-ffo-undo{background:rgba(255,255,255,.08);color:#e6ecff;border:1px solid rgba(228,235,247,.3);box-shadow:none;margin-left:8px;}
   .bk-list{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow:auto;}
   .bk-list .bk-row{width:100%;cursor:pointer;font:inherit;color:#e6ecff;text-align:left;}
+  /* Назад во времени: месяцы, в месяце недели кнопками. */
+  .bk-month{display:flex;flex-direction:column;gap:6px;}
+  .bk-month em{font-style:normal;font-size:12px;font-weight:800;color:#a9bbe3;text-transform:uppercase;}
+  .bk-weeks{display:flex;flex-wrap:wrap;gap:6px;}
+  .bk-wk{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:72px;min-height:48px;padding:6px 8px;border-radius:10px;border:1px solid rgba(228,235,247,.28);background:rgba(255,255,255,.05);color:#e6ecff;font:inherit;cursor:pointer;}
+  .bk-wk b{font-size:16px;color:#fff;}
+  .bk-wk small{font-size:11px;color:#a9bbe3;white-space:nowrap;}
+  .bk-wk:hover,.bk-wk:focus-visible{border-color:#ffdd00;outline:none;}
 /*@@PART shell.html@@*/
 </style>
 <!-- ?v= — это НЕ украшение, это починка того, что он поймал 24 августа.
@@ -124822,7 +124830,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='089d25a0';
+const CC_BUILD='ff033898';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
@@ -153427,8 +153435,8 @@ Object.assign(I18N.ru, {
   ccSimKey:'Ключевые игры', ccSimKeyHint:'Руками играются первая игра и две последние. Остальные идут сами тем же броском, что у всей комнаты, и без показа.',
   ffHaltT:'Перемотка остановлена: нужно твоё решение', ffHaltGo:'Открыть',
   ffHaltClub:n=>'Клуб '+n+' прислал предложение.', ffHaltAgent:n=>'Агент '+n+' предлагает работать вместе.', ffHaltSponsor:n=>'Новый спонсор: '+n+'.',
-  bkBtn:'Назад во времени', bkHint:'Вернуть карьеру к одному из снимков последних недель', bkH:'Назад во времени', bkClose:'Закрыть',
-  bkNote:'Снимок карьеры делается раз в неделю и перед каждой перемоткой. Всё, что было после выбранного дня, пропадёт.',
+  bkBtn:'Назад во времени', bkHint:'Вернуть карьеру на любую неделю этого сезона', bkH:'Назад во времени', bkClose:'Закрыть',
+  bkNote:'Можно вернуться на любую неделю этого сезона: снимок делается раз в неделю и перед каждой перемоткой. Всё, что было после выбранного дня, пропадёт.',
   bkRow:(o, m, d, ago)=>'рейтинг '+o+' · '+m+(d ? ' · Д'+d : '')+' · '+ago+' дн. назад', bkAsk:d=>'Вернуть карьеру на '+d+'? Всё, что было после, пропадёт.',
   ffHaltBig:n=>'Сегодня '+n+'. Такой вечер перемотка сама не играет: сыграй его или нажми перемотку ещё раз.',
   ffHaltMate:n=>n+' недоволен. Поговори с ним или ищи замену.',
@@ -153457,8 +153465,8 @@ Object.assign(I18N.en, {
   ccSimKey:'Key games', ccSimKeyHint:'You play the first game and the last two by hand. The rest run on the same roll as the whole lobby and are not shown.',
   ffHaltT:'Fast-forward stopped: your call is needed', ffHaltGo:'Open',
   ffHaltClub:n=>n+' sent you an offer.', ffHaltAgent:n=>'Agent '+n+' wants to work with you.', ffHaltSponsor:n=>'New sponsor: '+n+'.',
-  bkBtn:'Back in time', bkHint:'Return the career to one of the snapshots of recent weeks', bkH:'Back in time', bkClose:'Close',
-  bkNote:'A snapshot is taken once a week and before every fast-forward. Everything after the chosen day is lost.',
+  bkBtn:'Back in time', bkHint:'Return the career to any week of this season', bkH:'Back in time', bkClose:'Close',
+  bkNote:'You can go back to any week of this season: a snapshot is taken once a week and before every fast-forward. Everything after the chosen day is lost.',
   bkRow:(o, m, d, ago)=>'rating '+o+' · '+m+(d ? ' · D'+d : '')+' · '+ago+' days ago', bkAsk:d=>'Return the career to '+d+'? Everything after it is lost.',
   ffHaltBig:n=>'Today is '+n+'. Fast-forward does not play a night like this by itself: play it or press fast-forward again.',
   ffHaltMate:n=>n+' is unhappy. Talk to them or look for a replacement.',
@@ -162030,7 +162038,9 @@ function ccFfUndoSnap(){
 /* НАЗАД ВО ВРЕМЕНИ. Снимок карьеры раз в неделю (при отрисовке хаба) и перед каждой перемоткой с кнопок, последние
    CC_BACK_KEEP штук: это около полутора месяцев игры. Снимки в IndexedDB (ключ слота + _back_ + день), список в localStorage.
    Только одиночная карьера: в команде и гонке день общий. */
-const CC_BACK_KEEP=7, CC_BACK_GAP=7;
+/* Хранятся все недели текущего сезона карьеры и ещё последние CC_BACK_KEEP снимков (на стыке сезонов), не больше
+   CC_BACK_MAX. Снимок сжат (gzip, ccCloudPack): год недель занимает около 10-15 МБ вместо 50-150. */
+const CC_BACK_KEEP=7, CC_BACK_GAP=7, CC_BACK_MAX=60;
 let CC_BACK_LAST=null;   // запись последнего снимка: её дожидаются пробы
 function ccBackOk(){ return !!(CAREER && CAREER.career) && ccUndoOk() && !ccUndoShared() && typeof indexedDB!=='undefined'; }
 function ccBackKey(){ return LS_SLOT(ccSlotMine())+'_back'; }
@@ -162043,10 +162053,13 @@ function ccBackSnap(force){
   if(!force && last && Math.abs(ccDaysBetween(last.day, day))<CC_BACK_GAP && last.season===cr.season) return false;
   const pl=CAREER.player||{}, row={day:day, season:cr.season, ovr:Math.round(pl.ovrExact!=null ? pl.ovrExact : (pl.ovr||0)), earn:Math.round(cr.earnings||0), div:cr.division||null, at:Date.now()};
   const key=ccBackKey()+'_'+day;
-  CC_BACK_LAST=ccIdbPut(key, JSON.stringify(CAREER)).then(()=>{
+  const raw=JSON.stringify(CAREER), season=cr.season;
+  CC_BACK_LAST=ccCloudPack(raw).then(z=>ccIdbPut(key, z)).then(()=>{
     const now=ccBackList().filter(x=>x.day!==day); now.push(row); now.sort((a,b)=>a.at-b.at);
-    while(now.length>CC_BACK_KEEP){ const old=now.shift(); try{ ccIdbDel(ccBackKey()+'_'+old.day); }catch(e){} }
-    try{ localStorage.setItem(ccBackKey(), JSON.stringify(now)); }catch(e){}
+    // Остаются недели этого сезона и последние CC_BACK_KEEP; остальное и всё сверх CC_BACK_MAX уходит, старое первым.
+    const keep=now.filter((x, i)=>x.season===season || i>=now.length-CC_BACK_KEEP).slice(-CC_BACK_MAX);
+    now.filter(x=>keep.indexOf(x)<0).forEach(old=>{ try{ ccIdbDel(ccBackKey()+'_'+old.day); }catch(e){} });
+    try{ localStorage.setItem(ccBackKey(), JSON.stringify(keep)); }catch(e){}
   }, ()=>{});
   return true;
 }
@@ -162058,9 +162071,14 @@ function ccBackBtnHTML(){
 function ccBackOpen(){
   const T=L(), list=ccBackList().filter(x=>x.day<careerToday()).sort((a,b)=>a.day<b.day ? 1 : -1);
   if(!list.length || typeof svModal!=='function') return;
+  // Календарь: месяцы сверху вниз, в месяце недели кнопками с числом; под кнопкой рейтинг и призовые на тот день.
+  const months=[]; list.slice().reverse().forEach(x=>{ const m=String(x.day).slice(0,7); let g=months.find(y=>y.m===m); if(!g){ g={m:m, rows:[]}; months.push(g); } g.rows.push(x); });
+  months.reverse();
+  const MN=(L().calMonthsShort||[]), mLabel=m=>(MN[+m.slice(5,7)-1]||m.slice(5,7))+' '+m.slice(0,4);
   svModal('<h3>'+esc(T.bkH)+'</h3><p class="sv-note">'+esc(T.bkNote)+'</p><div class="bk-list">'+
-    list.map(x=>'<button type="button" class="wg-opp bk-row" onclick="ccBackAsk(\''+esc(x.day)+'\')"><b>'+esc(ccDayLabel(x.day))+' '+esc(String(x.day).slice(0,4))+'</b>'+
-      '<em>'+esc(T.bkRow(x.ovr, ccMoney(x.earn), x.div, ccDaysBetween(x.day, careerToday())))+'</em></button>').join('')+'</div>'+
+    months.map(g=>'<div class="bk-month"><em>'+esc(mLabel(g.m))+'</em><div class="bk-weeks">'+
+      g.rows.map(x=>'<button type="button" class="bk-wk" title="'+esc(T.bkRow(x.ovr, ccMoney(x.earn), x.div, ccDaysBetween(x.day, careerToday())))+'" onclick="ccBackAsk(\''+esc(x.day)+'\')">'+
+        '<b>'+(+String(x.day).slice(8,10))+'</b><small>'+esc(String(x.ovr))+' · '+esc(ccMoney(x.earn))+'</small></button>').join('')+'</div></div>').join('')+'</div>'+
     '<button type="button" class="hero-btn hero-btn-alt" onclick="svModalClose()">'+esc(T.bkClose)+'</button>');
 }
 function ccBackAsk(day){
@@ -162069,7 +162087,9 @@ function ccBackAsk(day){
   ccAsk(L().bkAsk(ccDayLabel(day)+' '+String(day).slice(0,4)), ()=>ccBackGo(day));
 }
 function ccBackGo(day){
-  ccIdbGet(ccBackKey()+'_'+day).then(d=>{ if(d) ccUndoRestore({day:day, data:d}); }, ()=>{});
+  // Снимок сжат (g:/p:, ccCloudPack); снятые до сжатия лежат строкой сейва как есть.
+  ccIdbGet(ccBackKey()+'_'+day).then(d=>{ if(!d) return; const s=String(d);
+    return (/^[gp]:/.test(s) ? ccCloudUnpack(s) : Promise.resolve(s)).then(raw=>{ if(raw) ccUndoRestore({day:day, data:raw}); }); }).catch(()=>{});
 }
 function ccFfHaltGo(dm, tab){
   ccFfClose();
