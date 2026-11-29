@@ -10873,4 +10873,8 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   #screen-career-hub .ch-sim{flex-wrap:wrap;gap:6px;max-width:100%;}
   #screen-career-hub .ch-simbtn{flex:1 1 30%;padding:8px 6px;letter-spacing:.02em;white-space:normal;text-align:center;line-height:1.2;}
   .sv-link.sv-top{min-height:32px;padding:5px 12px;white-space:nowrap;}
-  .sv-link.sv-top.dot{border-color:#ffdd00;color:#ffdd00;}
+  /* Цвет кнопок: новости жёлтые, баг красный, как у соседних кнопок шапки. */
+  .sv-link.sv-news{background:rgba(255,221,0,.14);border-color:rgba(255,221,0,.7);color:#ffdd00;}
+  .sv-link.sv-news:hover{background:#ffdd00;color:#111;border-color:#ffdd00;}
+  .sv-link.sv-bug{background:rgba(255,77,109,.14);border-color:rgba(255,77,109,.7);color:#ff9bb0;}
+  .sv-link.sv-bug:hover{background:#ff4d6d;color:#fff;border-color:#ff4d6d;}

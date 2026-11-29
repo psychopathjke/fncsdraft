@@ -1578,16 +1578,16 @@ function svFootDraw(){
   try{ const es=document.getElementById('langEs'), rowTop=es && es.parentNode && es.parentNode.parentNode;
     if(rowTop){ let b=document.getElementById('svTopNews');
       if(!b){ b=document.createElement('button'); b.type='button'; b.id='svTopNews'; b.setAttribute('onclick', 'svNewsOpen()'); rowTop.appendChild(b); }
-      b.className='sv-link sv-top'+(svNewsUnseen() ? ' dot' : ''); b.textContent=svT().news;
+      b.className='sv-link sv-top sv-news'+(svNewsUnseen() ? ' dot' : ''); b.textContent=svT().news;
       let g=document.getElementById('svTopBug');
-      if(!g){ g=document.createElement('button'); g.type='button'; g.id='svTopBug'; g.className='sv-link sv-top'; g.setAttribute('onclick', 'svBugOpen()'); rowTop.appendChild(g); }
+      if(!g){ g=document.createElement('button'); g.type='button'; g.id='svTopBug'; g.className='sv-link sv-top sv-bug'; g.setAttribute('onclick', 'svBugOpen()'); rowTop.appendChild(g); }
       g.textContent=svT().bug; } }catch(e){}
   const foot=document.querySelector('.site-foot'); if(!foot) return;
   let box=document.getElementById('svFoot');
   if(!box){ box=document.createElement('span'); box.id='svFoot'; box.className='sv-foot'; foot.insertBefore(box, foot.firstChild); }
   const T=svT();
-  box.innerHTML='<button type="button" class="sv-link'+(svNewsUnseen() ? ' dot' : '')+'" onclick="svNewsOpen()">'+esc(T.news)+'</button>'+
-    '<button type="button" class="sv-link" onclick="svBugOpen()">'+esc(T.bug)+'</button>';
+  box.innerHTML='<button type="button" class="sv-link sv-news'+(svNewsUnseen() ? ' dot' : '')+'" onclick="svNewsOpen()">'+esc(T.news)+'</button>'+
+    '<button type="button" class="sv-link sv-bug" onclick="svBugOpen()">'+esc(T.bug)+'</button>';
 }
 
 /* БЫСТРЫЙ СТАРТ. Для того, кто не знает сцену: ник и одна кнопка, страна по языку браузера, остальное по умолчанию. */

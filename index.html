@@ -11394,7 +11394,11 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   #screen-career-hub .ch-sim{flex-wrap:wrap;gap:6px;max-width:100%;}
   #screen-career-hub .ch-simbtn{flex:1 1 30%;padding:8px 6px;letter-spacing:.02em;white-space:normal;text-align:center;line-height:1.2;}
   .sv-link.sv-top{min-height:32px;padding:5px 12px;white-space:nowrap;}
-  .sv-link.sv-top.dot{border-color:#ffdd00;color:#ffdd00;}
+  /* Цвет кнопок: новости жёлтые, баг красный, как у соседних кнопок шапки. */
+  .sv-link.sv-news{background:rgba(255,221,0,.14);border-color:rgba(255,221,0,.7);color:#ffdd00;}
+  .sv-link.sv-news:hover{background:#ffdd00;color:#111;border-color:#ffdd00;}
+  .sv-link.sv-bug{background:rgba(255,77,109,.14);border-color:rgba(255,77,109,.7);color:#ff9bb0;}
+  .sv-link.sv-bug:hover{background:#ff4d6d;color:#fff;border-color:#ff4d6d;}
 /*@@PART shell.html@@*/
 </style>
 <!-- ?v= — это НЕ украшение, это починка того, что он поймал 24 августа.
@@ -124712,7 +124716,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='8278f1a9';
+const CC_BUILD='9c9ef806';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
@@ -179968,16 +179972,16 @@ function svFootDraw(){
   try{ const es=document.getElementById('langEs'), rowTop=es && es.parentNode && es.parentNode.parentNode;
     if(rowTop){ let b=document.getElementById('svTopNews');
       if(!b){ b=document.createElement('button'); b.type='button'; b.id='svTopNews'; b.setAttribute('onclick', 'svNewsOpen()'); rowTop.appendChild(b); }
-      b.className='sv-link sv-top'+(svNewsUnseen() ? ' dot' : ''); b.textContent=svT().news;
+      b.className='sv-link sv-top sv-news'+(svNewsUnseen() ? ' dot' : ''); b.textContent=svT().news;
       let g=document.getElementById('svTopBug');
-      if(!g){ g=document.createElement('button'); g.type='button'; g.id='svTopBug'; g.className='sv-link sv-top'; g.setAttribute('onclick', 'svBugOpen()'); rowTop.appendChild(g); }
+      if(!g){ g=document.createElement('button'); g.type='button'; g.id='svTopBug'; g.className='sv-link sv-top sv-bug'; g.setAttribute('onclick', 'svBugOpen()'); rowTop.appendChild(g); }
       g.textContent=svT().bug; } }catch(e){}
   const foot=document.querySelector('.site-foot'); if(!foot) return;
   let box=document.getElementById('svFoot');
   if(!box){ box=document.createElement('span'); box.id='svFoot'; box.className='sv-foot'; foot.insertBefore(box, foot.firstChild); }
   const T=svT();
-  box.innerHTML='<button type="button" class="sv-link'+(svNewsUnseen() ? ' dot' : '')+'" onclick="svNewsOpen()">'+esc(T.news)+'</button>'+
-    '<button type="button" class="sv-link" onclick="svBugOpen()">'+esc(T.bug)+'</button>';
+  box.innerHTML='<button type="button" class="sv-link sv-news'+(svNewsUnseen() ? ' dot' : '')+'" onclick="svNewsOpen()">'+esc(T.news)+'</button>'+
+    '<button type="button" class="sv-link sv-bug" onclick="svBugOpen()">'+esc(T.bug)+'</button>';
 }
 
 /* БЫСТРЫЙ СТАРТ. Для того, кто не знает сцену: ник и одна кнопка, страна по языку браузера, остальное по умолчанию. */
