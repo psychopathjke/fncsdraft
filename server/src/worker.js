@@ -262,7 +262,9 @@ export class Board {
       const had=this.sql.exec('SELECT n FROM errs WHERE k=?', k).toArray()[0];
       if(had) this.sql.exec('UPDATE errs SET n=n+1, at=?, ctx=?, ua=? WHERE k=?', w.at, w.ctx, w.ua, k);
       else this.sql.exec('INSERT INTO errs(k,kind,build,msg,src,ctx,ua,n,first,at) VALUES(?,?,?,?,?,?,?,1,?,?)', k, w.kind, w.build, w.msg, w.src, w.ctx, w.ua, w.at, w.at);
-      this.sql.exec('DELETE FROM errs WHERE at < (SELECT MIN(at) FROM (SELECT at FROM errs ORDER BY at DESC LIMIT '+ERR_KEEP+'))');
+      // У каждого вида записей свой запас: шаги игроков и поломки не вытесняют сообщения о багах, и наоборот.
+      const keep=w.kind==='bug' ? ["kind='bug'", 1000] : w.kind==='ev' ? ["kind='ev'", 2000] : ["kind NOT IN ('bug','ev')", ERR_KEEP];
+      this.sql.exec('DELETE FROM errs WHERE '+keep[0]+' AND at < (SELECT MIN(at) FROM (SELECT at FROM errs WHERE '+keep[0]+' ORDER BY at DESC LIMIT '+keep[1]+'))');
       return json({ok:true});
     }
     const where=[], args=[];
