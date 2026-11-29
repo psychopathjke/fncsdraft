@@ -10895,3 +10895,8 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
     .top > .site-nav{order:1;}
     .top > div:last-child{order:2;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;row-gap:8px;}
   }
+  /* Узкий экран: ряд с языками и двумя кнопками переносится, а не раздвигает страницу. */
+  @media(max-width:889px){
+    .top > div:last-child{flex-wrap:wrap;justify-content:center;row-gap:8px;max-width:100%;}
+    .sv-link.sv-top{min-height:36px;}
+  }

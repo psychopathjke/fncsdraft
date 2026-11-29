@@ -11416,6 +11416,11 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
     .top > .site-nav{order:1;}
     .top > div:last-child{order:2;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;row-gap:8px;}
   }
+  /* Узкий экран: ряд с языками и двумя кнопками переносится, а не раздвигает страницу. */
+  @media(max-width:889px){
+    .top > div:last-child{flex-wrap:wrap;justify-content:center;row-gap:8px;max-width:100%;}
+    .sv-link.sv-top{min-height:36px;}
+  }
 /*@@PART shell.html@@*/
 </style>
 <!-- ?v= — это НЕ украшение, это починка того, что он поймал 24 августа.
@@ -124814,7 +124819,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='95891084';
+const CC_BUILD='b5ec8a76';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
