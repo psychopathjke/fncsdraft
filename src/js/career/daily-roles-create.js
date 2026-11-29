@@ -20,6 +20,15 @@ function dailySeasonName(ev, year){
   t=t.split(' ').filter(Boolean).join(' ');
   return ('FNCS '+year+' '+t).trim();
 }
+const DAILY_POOL_MIN=100;   // игроков в пуле дня, не меньше
+// Карточки пула дня: у каждого игрока карточки года острова, а если их нет, то ближайшего года.
+function dailyPoolCards(src, de, year){
+  const by=new Map();
+  src.forEach(p=>{ const k=hKey(p); if(!de.keys.has(k)) return; let a=by.get(k); if(!a){ a=[]; by.set(k, a); } a.push(p); });
+  const out=[];
+  by.forEach(list=>{ const gap=c=>Math.abs((getPlayerYear(c)||year)-year); let best=Infinity; list.forEach(c=>{ best=Math.min(best, gap(c)); }); list.forEach(c=>{ if(gap(c)===best) out.push(c); }); });
+  return out;
+}
 const DAILY_EV_MIN=10;   // игроков финала на одно место в составе, иначе паки повторяются
 let DAILY_EVS=null;
 function dailyEvents(year){
@@ -28,22 +37,28 @@ function dailyEvents(year){
   const by=new Map();
   (typeof PLAYERS_BASE!=='undefined' ? PLAYERS_BASE : []).forEach(p=>{
     if(!p || !p.handle || !p.event || !(p.placement>0) || getPlayerYear(p)!==year) return;
-    if(!/fncs/i.test(p.event) || !hlIsFinal(p.event)) return;
+    if(!/fncs/i.test(p.event)) return;
     // Сезон целиком: финалы всех регионов одного турнира идут одним пулом.
     const sk=dailySeasonName(p.event, year);
-    let g=by.get(sk); if(!g){ g={ev:sk, hs:new Set(), places:new Map()}; by.set(sk, g); }
+    let g=by.get(sk); if(!g){ g={ev:sk, hs:new Set(), places:new Map(), more:new Map()}; by.set(sk, g); }
+    // Не финал (полуфинал, хит, отбор): запас, которым пул добирается до сотни, лучшее место игрока в сезоне.
+    if(!hlIsFinal(p.event)){ const hk=hKey(p), was=g.more.get(hk); if(was==null || p.placement<was) g.more.set(hk, p.placement); return; }
     g.hs.add(hKey(p));
     const k=p.event+'|'+p.region+'|'+p.placement; let s=g.places.get(k); if(!s){ s=new Set(); g.places.set(k, s); } s.add(hKey(p));
   });
-  // Карточки драфта этого года: финал годится, если его участников среди них хватает на паки.
-  let cards=[]; try{ cards=freeModePool().filter(p=>getPlayerYear(p)===year); }catch(e){ cards=[]; }
+  // У кого есть карточка драфта (любого года: без своей берётся ближайший год, см. dailyPoolCards).
+  let cards=[]; try{ cards=freeModePool(); }catch(e){ cards=[]; }
   const have=new Set(cards.map(hKey));
   const out=[];
   by.forEach(g=>{
     const cnt={}; g.places.forEach(s=>{ cnt[s.size]=(cnt[s.size]||0)+1; });
     const size=dailyEvSize(g.ev, year, Number(Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a] || b-a)[0]||0));
-    let n=0; g.hs.forEach(k=>{ if(have.has(k)) n++; });
-    if(size>=2 && size<=4 && n>=size*DAILY_EV_MIN) out.push({ev:g.ev, size:size, n:n, all:g.hs.size, keys:g.hs});
+    if(!g.hs.size) return;   // у сезона нет ни одного гранд-финала в данных
+    const keys=new Set(); g.hs.forEach(k=>{ if(have.has(k)) keys.add(k); });
+    const fin=keys.size;
+    // Финалистов меньше сотни: добор остальными участниками сезона, сначала с лучшими местами.
+    if(keys.size<DAILY_POOL_MIN){ [...g.more.entries()].filter(x=>have.has(x[0]) && !keys.has(x[0])).sort((a,b)=>a[1]-b[1] || (a[0]<b[0] ? -1 : 1)).slice(0, DAILY_POOL_MIN-keys.size).forEach(x=>keys.add(x[0])); }
+    if(size>=2 && size<=4 && keys.size>=DAILY_POOL_MIN) out.push({ev:g.ev, size:size, n:keys.size, fin:fin, all:g.hs.size, keys:keys});
   });
   out.sort((a,b)=>a.ev<b.ev ? -1 : a.ev>b.ev ? 1 : 0);
   return DAILY_EVS[year]=out;

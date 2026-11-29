@@ -53,8 +53,14 @@ const BOOT = `<script>
     var b=[]; b.push(snap()); rerollAll(); b.push(snap());
     // 16.10 (его слово «пусть будут рандомные игроки… игроки того периода»): паки свои у каждого, а игроки — года острова дня.
     if(a.join("\\n")===b.join("\\n")) out.fails.push("паки дня одинаковые между заходами — должны быть случайными");
-    var yr=dailyYear(dailyMap(dailyDay())), wrong=currentCandidates.filter(function(p){ return getPlayerYear(p)!==yr; });
-    if(wrong.length) out.fails.push("в паке игроки не "+yr+"-го: "+wrong.map(function(p){ return p.handle+" "+getPlayerYear(p); }).join(", "));
+    // С сезоном FNCS дня карточка берётся года острова, а у кого её нет, ближайшего года: чужой год допустим только так.
+    var yr=dailyYear(dailyMap(dailyDay())), hasYr={}; freeModePool().forEach(function(p){ if(getPlayerYear(p)===yr) hasYr[hKey(p)]=1; });
+    var wrong=currentCandidates.filter(function(p){ return getPlayerYear(p)!==yr && (!DAILY.ev || hasYr[hKey(p)]); });
+    if(wrong.length) out.fails.push("в паке карточка не "+yr+"-го года у игрока, у которого своя есть: "+wrong.map(function(p){ return p.handle+" "+getPlayerYear(p); }).join(", "));
+    (function(){ var de=DAILY.ev && dailyEvents(DAILY.year).find(function(x){ return x.ev===DAILY.ev; });
+      if(de && de.n<DAILY_POOL_MIN) out.fails.push("в пуле дня меньше "+DAILY_POOL_MIN+": "+de.n);
+      if(de && new Set(pool.map(hKey)).size<DAILY_POOL_MIN) out.fails.push("в самом драфте игроков меньше "+DAILY_POOL_MIN+": "+new Set(pool.map(hKey)).size);
+      [2019,2020,2021,2022,2023,2024,2025,2026].forEach(function(y){ dailyEvents(y).forEach(function(e){ if(e.n<DAILY_POOL_MIN) out.fails.push("сезон с пулом меньше сотни в ротации: "+e.ev+" "+e.n); }); }); })();
     if(preSelectedYears.join()!==String(yr)) out.fails.push("сезон дня не выбран: "+preSelectedYears.join());
     out.packs=a;
     // Обычный драфт — уже не драфт дня.
