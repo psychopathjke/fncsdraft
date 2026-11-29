@@ -36,6 +36,16 @@ const BOOT = `<script>
     dailyStart();
     if(!DAILY) out.fails.push("dailyStart не включил драфт дня");
     if(!document.getElementById("dailyBar")) out.fails.push("нет полосы драфта дня над паками");
+    // Финал FNCS дня: режим как у него, в паках только его участники, сольных финалов в списке нет.
+    (function(){ var ev=dailyEvent(dailyDay());
+      [2019,2020,2021,2022,2023,2024,2025,2026].forEach(function(y){ dailyEvents(y).forEach(function(e){ if(e.size<2 || e.size>4) out.fails.push("в списке дня финал не на 2-4 человека: "+e.ev); if(/solo/i.test(e.ev)) out.fails.push("в списке дня сольный финал: "+e.ev); }); });
+      if(!ev) return;
+      if(squadSize!==ev.size) out.fails.push("размер состава "+squadSize+", а у финала дня "+ev.size);
+      if(DAILY.ev!==ev.ev) out.fails.push("финал дня не дошёл до драфта: "+DAILY.ev);
+      var bad=currentCandidates.filter(function(c){ return !ev.keys.has(hKey(c)); });
+      if(bad.length) out.fails.push("в паке игрок не из финала дня: "+bad.map(function(c){ return c.handle; }).join(","));
+      var bar=document.getElementById("dailyBar").textContent; if(bar.indexOf(dailyEvName(ev.ev))<0) out.fails.push("полоса не называет финал дня"); if(bar.indexOf(String.fromCharCode(8212))>=0) out.fails.push("в полосе длинное тире");
+    })();
     var a=[]; a.push(snap()); rerollAll(); a.push(snap());
     // Второй заход: тот же день, другие броски между заходами.
     for(var i=0;i<777;i++) Math.random();

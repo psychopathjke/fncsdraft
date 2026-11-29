@@ -4231,6 +4231,9 @@ function startDraft(size, major){
   const src=modePool();
   let base = preSelectedRegions.length>0 ? src.filter(p=>preSelectedRegions.includes(p.region)) : src.slice();
   if(preSelectedYears.length) base = base.filter(p=>preSelectedYears.includes(getPlayerYear(p)));
+  // Драфт дня: паки только из участников финала FNCS этого дня (dailyEvent). Мало игроков: остаётся год.
+  if(DAILY && DAILY.ev){ const de=dailyEvents(DAILY.year).find(x=>x.ev===DAILY.ev), evb=de ? base.filter(p=>de.keys.has(hKey(p))) : [];
+    if(new Set(evb.map(hKey)).size>=size*DAILY_EV_MIN) base=evb; else DAILY.ev=null; }
   pool = base;
   // Belt and braces. chooseMode does not offer the realistic simulation where
   // the data cannot serve it, but a run entered any other way must not strand

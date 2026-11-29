@@ -8,6 +8,56 @@
 const DAILY_MAP_YEAR={m:2026, t:2025, f:2024, e:2023, k:2022, j:2021, i:2020, h:2019};
 function dailyYear(map){ return DAILY_MAP_YEAR[String((map && map.key) || '')[0]] || 2026; }
 function dailyRoll(tag, fn){ return fn(); }
+/* ФИНАЛ FNCS ДНЯ. Вместе с островом день выбирает один гранд-финал FNCS того же года, кроме сольных: паки собираются
+   из его участников, а режим (дуо, трио, сквад) берётся из него же. Нет подходящего финала в этом году: как раньше,
+   сквад из игроков года. Размер состава считается по самому финалу: сколько человек делят одно место. */
+const DAILY_EV_MIN=10;   // игроков финала на одно место в составе, иначе паки повторяются
+let DAILY_EVS=null;
+function dailyEvents(year){
+  DAILY_EVS=DAILY_EVS||{};
+  if(DAILY_EVS[year]) return DAILY_EVS[year];
+  const by=new Map();
+  (typeof PLAYERS_BASE!=='undefined' ? PLAYERS_BASE : []).forEach(p=>{
+    if(!p || !p.handle || !p.event || !(p.placement>0) || getPlayerYear(p)!==year) return;
+    if(!/fncs/i.test(p.event) || !hlIsFinal(p.event)) return;
+    let g=by.get(p.event); if(!g){ g={ev:p.event, hs:new Set(), places:new Map()}; by.set(p.event, g); }
+    g.hs.add(hKey(p));
+    const k=p.region+'|'+p.placement; let s=g.places.get(k); if(!s){ s=new Set(); g.places.set(k, s); } s.add(hKey(p));
+  });
+  // Карточки драфта этого года: финал годится, если его участников среди них хватает на паки.
+  let cards=[]; try{ cards=freeModePool().filter(p=>getPlayerYear(p)===year); }catch(e){ cards=[]; }
+  const have=new Set(cards.map(hKey));
+  const out=[];
+  by.forEach(g=>{
+    const cnt={}; g.places.forEach(s=>{ cnt[s.size]=(cnt[s.size]||0)+1; });
+    const size=dailyEvSize(g.ev, year, Number(Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a] || b-a)[0]||0));
+    let n=0; g.hs.forEach(k=>{ if(have.has(k)) n++; });
+    if(size>=2 && size<=4 && n>=size*DAILY_EV_MIN) out.push({ev:g.ev, size:size, n:n, all:g.hs.size, keys:g.hs});
+  });
+  out.sort((a,b)=>a.ev<b.ev ? -1 : a.ev>b.ev ? 1 : 0);
+  return DAILY_EVS[year]=out;
+}
+// Формат финала: каким его играли на самом деле. По данным его не посчитать: у части финалов записаны не все составы.
+function dailyEvSize(ev, year, counted){
+  if(/world cup|solo/i.test(ev)) return 1;
+  if(/Season X/i.test(ev)) return 3;
+  if(/C2S1|Chapter 2 Season 1/i.test(ev)) return 4;
+  if(/C2S2|Chapter 2 Season 2/i.test(ev)) return 2;
+  if(/C2S3|Chapter 2 Season 3/i.test(ev)) return 1;
+  if(/C2S[4-8]|Chapter 2 Season [4-8]/i.test(ev)) return 3;
+  if(year>=2022 && year<=2024) return 2;
+  if(year===2025) return 3;
+  return counted;
+}
+function dailyEvent(day){
+  let list=[]; try{ list=dailyEvents(dailyYear(dailyMap(day))); }catch(e){ list=[]; }
+  return list.length ? list[Math.abs(ccHashStr('daily-ev|'+day))%list.length] : null;
+}
+function dailyModeWord(size){ const T=L(); return size===2 ? T.ccWordDuos : size===3 ? T.ccWordTrios : String(T.dyRules).split(' · ')[0]; }
+// С финалом дня слова «все регионы» не пишутся: пул это участники одного финала.
+function dailyRulesText(size, ev){ return [dailyModeWord(size)].concat(String(L().dyRules).split(' · ').slice(ev ? 2 : 1)).join(' · '); }
+// Название финала из данных, без длинного тире.
+function dailyEvName(ev){ return String(ev||'').split(' — ').join(': ').split('—').join(':'); }
 function dailySimOn(){
   if(!DAILY || DAILY_RAND) return;
   DAILY_RAND=Math.random;
@@ -19,11 +69,12 @@ function dailyStart(){
   const today=dailyToday();
   if(today){ dailyOpen(); return; }
   const day=dailyDay(), map=dailyMap(day);
-  chooseMode(4);
-  DAILY={day, n:dailyNum(day), map:map.key, year:dailyYear(map)};
+  const ev=dailyEvent(day), size=ev ? ev.size : 4;
+  chooseMode(size);
+  DAILY={day, n:dailyNum(day), map:map.key, year:dailyYear(map), ev:ev ? ev.ev : null, size:size};
   preSelectedRegions=[]; preSelectedYears=[DAILY.year]; preHomeRegion=null; pendingMapSet=map.key;
   setSimMode(false); setPlayMode(false);
-  startDraft(4);
+  startDraft(size);
 }
 /* Полоса над драфтом: какой это день и что попытка одна. */
 function dailyBanner(){
@@ -32,7 +83,7 @@ function dailyBanner(){
   if(!DAILY){ if(b) b.remove(); return; }
   if(!b){ b=document.createElement('div'); b.id='dailyBar'; b.className='dy-bar'; scr.insertBefore(b, scr.firstChild); }
   const T=L(), m=MAP_CHOICES.find(x=>x.key===DAILY.map);
-  b.innerHTML='<b>'+esc(T.dyTitle(DAILY.n))+'</b><span>'+esc((m ? m.label+' · ' : '')+T.dyPlayers(DAILY.year)+' · '+T.dyRules)+'</span><span>'+esc(T.dyOnce)+'</span>';
+  b.innerHTML='<b>'+esc(T.dyTitle(DAILY.n))+'</b><span>'+esc((m ? m.label+' · ' : '')+(DAILY.ev ? dailyEvName(DAILY.ev) : T.dyPlayers(DAILY.year))+' · '+dailyRulesText(DAILY.size||4, DAILY.ev))+'</span><span>'+esc(T.dyOnce)+'</span>';
 }
 /* «В турнир» нажато — попытка сгорела, даже если вкладку закроют посреди турнира. */
 function dailyBurn(){
@@ -260,7 +311,9 @@ function homeDailyDraw(){
   const T=L(), day=dailyDay(), map=dailyMap(day), r=dailyToday();
   const set=(id, h)=>{ const el=document.getElementById(id); if(el) el.innerHTML=h; };
   set('dyNum', '#'+dailyNum(day));
-  set('dyMap', esc(map.label+' · '+T.dyPlayers(dailyYear(map))));
+  const ev=dailyEvent(day);
+  set('dyMap', esc(map.label+' · '+(ev ? dailyEvName(ev.ev) : T.dyPlayers(dailyYear(map)))));
+  { const ch=box.querySelector('[data-i18n="dyRules"], .dy-rules'); if(ch){ ch.removeAttribute('data-i18n'); ch.classList.add('dy-rules'); ch.textContent=dailyRulesText(ev ? ev.size : 4, ev); } }
   set('dyMine', r ? (r.score!=null ? '<div class="dy-mine"><b>'+(r.power ? '💪 '+dailyPowFmt(r) : '#'+r.place+' / '+r.field)+'</b><span>'+(r.power ? '#'+r.place+'/'+r.field+' · ' : '')+r.score+' '+esc(T.dyPts)+'</span></div>'
                                    : '<div class="dy-mine"><span>'+esc(T.dyLeft)+'</span></div>') : '');
   if(r) set('dyActs', '<button class="hero-btn hero-btn-alt" type="button" onclick="dailyOpen()">'+esc(T.dyBoard)+'</button>'+
