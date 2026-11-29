@@ -124859,7 +124859,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='940bb35e';
+const CC_BUILD='75f60ece';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
@@ -163116,8 +163116,15 @@ function ccMobSerCut(ev){
   if(s==='semi') return CC_MOBSER_CHAMP_SLOTS[ccCareerRegion()]||2;
   return 0;
 }
+// Сейв, перешедший в год продолжения до сброса на стыке (careerNewSeason), несёт прошлогоднюю серию: сбросить один раз.
+function ccMobYearFix(){
+  const cr=CAREER && CAREER.career; if(!cr || cr.mobS===cr.season) return;
+  if(ccYearShift()>0){ delete cr.mobSer; delete cr.mobGS; delete cr.mobLcq; delete cr.mobWorld; delete cr.mobDays; }
+  cr.mobS=cr.season;
+}
 function ccMobSeriesOk(ev){
   if(!ev || !ev.series || ev.series==='round') return true;
+  ccMobYearFix();
   const cr=CAREER && CAREER.career; if(!cr) return ev.series==='lcq1';
   const m=cr.mobSer, g=cr.mobGS, s=ev.series;
   if(s==='heats') return !!(m && m.next==='heats' && ev.day<=m.until && (!m.heat || !ev.heat || m.heat===ev.heat));
@@ -163261,6 +163268,7 @@ function ccMobileCupsOn(d){
 }
 function ccMobileWorld(fromISO, toISO){
   const cr=CAREER && CAREER.career; if(!cr || typeof CC_MOBILE_ROSTER==='undefined') return 0;
+  ccMobYearFix();
   const reg=ccCareerRegion(), R=CC_MOBILE_ROSTER[reg] || CC_MOBILE_ROSTER.EU || [];
   let n=0;
   for(let d=fromISO; d<toISO; d=ccAddDays(d,1)){
@@ -164100,6 +164108,8 @@ function careerNewSeason(){
   const payDay0=cr.day;
   cr.season++; cr.day=careerStartDay(); cr.seasonOver=false;
   cr.rust={from:cr.day, tr:0};   // ржавчина межсезонья (ccRustPen)
+  // Mobile Series каждый год с начала: даты 2027+ идут по кругу 2026-го, и прошлогодние группы, LCQ и сыгранные дни закрывали новые.
+  delete cr.mobSer; delete cr.mobGS; delete cr.mobLcq; delete cr.mobWorld; delete cr.mobDays; cr.mobS=cr.season;
   /* Ожидаемые призовые (cr.payQ) — по часам нового сезона (Notion 27.10, игрок: «деньги за Кубок наций иногда не
      приходят — выплата через месяц, а новый год начинается раньше»). Срок стоял датой, а часы со стыка откатываются
      на начало календаря (2027+ идёт по кругу с 2025-12-15): финал 28.11 ждал выплату до 28.12 следующего круга, почти
@@ -167988,7 +167998,8 @@ function ccVictoryList(){
      ЛАНов — нет. Раньше так было только у Mobile Series, и прогон за Малибуку 15.11 с PS5 Pro три консольных вечера из
      шести не нашёл в списке дня: PlayStation Cup ZB 1.02, Console VCC ZB 7.02, PlayStation Cup Clix 2.05. Без консоли
      такой день по-прежнему не показывается (фильтр pcDay ниже). */
-  const cons=(y===2026 && !(ccYearShift()>0)) ? CC_CONSOLE_2026.filter(v=>v.day>=from && v.day<=to && (!hard.has(v.day) || !!v.series || !!ccConsoleNeed(v)) && !lanDays.has(v.day) && !ownIds.has(v.day+'|'+v.id)) : [];
+  // И в годах продолжения (2027+): они играют календарь 2026-го, а консольные и мобильные капы стояли только в первом.
+  const cons=y===2026 ?CC_CONSOLE_2026.filter(v=>v.day>=from && v.day<=to && (!hard.has(v.day) || !!v.series || !!ccConsoleNeed(v)) && !lanDays.has(v.day) && !ownIds.has(v.day+'|'+v.id)) : [];
   CC_VICTORY_LIST=own.concat(lans, extra, skins, cons).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:0);
   /* Без консоли день, где только консольные капы, в календарь не идёт: был бы закрытым вечером. Рядом с обычным капом
      консольный остаётся серой кнопкой с причиной (ccVictoryAltsHTML). Купил консоль — ключ списка другой, дни вернулись. */

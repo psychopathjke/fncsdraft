@@ -1132,8 +1132,15 @@ function ccMobSerCut(ev){
   if(s==='semi') return CC_MOBSER_CHAMP_SLOTS[ccCareerRegion()]||2;
   return 0;
 }
+// Сейв, перешедший в год продолжения до сброса на стыке (careerNewSeason), несёт прошлогоднюю серию: сбросить один раз.
+function ccMobYearFix(){
+  const cr=CAREER && CAREER.career; if(!cr || cr.mobS===cr.season) return;
+  if(ccYearShift()>0){ delete cr.mobSer; delete cr.mobGS; delete cr.mobLcq; delete cr.mobWorld; delete cr.mobDays; }
+  cr.mobS=cr.season;
+}
 function ccMobSeriesOk(ev){
   if(!ev || !ev.series || ev.series==='round') return true;
+  ccMobYearFix();
   const cr=CAREER && CAREER.career; if(!cr) return ev.series==='lcq1';
   const m=cr.mobSer, g=cr.mobGS, s=ev.series;
   if(s==='heats') return !!(m && m.next==='heats' && ev.day<=m.until && (!m.heat || !ev.heat || m.heat===ev.heat));
@@ -1277,6 +1284,7 @@ function ccMobileCupsOn(d){
 }
 function ccMobileWorld(fromISO, toISO){
   const cr=CAREER && CAREER.career; if(!cr || typeof CC_MOBILE_ROSTER==='undefined') return 0;
+  ccMobYearFix();
   const reg=ccCareerRegion(), R=CC_MOBILE_ROSTER[reg] || CC_MOBILE_ROSTER.EU || [];
   let n=0;
   for(let d=fromISO; d<toISO; d=ccAddDays(d,1)){
@@ -2116,6 +2124,8 @@ function careerNewSeason(){
   const payDay0=cr.day;
   cr.season++; cr.day=careerStartDay(); cr.seasonOver=false;
   cr.rust={from:cr.day, tr:0};   // ржавчина межсезонья (ccRustPen)
+  // Mobile Series каждый год с начала: даты 2027+ идут по кругу 2026-го, и прошлогодние группы, LCQ и сыгранные дни закрывали новые.
+  delete cr.mobSer; delete cr.mobGS; delete cr.mobLcq; delete cr.mobWorld; delete cr.mobDays; cr.mobS=cr.season;
   /* Ожидаемые призовые (cr.payQ) — по часам нового сезона (Notion 27.10, игрок: «деньги за Кубок наций иногда не
      приходят — выплата через месяц, а новый год начинается раньше»). Срок стоял датой, а часы со стыка откатываются
      на начало календаря (2027+ идёт по кругу с 2025-12-15): финал 28.11 ждал выплату до 28.12 следующего круга, почти
