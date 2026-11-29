@@ -1998,7 +1998,7 @@ const CC_POST_BY={
   // 103rd of 150, which is what it was doing and what a real one never does.
   ccNewsResult:'you', ccNewsResultWeek:'you',
   stNews:'you', hsNews:'press', vwNews:'you', vwKept:'you', vwBroke:'you', wdNews:'you', wdKept:'you', wdBroke:'you',
-  hiNews:'you', hiBack:'you', hiBackEarly:'you',
+  hiNews:'you', hiBack:'you', hiBackEarly:'you', tryNews:'you', tryPass:'you', tryFail:'you', sgBrandOk:'you', sgBrandBad:'you', lgNews:'press', lgPass:'press',
   // Жизнь между турнирами (cr.life): Арена, ранг, Noble, травма, жалоба и бан, цель, своя карта,
   // икон-скин, место в Trial, замена — строки о самом игроке. Бан кого-то из сцены — пресса.
   lfNewsArena:'you', lfNewsArenaChamp:'you', lfNewsBanned:'you', lfNewsCase:'you', lfNewsCleared:'you',
@@ -7233,12 +7233,13 @@ function ccNbTick(){
   if(!CAREER || !CAREER.career || (typeof CAREER_RUN!=='undefined' && CAREER_RUN) || careerRetired()) return;
   if(ccMpOn() || (typeof ccRaceOn==='function' && ccRaceOn())) return;
   const cr=CAREER.career, sig=[(cr.log||[]).length, careerToday(), cr.earnings||0, cr.division, careerMateRecords().length, CAREER.org ? 1 : 0].join('|');
-  if(cr.nbSig===sig && !cr.hiatus) return;
+  if(cr.nbSig===sig && !cr.hiatus && !cr.tryout && !cr.saga) return;
   cr.nbSig=sig;
   if(cr.word) delete cr.word;   // обещание перед турниром снято
   try{ ccHiatusTick(); }catch(e){}
   try{ ccStepsTick(); }catch(e){}
   try{ ccHistTick(); }catch(e){}
+  try{ ccNb3Tick(); }catch(e){ console.error('ccNb3Tick', e); }
 }
 
 Object.assign(I18N.ru, {
@@ -7293,3 +7294,199 @@ Object.assign(I18N.en, {
   hiNews:d=>'Taking a content break: '+d+' days without tournaments', hiBack:d=>'Back to tournaments after '+d+' days of content', hiBackEarly:d=>'Back early: '+d+' days of content',
   lfWhyHiatus:'Content break: tournaments go on without you'});
 ['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) Object.keys(I18N.en).filter(k=>/^(ccSimKey|ffHalt|st[A-Z_]|hs[A-Z]|vw[A-Z]|wd[A-Z_]|hi[A-Z]|lfWhyHiatus)/.test(k)).forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });
+
+/* ПРОСМОТР В СОСТАВ, ИСТОРИИ ИЗ НЕСКОЛЬКИХ ШАГОВ, НАСЛЕДИЕ ПРОШЛЫХ КАРЬЕР.
+   Решения игрок принимает на плитке в Центре (над составами). Только одиночная карьера. Числа подобраны, не замерены. */
+function ccNb3On(){
+  return !!(CAREER && CAREER.career) && !careerRetired() && !ccMpOn() && !(typeof ccRaceOn==='function' && ccRaceOn());
+}
+function ccNb3Mate(){ const r=careerMateRecords()[0]||null; return r ? {rec:r, name:r.handle || (r.card && r.card.handle) || ''} : null; }
+function ccNb3Pat(rec, d){ rec.patience=Math.max(0, Math.min(100, (rec.patience!=null ? rec.patience : CAREER_PATIENCE_START)+d)); }
+
+/* ПРОСМОТР. Игрок сильнее зовёт сыграть ближайший кубок дивизиона вместе. На этот вечер он садится в состав бесплатно
+   (тот же ход, что наём на турнир); место в верхних 30% приносит от него обычное предложение в личку. */
+const CC_TRY_SHARE=0.3, CC_TRY_GAP=21, CC_TRY_P=0.2;
+function ccTryTick(){
+  const cr=CAREER.career, day=careerToday(), t=cr.tryout;
+  if(t){
+    if(t.state==='offer'){ if(ccDaysBetween(t.asked, day)>3 || day>=t.day) delete cr.tryout; return; }
+    const row=(cr.log||[]).slice(t.at||0).find(r=>r && r.day===t.day && r.of>1);
+    if(row){
+      const ok=row.place<=Math.max(1, Math.floor(row.of*CC_TRY_SHARE));
+      if(ok){
+        let card=null; try{ card=ccMateCardOf({handle:t.who, cardRegion:t.region}); }catch(e){}
+        if(card){ const th=careerDmFind(t.who) || careerDmThread(card); careerDmPush(th, 'them', 'tryPassDm', [row.place, row.of]); th.state='offer'; th.unread=true; }
+        careerRepAdd(1); careerNews('good', 'tryPass', [t.who, row.place, row.of]);
+      } else careerNews('flat', 'tryFail', [t.who, row.place, row.of]);
+      delete cr.tryout; return;
+    }
+    if(day>t.day){ delete cr.tryout; return; }
+    if(day===t.day && !(cr.hire && cr.hire.day===day)){ cr.hire={day:day, list:[{handle:t.who, region:t.region, fee:0}]}; try{ CC_HIRE_MEMO=null; }catch(e){} }
+    return;
+  }
+  if((cr.log||[]).length<3 || careerMateSeats()<1) return;
+  if(cr.tryLast && Math.abs(ccDaysBetween(cr.tryLast, day))<CC_TRY_GAP && cr.tryLastSeason===cr.season) return;
+  const rnd=careerRng(ccHashStr('try|'+(CAREER.player.nick||'')+'|'+careerMonday(day)+'|'+cr.season));
+  if(rnd()>=CC_TRY_P) return;
+  // Ближайший кубок дивизиона в следующие восемь дней: на него и зовут.
+  let nextDay=null; try{ const ev=careerEvents(); for(let i=1; i<=8 && !nextDay; i++){ const d=ccAddDays(day, i); if((ev.get(d)||[]).some(e=>e.kind==='cup')) nextDay=d; } }catch(e){}
+  if(!nextDay) return;
+  const next={day:nextDay};
+  let mine=0; try{ mine=Math.round(ccMyShownOvr()); }catch(e){ mine=Math.round(CAREER.player.ovr||0); }
+  let cands=[]; try{ cands=ccHireCands().filter(c=>{ const o=ccHireOvr(c); return o>=mine+2 && o<=mine+8; }); }catch(e){}
+  if(!cands.length) return;
+  const c=cands[Math.floor(rnd()*cands.length)];
+  cr.tryout={state:'offer', who:c.handle, region:ccCareerRegion(), ovr:ccHireOvr(c), day:next.day, asked:day, at:(cr.log||[]).length};
+  cr.tryLast=day; cr.tryLastSeason=cr.season;
+}
+function careerTryAnswer(ok){
+  const cr=CAREER.career, t=cr.tryout; if(!t || t.state!=='offer') return;
+  if(ok){ t.state='yes'; careerNews('flat', 'tryNews', [t.who, ccDayLabel(t.day)]); } else delete cr.tryout;
+  careerSave(); careerRenderHub(CH_TAB);
+}
+
+/* ИСТОРИИ. Одна за раз: напарник хочет вести игру, клуб пишет напарнику за спиной, бренд ставит условие. */
+const CC_SAGA_P=0.12, CC_SAGA_WAIT=21;
+function ccSagaStart(day){
+  const cr=CAREER.career;
+  if((cr.log||[]).length<5) return;
+  if(cr.sagaLast && cr.sagaLastSeason===cr.season && Math.abs(ccDaysBetween(cr.sagaLast, day))<28) return;
+  const rnd=careerRng(ccHashStr('sg|'+(CAREER.player.nick||'')+'|'+careerMonday(day)+'|'+cr.season));
+  if(rnd()>=CC_SAGA_P) return;
+  const m=ccNb3Mate(), kinds=[].concat(m ? ['lead'] : [], m && !(CAREER.org && CAREER.org.name) ? ['behind'] : [], (cr.reach||0)>=500 ? ['brand'] : []);
+  if(!kinds.length) return;
+  const id=kinds[Math.floor(rnd()*kinds.length)];
+  cr.saga={id:id, step:1, asked:day, who:m ? m.name : '', sum:id==='brand' ? Math.max(100, Math.min(2000, Math.round((cr.reach||0)*0.05/50)*50)) : 0};
+  cr.sagaLast=day; cr.sagaLastSeason=cr.season;
+}
+function ccSagaTick(){
+  const cr=CAREER.career, day=careerToday(), s=cr.saga;
+  if(!s){ ccSagaStart(day); return; }
+  const m=ccNb3Mate();
+  if((s.id==='lead' || s.id==='behind') && (!m || m.name!==s.who)){ delete cr.saga; return; }   // напарник сменился: история закрыта
+  if(s.wait){
+    if(s.id==='brand'){
+      const row=(cr.log||[]).slice(s.at||0).find(r=>r && r.of>3);
+      if(!row){ if(Math.abs(ccDaysBetween(s.asked, day))>45) delete cr.saga; return; }
+      if(row.place<=Math.max(1, Math.floor(row.of*0.25))){ ccPayIn(s.sum); careerNews('good', 'sgBrandOk', [ccNum(s.sum)]); }
+      else { careerRepAdd(-1); careerNews('flat', 'sgBrandBad', [row.place, row.of]); }
+      delete cr.saga; return;
+    }
+    if(day>=s.due){ s.wait=false; s.step=2; s.asked=day; }
+    return;
+  }
+  if(Math.abs(ccDaysBetween(s.asked, day))>CC_SAGA_WAIT) delete cr.saga;   // без ответа история гаснет сама
+}
+function careerSagaAnswer(a){
+  const cr=CAREER.career, s=cr.saga; if(!s || s.wait) return;
+  const m=ccNb3Mate(), day=careerToday();
+  const next=()=>{ s.wait=true; s.due=ccAddDays(day, 7); };
+  if(s.id==='lead' && m){
+    if(s.step===1){ s.pick=a ? 'gave' : 'kept'; ccNb3Pat(m.rec, a ? 12 : -10); next(); }
+    else { if(s.pick==='gave'){ if(a){ ccNb3Pat(m.rec, 5); careerRepAdd(1); } else ccNb3Pat(m.rec, -8); }
+           else { if(a){ try{ careerSpend(15); }catch(e){} ccNb3Pat(m.rec, 10); } else ccNb3Pat(m.rec, -5); }
+           delete cr.saga; }
+  } else if(s.id==='behind' && m){
+    if(s.step===1){ s.pick=a ? 'asked' : 'quiet'; if(a) ccNb3Pat(m.rec, -5); next(); }
+    else { if(s.pick==='asked'){ if(a) ccNb3Pat(m.rec, 12); else { ccNb3Pat(m.rec, -6); careerRepAdd(1); } }
+           else { if(a){ ccNb3Pat(m.rec, -8); careerRepAdd(1); } else careerRepAdd(-1); }
+           delete cr.saga; }
+  } else if(s.id==='brand'){
+    if(a){ s.wait=true; s.at=(cr.log||[]).length; s.asked=day; } else delete cr.saga;
+  } else delete cr.saga;
+  careerSave(); careerRenderHub(CH_TAB);
+}
+// Что сейчас спрашивают: текст и две кнопки. null, пока спрашивать нечего.
+function ccNb3Ask(){
+  const cr=CAREER.career, T=L(), t=cr.tryout, s=cr.saga;
+  if(t && t.state==='offer') return {cap:T.tryCap, text:T.tryAsk(t.who, t.ovr, ccDayLabel(t.day), Math.round(CC_TRY_SHARE*100)), a:T.tryYes, b:T.tryNo, fn:'careerTryAnswer'};
+  if(s && !s.wait){
+    const k='sg_'+s.id+'_'+s.step+(s.step===2 ? '_'+s.pick : '');
+    const text=typeof T[k]==='function' ? T[k](s.who, ccNum(s.sum||0)) : T[k];
+    if(text && T[k+'_a'] && T[k+'_b']) return {cap:T.sgCap, text:text, a:T[k+'_a'], b:T[k+'_b'], fn:'careerSagaAnswer'};
+  }
+  return null;
+}
+function ccNb3HTML(){
+  if(!ccNb3On()) return '';
+  const T=L(), cr=CAREER.career, q=ccNb3Ask(), t=cr.tryout;
+  if(q) return '<div class="ch-ro nb3-ask"><em>'+esc(q.cap)+'</em><b>'+esc(q.text)+'</b><span class="nb3-btns">'+
+    '<button type="button" class="cc-chip nb3-a" onclick="'+q.fn+'(true)">'+esc(q.a)+'</button><button type="button" class="cc-chip" onclick="'+q.fn+'(false)">'+esc(q.b)+'</button></span></div>';
+  if(t && t.state==='yes') return '<div class="ch-ro nb3-ask"><em>'+esc(T.tryCap)+'</em><b>'+esc(T.tryOn(t.who, ccDayLabel(t.day), Math.round(CC_TRY_SHARE*100)))+'</b></div>';
+  return '';
+}
+
+/* НАСЛЕДИЕ. Законченная карьера остаётся в браузере (не в сейве): новая начинается с небольшой репутацией и
+   частью аудитории, а когда обгоняет прошлую по призовым, об этом пишут. */
+const CC_LEGACY_KEY='fncsdraft_legacy', CC_LEGACY_MAX=8;
+function ccLegacyList(){ try{ const a=JSON.parse(localStorage.getItem(CC_LEGACY_KEY)||'[]'); return Array.isArray(a) ? a.filter(x=>x && x.nick) : []; }catch(e){ return []; } }
+function ccLegacySave(){
+  if(!CAREER || !CAREER.career || careerBanned()) return;
+  const cr=CAREER.career, pl=CAREER.player; let tr={}; try{ tr=careerTrophies(); }catch(e){}
+  if(!(cr.log||[]).length) return;
+  const id=String(pl.nick||'')+'|'+String(cr.seed||'')+'|'+(cr.log||[]).length;
+  const row={id:id, nick:String(pl.nick||'').slice(0, 24), country:pl.country||'', region:pl.region||'', ovr:Math.round(pl.ovr||0), earnings:cr.earnings||0,
+    majors:tr.majors||0, lans:tr.lans||0, reach:cr.reach||0, seasons:cr.season||1, year:String(careerToday()).slice(0, 4), age:(()=>{ try{ return ccPlayerAge(); }catch(e){ return null; } })()};
+  const list=ccLegacyList().filter(x=>x.id!==id); list.push(row);
+  list.sort((a,b)=>(b.earnings||0)-(a.earnings||0));
+  try{ localStorage.setItem(CC_LEGACY_KEY, JSON.stringify(list.slice(0, CC_LEGACY_MAX))); }catch(e){}
+}
+function ccLegacyTick(){
+  const cr=CAREER.career;
+  if(!cr.legacy){
+    const list=ccLegacyList(), fresh=!(cr.log||[]).length;
+    if(!list.length || !fresh){ cr.legacy={n:0}; return; }
+    const top=list[0], rep=Math.min(3, list.length), reach=Math.min(5000, Math.round((top.reach||0)*0.02));
+    cr.legacy={n:list.length, top:top.nick, mark:top.earnings||0, rep:rep, reach:reach};
+    careerRepAdd(rep); if(reach>0) careerReachAdd(reach, true);
+    careerNews('flat', 'lgNews', [top.nick, ccNum(top.earnings||0)]);
+    return;
+  }
+  if(cr.legacy.n>0 && !cr.legacy.passed && cr.legacy.mark>0 && (cr.earnings||0)>cr.legacy.mark){
+    cr.legacy.passed=true; careerRepAdd(2); careerNews('good', 'lgPass', [cr.legacy.top, ccNum(cr.earnings||0)]);
+  }
+}
+function ccLegacyHTML(){
+  const list=ccLegacyList(); if(!list.length) return '';
+  const T=L(), cr=CAREER && CAREER.career;
+  return '<div class="ch-tile nb-hist"><h4>'+esc(T.lgCap)+'</h4>'+list.slice(0, 5).map(x=>'<div class="nb-hrow"><em>'+(x.country && typeof flagImg==='function' ? flagImg(x.country, 13)+' ' : '')+esc(x.nick)+' · '+esc(x.year)+'</em><b>'+ccMoney(x.earnings||0)+'</b>'+
+    '<small>'+esc(T.lgRow(x.ovr, x.seasons, x.majors))+'</small></div>').join('')+
+    (cr && cr.legacy && cr.legacy.n>0 ? '<small class="nb-vow on">'+esc(T.lgBonus(cr.legacy.rep, ccNum(cr.legacy.reach||0)))+'</small>' : '')+'</div>';
+}
+function ccNb3Tick(){ if(!ccNb3On()) return; ccLegacyTick(); ccTryTick(); ccSagaTick(); }
+
+Object.assign(I18N.ru, {
+  tryCap:'Просмотр в состав', tryYes:'Сыграть с ним', tryNo:'Отказаться',
+  tryAsk:(n, o, d, p)=>n+' ('+o+') зовёт сыграть кубок '+d+' вместе на просмотр. Войдёте в лучшие '+p+'%: он предложит место в своём составе.',
+  tryOn:(n, d, p)=>'Просмотр '+d+': играешь с '+n+'. Нужны лучшие '+p+'%.',
+  tryNews:(n, d)=>'Иду на просмотр к '+n+': играем '+d, tryPass:(n, p, o)=>'Просмотр у '+n+' пройден: #'+p+' из '+o, tryFail:(n, p, o)=>'Просмотр у '+n+' не вышел: #'+p+' из '+o,
+  tryPassDm:(p, o)=>'Хорошо отыграли, #'+p+' из '+o+'. Место в составе твоё, если хочешь',
+  sgCap:'Нужно твоё решение',
+  sg_lead_1:n=>n+' недоволен концовками и хочет сам вести игру месяц', sg_lead_1_a:'Дать ему вести', sg_lead_1_b:'Оставить как есть',
+  sg_lead_2_gave:n=>n+' говорит, что так играть легче, и просит оставить всё как сейчас', sg_lead_2_gave_a:'Оставить', sg_lead_2_gave_b:'Вернуть как было',
+  sg_lead_2_kept:n=>n+' замолчал и на тренировках отыгрывает номер', sg_lead_2_kept_a:'Поговорить по душам', sg_lead_2_kept_b:'Не трогать',
+  sg_behind_1:n=>'Говорят, менеджер одного клуба пишет '+n+' за твоей спиной', sg_behind_1_a:'Спросить его прямо', sg_behind_1_b:'Сделать вид, что не знаешь',
+  sg_behind_2_asked:n=>n+' признался: звали одного. Он отказал и спрашивает, вместе ли вы до конца сезона', sg_behind_2_asked_a:'Да, вместе', sg_behind_2_asked_b:'Посмотрим по результатам',
+  sg_behind_2_quiet:n=>n+' сам рассказал про клуб и спросил, знал ли ты', sg_behind_2_quiet_a:'Признать, что знал', sg_behind_2_quiet_b:'Сказать, что нет',
+  sg_brand_1:(n, s)=>'Бренд готов заплатить $'+s+', если в ближайшем турнире войдёшь в лучшие 25%', sg_brand_1_a:'Согласиться', sg_brand_1_b:'Отказаться',
+  sgBrandOk:s=>'Условие бренда выполнено: $'+s, sgBrandBad:(p, o)=>'Условие бренда не выполнено: #'+p+' из '+o,
+  lgCap:'Прошлые карьеры', lgRow:(o, s, m)=>'рейтинг '+o+', сезонов: '+s+(m ? ', Мейджоров: '+m : ''), lgBonus:(r, a)=>'Наследие в этой карьере: +'+r+' к репутации, +'+a+' подписчиков на старте',
+  lgNews:(n, e)=>'Сцена помнит '+n+' ($'+e+' призовых). Теперь выходит его преемник', lgPass:(n, e)=>'Призовые $'+e+': больше, чем у '+n+' за всю карьеру'});
+Object.assign(I18N.en, {
+  tryCap:'A tryout', tryYes:'Play with him', tryNo:'Decline',
+  tryAsk:(n, o, d, p)=>n+' ('+o+') asks you to play the cup on '+d+' together as a tryout. Finish in the top '+p+'% and he offers you a place in his roster.',
+  tryOn:(n, d, p)=>'Tryout on '+d+': you play with '+n+'. The top '+p+'% is needed.',
+  tryNews:(n, d)=>'Going on a tryout with '+n+': we play on '+d, tryPass:(n, p, o)=>'The tryout with '+n+' is passed: #'+p+' of '+o, tryFail:(n, p, o)=>'The tryout with '+n+' did not work out: #'+p+' of '+o,
+  tryPassDm:(p, o)=>'Good games, #'+p+' of '+o+'. The place in the roster is yours if you want it',
+  sgCap:'Your call is needed',
+  sg_lead_1:n=>n+' is unhappy with the endgames and wants to lead the game for a month', sg_lead_1_a:'Let him lead', sg_lead_1_b:'Keep it as it is',
+  sg_lead_2_gave:n=>n+' says it is easier to play this way and asks to keep it', sg_lead_2_gave_a:'Keep it', sg_lead_2_gave_b:'Go back',
+  sg_lead_2_kept:n=>n+' went quiet and is going through the motions in practice', sg_lead_2_kept_a:'Have a real talk', sg_lead_2_kept_b:'Leave it',
+  sg_behind_1:n=>'Word is a club manager is messaging '+n+' behind your back', sg_behind_1_a:'Ask him directly', sg_behind_1_b:'Pretend you do not know',
+  sg_behind_2_asked:n=>n+' admitted it: they wanted him alone. He said no and asks if you two are together until the season ends', sg_behind_2_asked_a:'Yes, together', sg_behind_2_asked_b:'Depends on results',
+  sg_behind_2_quiet:n=>n+' told you about the club himself and asked if you knew', sg_behind_2_quiet_a:'Admit you knew', sg_behind_2_quiet_b:'Say you did not',
+  sg_brand_1:(n, s)=>'A brand will pay $'+s+' if you finish the next tournament in the top 25%', sg_brand_1_a:'Agree', sg_brand_1_b:'Decline',
+  sgBrandOk:s=>'The brand\'s condition is met: $'+s, sgBrandBad:(p, o)=>'The brand\'s condition is not met: #'+p+' of '+o,
+  lgCap:'Past careers', lgRow:(o, s, m)=>'rating '+o+', seasons: '+s+(m ? ', Majors: '+m : ''), lgBonus:(r, a)=>'Legacy in this career: +'+r+' reputation, +'+a+' followers at the start',
+  lgNews:(n, e)=>'The scene remembers '+n+' ($'+e+' in prize money). Now his successor steps in', lgPass:(n, e)=>'Prize money $'+e+': more than '+n+' made in a whole career'});
+['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) Object.keys(I18N.en).filter(k=>/^(try[A-Z]|sg[A-Z_]|lg[A-Z])/.test(k)).forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });

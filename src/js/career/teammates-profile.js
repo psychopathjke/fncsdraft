@@ -2324,6 +2324,7 @@ function careerSocialHTML(){
     <aside class="x-side">
       ${ccTrendsHTML()}
       ${ccHistHTML()}
+      ${ccLegacyHTML()}
       ${careerTrophiesHTML()}
       ${ccHiatusHTML()}
       ${careerCollectionHTML()}

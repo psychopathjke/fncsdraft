@@ -3567,6 +3567,7 @@ function ccRostersStripHTML(lobby){
   // Соперник сезона - первой строкой составов (ccRivalHTML).
   { const rvh=ccRivalHTML(); if(rvh) blocks.unshift(rvh); }
   { const sth=ccStepsHTML(); if(sth) blocks.unshift(sth); }
+  { const q3=ccNb3HTML(); if(q3) blocks.unshift(q3); }
   if(later.length) blocks.push('<div class="ch-ro ch-ro-later"><em>'+esc(T.roLater)+'</em><span>'+later.join('<i>·</i>')+'</span></div>');
   /* И сборная — Кубок наций (его слово 30.09: «и nation кап тоже там пусть будет, сборка состава»).
      Страна, ближайший этап, состав (пустые места капитана — «пусто»), у капитана за неделю до

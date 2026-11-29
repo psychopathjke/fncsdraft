@@ -1514,7 +1514,22 @@ const SV_LOG=[
       'First steps and your place in history by prize money', 'Manager: profile and skills, player swaps, loans with an option to buy, pre-contracts', 'Manager: weekly drills, mail stories, a season goal, club records and legends', 'You can report a bug with the button at the bottom of any page']},
   {id:'2811', d:'28.11', ru:['Мини-игры: серия дней и итог дня картинкой', 'Угадай игрока', 'Карьера: 1v1 на деньги, покупка клуба, вид и срок контракта', 'Свой турнир: свои очки за победу и килл'],
     en:['Mini games: a day streak and the day result as a picture', 'Guess the player', 'Career: 1v1 for money, buying a club, contract type and length', 'Own tournament: your own points for a win and a kill']},
-  {id:'2711', d:'27.11', ru:['Большие карьеры сохраняются на телефоне без ошибки места', 'Откат игрового дня'], en:['Big careers save on a phone without the storage error', 'Replay of a game day']}
+  {id:'2711', d:'27.11', ru:['Большие карьеры сохраняются на телефоне без ошибки места', 'Откат игрового дня'], en:['Big careers save on a phone without the storage error', 'Replay of a game day']},
+  {id:'2411', d:'24.11', ru:['Менеджер: трансферный список, клубы сами присылают предложения', 'Discord в карьере: чаты готовыми фразами'], en:['Manager: a transfer list, clubs send offers themselves', 'Career Discord: chats with ready phrases']},
+  {id:'2311', d:'23.11', ru:['Устройства: мышь, клавиатура, монитор, ПК и контроллер, стартовый сетап с фото', 'Напарник на выезде в другой регион', 'Копилка Дивизиона 1 на выезде: две сессии недели считаются вместе'],
+    en:['Devices: mouse, keyboard, monitor, PC and controller, a starter setup with photos', 'A teammate for a cup in another region', 'Division 1 away: both sessions of the week count together']},
+  {id:'2211', d:'22.11', ru:['Хаб карьеры собран в шесть вкладок', 'Тильт после плохих игр и соперник сезона', 'Итоги сезона одним экраном'], en:['The career hub is now six tabs', 'Tilt after bad games and a season rival', 'A season wrap on one screen']},
+  {id:'2111', d:'21.11', ru:['Тренировки и разминка в день турнира', 'Своя тусовка в Discord: зовут поиграть и в дуо'], en:['Training and a warm-up on a tournament day', 'Your own Discord crew: invites to play and to duo']},
+  {id:'2011', d:'20.11', ru:['После 2026 года можно играть соло-год'], en:['A solo year can be played after 2026']},
+  {id:'1911', d:'19.11', ru:['Нок и поднятие напарника, сифон в сезонах, где он был', 'Автобус идёт одной линией: от неё зависят лут и высадка', 'Чёткие карты островов', 'Мобильный режим с форматом как у Epic'],
+    en:['Knocks and revives, siphon in the seasons that had it', 'The bus flies one line: loot and the drop depend on it', 'Sharp island maps', 'Mobile mode in the Epic format']},
+  {id:'1411', d:'14.11', ru:['Три остановки за игру: точка, ротация, концовка', 'Кубки в чужом регионе и консольные кубки', 'Тактика файта и третья сторона'],
+    en:['Three stops per game: drop, rotation, endgame', 'Cups in another region and console cups', 'Fight tactics and third parties']},
+  {id:'1311', d:'13.11', ru:['Вернулись ранкед и Арена', 'Лут руками на своей точке', 'Концовка игры с двумя решениями'], en:['Ranked and Arena are back', 'Looting by hand at your own spot', 'An endgame with two decisions']},
+  {id:'1211', d:'12.11', ru:['Мини-игра «Больше или меньше»', 'Лайв-ивенты Fortnite в календаре карьеры'], en:['The Higher or Lower mini game', 'Fortnite live events in the career calendar']},
+  {id:'0511', d:'05.11', ru:['Сезон Treasure Hunters: остров, сундуки и лут', 'Отбор FNCS Solos по настоящим правилам'], en:['The Treasure Hunters season: island, chests and loot', 'FNCS Solos qualification by the real rules']},
+  {id:'0411', d:'04.11', ru:['Батл пасс каждого сезона с настоящими наградами'], en:['A battle pass for every season with the real rewards']},
+  {id:'3010', d:'30.10', ru:['Вкладка «Профиль» со статистикой карьер и ачивками', 'Свой турнир: дата, режим, фонд и приглашённые'], en:['A Profile tab with career stats and achievements', 'Your own tournament: date, mode, prize pool and invites']}
 ];
 const SV_NEWS_KEY='fncsdraft_news_seen';
 function svNewsUnseen(){ try{ return localStorage.getItem(SV_NEWS_KEY)!==SV_LOG[0].id; }catch(e){ return false; } }

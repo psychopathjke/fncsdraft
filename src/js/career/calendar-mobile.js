@@ -50,12 +50,15 @@ function ccFfDmKey(t){ return t.id+'|'+((t.offer && t.offer.until) || (t.sponsor
 function ccFfMarks(){
   const ids={}; careerDms().forEach(t=>{ if(ccFfDmKind(t)) ids[ccFfDmKey(t)]=1; });
   const r=ccMateAtRisk();
-  return {ids:ids, low:!!(r && r.patience<CC_FF_MOOD_LOW)};
+  let q=false; try{ q=!!ccNb3Ask(); }catch(e){}
+  return {ids:ids, low:!!(r && r.patience<CC_FF_MOOD_LOW), q:q};
 }
 function ccFfHaltWhy(m){
   const T=L(), t=careerDms().find(x=>ccFfDmKind(x) && !m.ids[ccFfDmKey(x)]);
   if(t){ const k=ccFfDmKind(t), nm=String(t.who.handle||'');
     return {text:(k==='club' ? T.ffHaltClub : k==='agent' ? T.ffHaltAgent : T.ffHaltSponsor)(nm), dm:t.id}; }
+  // Просмотр или история ждут ответа: решение за игроком.
+  if(!m.q){ let q=null; try{ q=ccNb3Ask(); }catch(e){} if(q) return {text:q.text, tab:'centre'}; }
   const r=ccMateAtRisk();
   if(!m.low && r && r.patience<CC_FF_MOOD_LOW) return {text:T.ffHaltMate(String((r.card && (r.card.handle||r.card.nick))||'')), tab:'me'};
   return null;
@@ -2529,6 +2532,7 @@ function careerRetire(forced, why){
   // упавший рейтинг рядом с ней была бы второй неправдой подряд.
   if(why!=='ban') careerNews('flat', forced?'ccNewsRetiredForced':'ccNewsRetired', [ccPlayerAge(), cr.season]);
   careerEvent('tlRetired', [ccPlayerAge(), cr.season]);
+  try{ ccLegacySave(); }catch(e){}   // карьера остаётся наследием для следующих
   careerSave();
   careerRenderHub('centre');
 }
