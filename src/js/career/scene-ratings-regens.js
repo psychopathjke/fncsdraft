@@ -2516,6 +2516,8 @@ function careerMateDrop(handle){
   const at=list.findIndex(p=>p && (p.handle===handle ||
                                    (p.card && p.card.handle===handle)));
   if(at<0) return false;
+  // Замена своей рукой при данном слове стоит репутации; ушедший сам помечен _left.
+  if(!list[at]._left){ try{ ccVowBroken(list[at], handle); }catch(e){} }
   list.splice(at, 1);
   careerSave();
   return true;

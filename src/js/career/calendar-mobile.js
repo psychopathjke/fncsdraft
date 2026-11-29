@@ -34,11 +34,42 @@ function ccFfEtaSec(iso, from){
   return Math.max(1, Math.round((s.ev*ccFfEveningMs()+s.n*CC_FF_DAY_MS)/1000));
 }
 function ccFfEtaText(iso){ return L().ccFfEta(L().ccFfTime(ccFfEtaSec(iso))); }
+/* ОСТАНОВКИ ПЕРЕМОТКИ. Перемотка с кнопок встаёт, когда пришло то, что решает сам игрок: предложение клуба,
+   новый спонсор, агент, или напарник стал недоволен. То, что лежало до старта, второй раз не останавливает.
+   Только одиночная карьера и только с кнопок: прогоны и пробы зовут careerFastForward напрямую и идут до конца. */
+let CC_FF_WATCH=false;
+const CC_FF_MOOD_LOW=45;
+function ccFfDmKind(t){
+  if(!t || !t.who) return '';
+  // Только ветка, которая ждёт ответа: подписанный спонсор и закрытый оффер перемотку не держат.
+  return (t.who.brand && t.state==='sponsor') ? 'sponsor' : t.state==='agent' ? 'agent'
+       : (t.state==='org' && t.offer && t.who.org) ? 'club' : '';
+}
+// Ключ с условиями: тот же клуб или бренд с новым предложением останавливает заново.
+function ccFfDmKey(t){ return t.id+'|'+((t.offer && t.offer.until) || (t.sponsor && t.sponsor.pay) || ''); }
+function ccFfMarks(){
+  const ids={}; careerDms().forEach(t=>{ if(ccFfDmKind(t)) ids[ccFfDmKey(t)]=1; });
+  const r=ccMateAtRisk();
+  return {ids:ids, low:!!(r && r.patience<CC_FF_MOOD_LOW)};
+}
+function ccFfHaltWhy(m){
+  const T=L(), t=careerDms().find(x=>ccFfDmKind(x) && !m.ids[ccFfDmKey(x)]);
+  if(t){ const k=ccFfDmKind(t), nm=String(t.who.handle||'');
+    return {text:(k==='club' ? T.ffHaltClub : k==='agent' ? T.ffHaltAgent : T.ffHaltSponsor)(nm), dm:t.id}; }
+  const r=ccMateAtRisk();
+  if(!m.low && r && r.patience<CC_FF_MOOD_LOW) return {text:T.ffHaltMate(String((r.card && (r.card.handle||r.card.nick))||'')), tab:'me'};
+  return null;
+}
+function ccFfHaltGo(dm, tab){
+  ccFfClose();
+  if(dm){ careerTab('social'); careerSocialTab('dms'); careerDmOpen(dm); }
+  else careerTab(tab||'centre');
+}
 function careerFfConfirm(days){
   if(!(days>0)) return;
   const ask=L().ccFfConfirm(days)+' '+ccFfEtaText(ccAddDays(careerToday(), days));
   if(ccMpOn() || ccRaceFfOn()){ ccAsk(ask, ()=>careerFfToDay(ccAddDays(careerToday(), days))); return; }
-  ccAsk(ask, ()=>careerFastForward(days));
+  ccAsk(ask, ()=>{ CC_FF_WATCH=true; careerFastForward(days); });
 }
 /* На каком острове играется этот вечер.
 
@@ -253,9 +284,24 @@ function ccDropMapClose(){ const el=document.getElementById('ccDropMapModal'); i
 
    Настройка живёт в карьере, а не в странице: это свойство прохождения, и
    переживает перезагрузку вместе со слотом. */
+/* КЛЮЧЕВЫЕ ИГРЫ. Третий режим вечера: руками играются первая игра и две последние, остальные идут как у
+   «только смотрю» (тот же бросок комнаты) и без показа. Стиль в них берётся тот, что выбран в прошлой игре.
+   Только одиночная карьера: в команде и в гонке режим обязан совпадать у всех. */
+let CC_DEC_NO=0, CC_DEC_OF=0;
+function ccDecOn(){
+  const cr=CAREER && CAREER.career;
+  return !!(cr && cr.keyPlay && !cr.sim && !ccMpOn() && !(typeof ccRaceOn==='function' && ccRaceOn()));
+}
+function ccDecGame(no, of){ return of<=3 || no===1 || no>=of-1; }
+function ccDecAuto(){ return CC_DEC_OF>0 && typeof CAREER_RUN!=='undefined' && !!CAREER_RUN && ccDecOn() && !ccDecGame(CC_DEC_NO, CC_DEC_OF); }
 function careerSimOn(){
   const cr=CAREER && CAREER.career;
-  return !!(cr && cr.sim);
+  return !!(cr && cr.sim) || ccDecAuto();
+}
+function careerPlayModeSet(m){
+  const cr=CAREER && CAREER.career; if(!cr) return;
+  cr.keyPlay=(m==='key');
+  careerSimSet(m==='sim');
 }
 function careerSimSet(on){
   const cr=CAREER && CAREER.career; if(!cr) return;
@@ -269,9 +315,10 @@ function careerSimSet(on){
   careerRenderHub('centre');
 }
 function careerSimRowHTML(){
-  const on=careerSimOn();
+  const cr0=CAREER && CAREER.career, solo=!ccMpOn() && !(typeof ccRaceOn==='function' && ccRaceOn());
+  const on=(cr0 && cr0.sim) ? 'sim' : (solo && cr0 && cr0.keyPlay) ? 'key' : 'self';
   const b=(mine, icon, label, hint)=>
-    '<button class="ch-simbtn'+(mine===on?' on':'')+'" onclick="careerSimSet('+mine+')" '+
+    '<button class="ch-simbtn'+(mine===on?' on':'')+'" onclick="careerPlayModeSet(\''+mine+'\')" '+
     'title="'+esc(hint)+'"><i>'+icon+'</i>'+esc(label)+'</button>';
   /* В команде режим обязан совпадать, поэтому здесь же сказано, что выбрал
      напарник, а при расхождении — что вечер не начнётся. Ставится под самими
@@ -294,11 +341,12 @@ function careerSimRowHTML(){
   const bad=(why ? '<div class="ch-hint" style="margin:0;color:#ff9b9b;">'+why+'</div>' : '')+raceMates;
   return '<div class="ch-simwrap"><span class="ch-ffcap">'+L().ccSimCap+'</span>'+
     '<div class="ch-sim">'+
-      b(false, '&#127918;', L().ccSimSelf, L().ccSimSelfHint)+
+      b('self', '&#127918;', L().ccSimSelf, L().ccSimSelfHint)+
+      (solo ? b('key', '&#127919;', L().ccSimKey, L().ccSimKeyHint) : '')+
       // Глаз, а не перемотка: правая кнопка больше не «сразу результат», а
       // «смотрю, но меня не спрашивают».
-      b(true,  '&#128065;', L().ccSimAuto, L().ccSimAutoHint)+
-    '</div>'+mate+bad+'</div>';
+      b('sim',  '&#128065;', L().ccSimAuto, L().ccSimAutoHint)+
+    '</div>'+mate+bad+'</div>'+ccWordRowHTML();
 }
 /* ПЕРЕИГРАТЬ ДЕНЬ (Notion 21.10, игроки: «добавь возможность на игровой день назад откатиться» — на финале
    World Cup зависла игра, и весь финал проскипался). Перед каждым вечером одиночной карьеры — сжатый снимок
@@ -500,10 +548,11 @@ function careerFfToDay(iso){
   if(ccMpOn() || ccRaceFfOn()){ ccMpFfPropose(iso); careerRenderHub(); return; }
   CH_FF_ASK=null;
   const days=ccFfDays(iso);
-  if(days>0) careerFastForward(days);
+  if(days>0){ CC_FF_WATCH=true; careerFastForward(days); }
 }
 async function careerFastForward(days, agreed){
   if(CC_FF) return;
+  const watch=CC_FF_WATCH; CC_FF_WATCH=false;
   /* Командную карьеру перематывать нельзя, и это не запрет ради запрета.
 
      День в ней двигает только close от сервера (см. careerAdvanceTo), а вечер
@@ -527,6 +576,7 @@ async function careerFastForward(days, agreed){
                ovr:(pl.ovrExact!=null?pl.ovrExact:pl.ovr)}};
   // Замер вечера на этом устройстве — см. ccFfEveningMs. Счёт вечеров тот же, что у оценки.
   const ffSpan=ccFfSpan(until), ffT0=(typeof performance!=='undefined' ? performance.now() : Date.now());
+  if(watch && !ccMpOn() && !ccRaceFfOn()){ try{ CC_FF.watch=ccFfMarks(); }catch(e){} }
   careerFfProgress(0, days);
   // The skip button, held down. Every runner turns skipAnimation off when it
   // starts, so this turns it back on rather than editing eight of them — and it
@@ -662,6 +712,7 @@ async function careerFastForward(days, agreed){
           console.error('перемотка встала на', day, (next&&next.type)||'', e);
         break;
       }
+      if(CC_FF.watch){ let h=null; try{ h=ccFfHaltWhy(CC_FF.watch); }catch(e){} if(h){ CC_FF.halt=h; break; } }
       careerFfProgress(ccDaysBetween(CC_FF.from.day, careerToday()), days);
       // One frame between days, so the count on the screen is a count and not a
       // number that appears once at the end.
@@ -804,6 +855,8 @@ function careerFfDigest(ff){
     // текста ошибки «ноль дней» — это загадка, а не сообщение. См. CC_FF.err.
     (ff.err ? '<div class="cc-ffo-err"><b>'+esc(L().ccFfBroke(ccDayLabel(ff.err.day)))+'</b>'+
               '<span>'+esc(ff.err.text||'-')+'</span></div>' : '')+
+    (ff.halt ? '<div class="cc-ffo-halt"><b>'+esc(L().ffHaltT)+'</b><span>'+esc(ff.halt.text||'')+'</span>'+
+       '<button type="button" onclick="ccFfHaltGo('+(ff.halt.dm ? '\''+jsq(ff.halt.dm)+'\'' : 'null')+',\''+(ff.halt.tab||'')+'\')">'+esc(L().ffHaltGo)+'</button></div>' : '')+
     (stats?'<div class="cc-ffo-stats">'+stats+'</div>':'')+
     (tiles?'<div class="cc-ffo-grid">'+tiles+'</div>'
           :'<div class="cc-ffo-empty">'+esc(L().ccFfNothing)+'</div>')+
@@ -1935,6 +1988,7 @@ function careerNewSeason(){
   // Under the floor there is no division left to enter, so the year does not
   // start: the career ends here whether or not the player was ready.
   if(careerMustRetire()){ careerRetire(true); return; }
+  try{ ccVowSeasonEnd(); }catch(e){}
   /* Из первого дивизиона не вылетают.
 
      Решение: «сделай, чтоб игрок не мог вылетить из 1

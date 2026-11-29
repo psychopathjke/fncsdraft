@@ -2323,7 +2323,9 @@ function careerSocialHTML(){
     </main>
     <aside class="x-side">
       ${ccTrendsHTML()}
+      ${ccHistHTML()}
       ${careerTrophiesHTML()}
+      ${ccHiatusHTML()}
       ${careerCollectionHTML()}
       <div class="ch-tile">
         <h4>${ccSay('dmLooking')}</h4>

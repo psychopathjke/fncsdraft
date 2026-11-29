@@ -18,6 +18,7 @@ const CC_BAN_KINDS=['cup','final','victory','solo','eval','reload'];
 function ccLifeBan(day){ return null; }
 
 function ccLifeWhy(day, kind){
+  if(typeof ccHiatusOn==='function' && ccHiatusOn(day)) return 'lfWhyHiatus';
   if(ccLifeHurt(day)) return 'lfWhyHurt';
   if(ccLifeBan(day) && CC_BAN_KINDS.indexOf(kind)>=0) return 'lfWhyBan';
   return null;

@@ -11285,6 +11285,32 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .dm-deal .dm-ask-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
   .dm-deal .cc-chip{min-height:36px;}
   .dm-deal-note{font-size:12px;line-height:1.4;color:#a9bbe3;}
+  /* Остановка перемотки, первые шаги, место в истории, слово и пауза на контент. */
+  .cc-ffo-halt{margin:0 20px 12px;padding:10px 12px;border-radius:8px;background:rgba(255,221,0,.1);border:1px solid rgba(255,221,0,.45);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;}
+  .cc-ffo-halt b{flex:1 1 100%;font-size:12px;font-weight:900;color:#ffdd00;}
+  .cc-ffo-halt span{flex:1 1 160px;font-size:13px;line-height:1.4;color:#e6ecff;}
+  .cc-ffo-halt button{min-height:40px;padding:6px 16px;border-radius:999px;border:0;background:#ffdd00;color:#111;font:inherit;font-weight:800;cursor:pointer;}
+  .nb-steps{display:flex;flex-direction:column;gap:4px;}
+  .nb-steps b{font-size:13px;color:#fff;white-space:normal;}
+  .nb-steps small{font-size:12px;line-height:1.4;color:#a9bbe3;}
+  .nb-dots{display:flex;gap:4px;}
+  .nb-dots i{flex:1;height:5px;border-radius:3px;background:rgba(228,235,247,.18);}
+  .nb-dots i.on{background:#ffdd00;}
+  .nb-dots i.next{background:rgba(255,221,0,.4);}
+  .nb-hist h4,.nb-hiatus h4{margin:0 0 8px;}
+  .nb-hrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid rgba(228,235,247,.12);}
+  .nb-hrow em{font-style:normal;font-size:12px;color:#a9bbe3;}
+  .nb-hrow b{font-size:18px;color:#ffdd00;font-variant-numeric:tabular-nums;text-align:right;}
+  .nb-hrow small{grid-column:1/-1;font-size:12px;line-height:1.4;color:#c9d6f5;}
+  .nb-vow{display:block;margin-top:4px;font-size:11px;color:#8be0a8;}
+  button.nb-vow{min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid rgba(228,235,247,.3);background:none;color:#e6ecff;font:inherit;font-size:11px;font-weight:700;cursor:pointer;}
+  .nb-word{display:flex;flex-direction:column;gap:6px;margin-top:10px;}
+  .nb-word b{font-size:13px;color:#ffdd00;}
+  .nb-word small{font-size:12px;line-height:1.4;color:#a9bbe3;}
+  .nb-word-row{display:flex;flex-wrap:wrap;gap:6px;}
+  .nb-word-row .cc-chip{min-height:40px;}
+  .nb-hiatus p{margin:0 0 8px;font-size:13px;line-height:1.45;color:#c9d6f5;}
+  .nb-hiatus.on{border-color:rgba(255,221,0,.45);}
 /*@@PART shell.html@@*/
 </style>
 <!-- ?v= — это НЕ украшение, это починка того, что он поймал 24 августа.
@@ -108724,6 +108750,7 @@ async function simulateGamesLive(teams, numGames, pointsFn, killMult, fieldPrefi
      тот же счёт, только с днями, подписью «день N» и экраном «Конец дня 1» между ними. */
   const dayOne=(opts.days>0 && opts.days<numGames) ? opts.days : (opts.twoDay && numGames>=6 ? Math.ceil(numGames/2) : 0);
   for(let g=0; g<numGames; g++){
+    if(typeof CC_DEC_NO!=='undefined'){ CC_DEC_NO=g+1; CC_DEC_OF=numGames; }
     if(dayOne && g===dayOne){
       try{ await ccDayBreak(replay && replay.wrap, liveLabel, 1); }catch(e){ if(e===RUN_ABANDONED) throw e; }
     }
@@ -109101,7 +109128,7 @@ async function simulateGamesLive(teams, numGames, pointsFn, killMult, fieldPrefi
           if(!part.length) return false;
           cutShort=await playReplayGuarded(replay, part,
             {frameMs: (typeof opts.frameMs==='function' ? opts.frameMs() : opts.frameMs) || 90, labels: replayLabels, roster: LAST_ZONE_ROSTER,
-             isSkipped: () => skipAnimation,
+             isSkipped: () => skipAnimation || (typeof ccDecAuto==='function' && ccDecAuto()),
              // Fortnite Manager: показ кончается, когда на карте не осталось ни одной команды клуба (уровни «ключевые»/«расширенный»).
              stopWhen: (typeof opts.replayStop==='function') ? opts.replayStop(lobby)
                      : youOnMap < 0 ? null
@@ -118878,6 +118905,8 @@ function ccFreeBoxNear(game, you){
    Сила пака — от того, что в руках (dropped пуст), пустые слоты добирает пол острова (ccPackFloor), как раньше.
    Онлайн, перемотка, симуляция и пропуск — прежние три кнопки / «забрать» (ccLootRoomOn). */
 function ccLootRoomOn(){
+  // Менеджер сундуки не открывает: его ход - установки и перерывы.
+  if(typeof MGR_ACTIVE!=='undefined' && MGR_ACTIVE) return false;
   if(typeof ccMpLock==='function' && ccMpLock()) return false;
   if(skipAnimation || (typeof careerSimOn==='function' && careerSimOn()) || (typeof CC_FF!=='undefined' && CC_FF)) return false;
   return typeof CAREER_RUN!=='undefined' && !!CAREER_RUN;
@@ -124599,7 +124628,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='cbbb7fa3';
+const CC_BUILD='37642e4e';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
@@ -129646,6 +129675,7 @@ function ccSubTabsHTML(group){
 function ccMediaPhHTML(){ return '<div class="ch-media-ph">'+ccSubTabsHTML('media')+'</div>'; }
 function careerRenderHubBody(tab){
   CH_TAB=tab||CH_TAB;
+  try{ ccNbTick(); }catch(e){}
   try{ ccPirateNews(); }catch(e){}
   try{ ccYearThemeApply(); }catch(e){}
   // На «Центре» вкладки хаба живут в шапке лобби (Notion «19.10»: две полосы вкладок одна над другой) — своя прячется.
@@ -131101,7 +131131,7 @@ function ccSquadListHTML(){
     const a=attrsFor(m)||{}, pat=rec && rec.patience!=null ? rec.patience : CAREER_PATIENCE_START;
     const peer=i===0 && mp && typeof MP!=='undefined' && MP.peer;
     rows.push('<div class="csq-row">'+av(m)+'<b class="csq-n">'+(typeof flagFor==='function' ? flagFor(m) : '')+esc(m.handle)+'</b><em class="csq-o">'+(a.ovr||'')+'</em>'+
-      '<span class="csq-r">'+esc(T[a.roleKey]||'')+'</span><span class="csq-m">'+esc(T[careerMoodKey(pat)]||'')+'</span>'+
+      '<span class="csq-r">'+esc(T[a.roleKey]||'')+'</span><span class="csq-m">'+esc(T[careerMoodKey(pat)]||'')+ccVowBtnHTML(i, rec)+'</span>'+
       '<span class="csq-a">'+(peer ? '' : '<button class="ch-swap" onclick="ccDuoFindOpen('+i+')">'+esc(ccSay('ccMateReplace'))+'</button>'+
         '<button class="ch-kick csq-kick" title="'+esc(T.ccMateKick)+'" aria-label="'+esc(T.ccMateKick)+'" onclick="careerMateKickAsk('+i+')">×</button>')+'</span></div>');
   }
@@ -131642,6 +131672,7 @@ function ccRostersStripHTML(lobby){
   }).filter(Boolean);
   // Соперник сезона - первой строкой составов (ccRivalHTML).
   { const rvh=ccRivalHTML(); if(rvh) blocks.unshift(rvh); }
+  { const sth=ccStepsHTML(); if(sth) blocks.unshift(sth); }
   if(later.length) blocks.push('<div class="ch-ro ch-ro-later"><em>'+esc(T.roLater)+'</em><span>'+later.join('<i>·</i>')+'</span></div>');
   /* И сборная — Кубок наций (его слово 30.09: «и nation кап тоже там пусть будет, сборка состава»).
      Страна, ближайший этап, состав (пустые места капитана — «пусто»), у капитана за неделю до
@@ -131965,6 +131996,8 @@ function careerSpotShown(){
 function careerSpotOpenFor(key){
   CC_SPOT_SET=key; CC_SPOT_PEEK=null; CC_SPOT_OPEN=true;
   careerRenderHub(CH_TAB);
+  // Карта лежит ниже первого экрана вкладки: довести до неё, иначе кнопка выглядит пустой.
+  setTimeout(()=>{ try{ const b=document.querySelector('#screen-career-hub [onclick^="careerSpotPeek("]'); if(b) b.scrollIntoView({block:'center'}); }catch(e){} }, 60);
 }
 function careerSpotToggle(){ CC_SPOT_OPEN=!CC_SPOT_OPEN; CC_SPOT_PEEK=null; careerRenderHub(CH_TAB); }
 // Клик по коробке сперва показывает её, а переезжает вторая кнопка: переезд
@@ -135478,6 +135511,7 @@ const CC_BAN_KINDS=['cup','final','victory','solo','eval','reload'];
 function ccLifeBan(day){ return null; }
 
 function ccLifeWhy(day, kind){
+  if(typeof ccHiatusOn==='function' && ccHiatusOn(day)) return 'lfWhyHiatus';
   if(ccLifeHurt(day)) return 'lfWhyHurt';
   if(ccLifeBan(day) && CC_BAN_KINDS.indexOf(kind)>=0) return 'lfWhyBan';
   return null;
@@ -142294,6 +142328,8 @@ function careerMateDrop(handle){
   const at=list.findIndex(p=>p && (p.handle===handle ||
                                    (p.card && p.card.handle===handle)));
   if(at<0) return false;
+  // Замена своей рукой при данном слове стоит репутации; ушедший сам помечен _left.
+  if(!list[at]._left){ try{ ccVowBroken(list[at], handle); }catch(e){} }
   list.splice(at, 1);
   careerSave();
   return true;
@@ -147655,6 +147691,7 @@ function careerApplyMorale(place, total, passed){
       rec.patience=clamp(was+moveAll, 0, 100);
       if(rec.patience<CAREER_PATIENCE_QUIT && !ccMateStays(rec) && !held){
         const card=mates[i];
+        rec._left=1;
         careerMateDrop(rec.handle || (card && card.handle));
         careerMateLeftMark(rec.handle || (card && card.handle));
         careerRepAdd(-2);
@@ -147682,7 +147719,7 @@ function careerApplyMorale(place, total, passed){
   const who = careerPartnerCard();
   // A partner walking out costs more than one you left, because this is the one
   // the room heard about from the other side.
-  if(left){ if(pr){ careerMateDrop(pr.handle); careerMateLeftMark(pr.handle); } careerRepAdd(-2); careerEvent('tlDuoQuit', [who?who.handle:'']); }
+  if(left){ if(pr){ pr._left=1; careerMateDrop(pr.handle); careerMateLeftMark(pr.handle); } careerRepAdd(-2); careerEvent('tlDuoQuit', [who?who.handle:'']); }
   return {move, before, after:pr.patience, left, name:who?who.handle:''};
 }
 
@@ -147887,6 +147924,8 @@ const CC_POST_BY={
   // reports titles, the table and who moved clubs — not that somebody finished
   // 103rd of 150, which is what it was doing and what a real one never does.
   ccNewsResult:'you', ccNewsResultWeek:'you',
+  stNews:'you', hsNews:'press', vwNews:'you', vwKept:'you', vwBroke:'you', wdNews:'you', wdKept:'you', wdBroke:'you',
+  hiNews:'you', hiBack:'you', hiBackEarly:'you',
   // Жизнь между турнирами (cr.life): Арена, ранг, Noble, травма, жалоба и бан, цель, своя карта,
   // икон-скин, место в Trial, замена — строки о самом игроке. Бан кого-то из сцены — пресса.
   lfNewsArena:'you', lfNewsArenaChamp:'you', lfNewsBanned:'you', lfNewsCase:'you', lfNewsCleared:'you',
@@ -148528,7 +148567,7 @@ function careerReachAdd(n, raw){
   const cr=CAREER.career;
   const was=cr.reach||0;
   // Репутация двигает рост аудитории: +25 репутации = на 25% больше новых, -25 = на 25% меньше (22.11, ccRepReachMult).
-  const add=raw ? n : n*(1+ccSmmBoost())*(n>0 ? ccRepReachMult() : 1);
+  const add=raw ? n : n*(1+ccSmmBoost())*(n>0 ? ccRepReachMult() : 1)*((n>0 && ccHiatusOn()) ? CC_HIATUS_REACH : 1);
   cr.reach=Math.max(0, Math.round(was+add));
   // Часть новых читателей X идёт и на Twitch, см. CC_TW_FROM_X.
   const got=cr.reach-was;
@@ -152949,6 +152988,264 @@ Object.assign(I18N.en, {dlLbl:'Contract type', dl_std:'Standard', dl_safe:'Guara
   dlNote_risk:(s, b)=>'Wage −30%: '+s+' a month. Major final bonus '+b+', the club takes no share of prize money.',
   dlTermLbl:'Length', dlTerm1:'1 season', dlTerm2:b=>'2 seasons · signing fee '+b, dlTermNote:'On a two-season deal you can only leave early through a buyout.'});
 ['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) Object.keys(I18N.en).filter(k=>/^dl[A-Z_]/.test(k)).forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });
+
+/* ПЕРВЫЕ ШАГИ, МЕСТО В ИСТОРИИ, СЛОВО, ПАУЗА НА КОНТЕНТ.
+   Всё считается из того, что карьера уже хранит (журнал вечеров, призовые, состав), и сверяется одним тиком при
+   отрисовке хаба вне вечера. Числа наград и штрафов подобраны, не замерены. */
+const CC_STEP_REP=1;
+const CC_STEPS=[
+  {id:'cup',  ok:(cr, log)=>log.length>0},
+  {id:'kill', ok:(cr, log)=>log.some(r=>r && r.elims>0)},
+  {id:'mate', ok:()=>careerMateRecords().length>0},
+  {id:'home', ok:cr=>[cr.spots, cr.soloSpots].some(o=>o && Object.keys(o).some(k=>o[k]!=null && o[k]!==''))},
+  {id:'half', ok:(cr, log)=>log.some(r=>r && r.of>1 && r.place<=r.of/2)},
+  {id:'q25',  ok:(cr, log)=>log.some(r=>r && r.of>3 && r.place<=r.of/4)},
+  {id:'div',  ok:cr=>cr.steps && cr.steps.div0!=null && cr.division<cr.steps.div0},
+  {id:'cash', ok:cr=>(cr.earnings||0)>0},
+  {id:'q10',  ok:(cr, log)=>log.some(r=>r && r.of>9 && r.place<=r.of/10)},
+  {id:'club', ok:()=>!!(CAREER.org && CAREER.org.name)}
+];
+function ccStepsState(){
+  const cr=CAREER.career;
+  if(!cr.steps){
+    // Первый тик: что уже выполнено к этому дню, отмечается молча, без награды.
+    cr.steps={done:{}, div0:cr.division};
+    const log=cr.log||[];
+    CC_STEPS.forEach(s=>{ let ok=false; try{ ok=!!s.ok(cr, log); }catch(e){} if(ok) cr.steps.done[s.id]=1; });
+  }
+  return cr.steps;
+}
+function ccStepsTick(){
+  const cr=CAREER.career, st=ccStepsState(), log=cr.log||[];
+  let got=0;
+  CC_STEPS.forEach(s=>{
+    if(st.done[s.id]) return;
+    let ok=false; try{ ok=!!s.ok(cr, log); }catch(e){}
+    if(!ok) return;
+    st.done[s.id]=careerToday(); got++;
+    careerRepAdd(CC_STEP_REP);
+    careerNews('good', 'stNews', [L()['st_'+s.id]]);
+  });
+  return got;
+}
+function ccStepsHTML(){
+  if(!CAREER || !CAREER.career || careerRetired()) return '';
+  const st=ccStepsState(), T=L(), n=CC_STEPS.filter(s=>st.done[s.id]).length;
+  if(n>=CC_STEPS.length) return '';
+  const next=CC_STEPS.find(s=>!st.done[s.id]);
+  return '<div class="ch-ro nb-steps"><em>'+esc(T.stCap)+' · '+n+'/'+CC_STEPS.length+'</em>'+
+    '<span class="nb-dots">'+CC_STEPS.map(s=>'<i class="'+(st.done[s.id] ? 'on' : s===next ? 'next' : '')+'" title="'+esc(T['st_'+s.id])+'"></i>').join('')+'</span>'+
+    '<b>'+esc(T.stNext)+': '+esc(T['st_'+next.id])+'</b><small>'+esc(T['stH_'+next.id]||'')+' '+esc(T.stRew(CC_STEP_REP))+'</small></div>';
+}
+
+/* МЕСТО В ИСТОРИИ. Призовые карьеры против настоящего списка заработков за все годы (HL_ALL_P) и победы в финалах
+   FNCS против настоящего рекорда (из тех же результатов, что у мини-игр). Обгон рубежа уходит в ленту. */
+const CC_HIST_MARKS=[500, 250, 100, 50, 25, 10, 5, 3, 1];
+function ccHistList(){ return (typeof HL_ALL_P!=='undefined' && Array.isArray(HL_ALL_P)) ? HL_ALL_P : []; }
+function ccHistRank(){
+  const a=ccHistList(), e=(CAREER.career.earnings||0);
+  if(!a.length) return null;
+  const ahead=a.filter(p=>p.e>e).length;
+  return {rank:ahead+1, of:a.length, mine:e, up:ahead>0 ? a[ahead-1] : null, down:ahead<a.length ? a[ahead] : null, in:ahead<a.length};
+}
+function ccHistFncs(){
+  if(ccHistFncs.c!==undefined) return ccHistFncs.c;
+  let best=null;
+  try{
+    const by=new Map();
+    hlGroups().forEach(g=>{
+      if(!/fncs/i.test(g.ev) || !hlIsFinal(g.ev)) return;
+      (g.rows||[]).forEach(p=>{ if(p && p.placement===1 && p.handle) by.set(p.handle, (by.get(p.handle)||0)+1); });
+    });
+    by.forEach((n, h)=>{ if(!best || n>best.n) best={n:n, h:h}; });
+  }catch(e){}
+  return (ccHistFncs.c=best);
+}
+function ccHistTick(){
+  const cr=CAREER.career, r=ccHistRank(); if(!r) return;
+  const was=(cr.hist && cr.hist.rank) || (r.of+1);
+  cr.hist=cr.hist||{};
+  if(r.in){
+    const mark=CC_HIST_MARKS.find(m=>r.rank<=m && was>m);
+    if(mark!=null && cr.hist.told!==mark){
+      cr.hist.told=mark;
+      careerNews('good', 'hsNews', [r.rank, r.down ? r.down.n : '', ccNum(r.mine)]);
+    }
+  }
+  cr.hist.rank=r.in ? r.rank : r.of+1;
+}
+function ccHistHTML(){
+  if(!CAREER || !CAREER.career) return '';
+  const T=L(), r=ccHistRank(); if(!r) return '';
+  let wins=0; try{ wins=careerTrophies().majors||0; }catch(e){}
+  const f=ccHistFncs();
+  const money=r.in
+    ? '<b>#'+r.rank+'</b><small>'+esc(r.up ? T.hsUp(r.up.n, ccMoney(r.up.e-r.mine)) : T.hsTop)+'</small>'
+    : '<b>'+esc(T.hsOut)+'</b><small>'+esc(T.hsNeed(r.of, ccMoney(r.up.e-r.mine), r.up.n))+'</small>';
+  return '<div class="ch-tile nb-hist"><h4>'+esc(T.hsCap)+'</h4>'+
+    '<div class="nb-hrow"><em>'+esc(T.hsMoney)+'</em>'+money+'</div>'+
+    (f ? '<div class="nb-hrow"><em>'+esc(T.hsFncs)+'</em><b>'+wins+'</b><small>'+esc(wins>f.n ? T.hsRecMine : T.hsRec(f.h, f.n))+'</small></div>' : '')+'</div>';
+}
+
+/* СЛОВО НАПАРНИКУ. Обещаешь доиграть сезон вместе: настрой растёт сразу, сдержанное слово в конце сезона даёт
+   репутацию, а замена напарника своей рукой до конца сезона её отнимает. */
+const CC_VOW_PAT=15, CC_VOW_KEEP=2, CC_VOW_BREAK=5;
+function ccVowOn(rec){ return !!(rec && rec.vow && rec.vow.season===CAREER.career.season); }
+function careerVowAsk(at){
+  const rec=careerMateRecords()[at], card=careerMates()[at]; if(!rec || ccVowOn(rec) || ccMpOn()) return;
+  const who=(card && card.handle) || rec.handle || '';
+  ccAsk(L().vwAsk(who, CC_VOW_BREAK), ()=>{
+    rec.vow={season:CAREER.career.season, day:careerToday()};
+    rec.patience=Math.min(100, (rec.patience!=null ? rec.patience : CAREER_PATIENCE_START)+CC_VOW_PAT);
+    careerNews('flat', 'vwNews', [who]);
+    careerSave(); careerRenderHub(CH_TAB);
+  });
+}
+function ccVowBroken(rec, who){
+  if(!ccVowOn(rec)) return;
+  careerRepAdd(-CC_VOW_BREAK);
+  careerNews('bad', 'vwBroke', [who]);
+}
+function ccVowSeasonEnd(){
+  const cr=CAREER.career;
+  (CAREER.partners||[]).forEach(rec=>{
+    if(!rec || !rec.vow) return;
+    if(rec.vow.season===cr.season){ careerRepAdd(CC_VOW_KEEP); careerNews('good', 'vwKept', [rec.handle || (rec.card && rec.card.handle) || '']); }
+    delete rec.vow;
+  });
+}
+function ccVowBtnHTML(at, rec){
+  if(ccMpOn() || !rec) return '';
+  return ccVowOn(rec) ? '<span class="nb-vow on">'+esc(L().vwOn)+'</span>'
+                      : '<button type="button" class="nb-vow" onclick="careerVowAsk('+at+')">'+esc(L().vwBtn)+'</button>';
+}
+
+/* СЛОВО ПЕРЕД ТУРНИРОМ. В день турнира можно пообещать подписчикам результат: сдержал, репутация растёт,
+   не сдержал, падает. Одно слово на вечер, после нажатия не отменяется. */
+const CC_WORD={half:{f:0.5, win:1, lose:1}, q25:{f:0.25, win:2, lose:2}, q10:{f:0.1, win:4, lose:3}};
+function careerWordSet(k){
+  const cr=CAREER.career; if(!CC_WORD[k] || (cr.word && cr.word.day===careerToday())) return;
+  cr.word={day:careerToday(), k:k, at:(cr.log||[]).length};
+  careerNews('flat', 'wdNews', [L()['wd_'+k]]);
+  careerSave(); careerRenderHub(CH_TAB);
+}
+function ccWordTick(){
+  const cr=CAREER.career, w=cr.word; if(!w) return;
+  const row=(cr.log||[]).slice(w.at||0).find(r=>r && r.day===w.day && r.of>1);
+  if(!row){ if(careerToday()>w.day) delete cr.word; return; }
+  const W=CC_WORD[w.k], ok=row.place<=Math.max(1, Math.floor(row.of*W.f));
+  careerRepAdd(ok ? W.win : -W.lose);
+  careerNews(ok ? 'good' : 'bad', ok ? 'wdKept' : 'wdBroke', [L()['wd_'+w.k], row.place, row.of]);
+  delete cr.word;
+}
+function ccWordRowHTML(){
+  if(!CAREER || !CAREER.career || ccMpOn() || (typeof ccRaceOn==='function' && ccRaceOn())) return '';
+  const cr=CAREER.career, T=L(), w=cr.word && cr.word.day===careerToday() ? cr.word : null;
+  if(w) return '<div class="nb-word"><span class="ch-ffcap">'+esc(T.wdCap)+'</span><b>'+esc(T.wdSaid(T['wd_'+w.k]))+'</b></div>';
+  return '<div class="nb-word"><span class="ch-ffcap">'+esc(T.wdCap)+'</span><div class="nb-word-row">'+
+    Object.keys(CC_WORD).map(k=>'<button type="button" class="cc-chip" onclick="careerWordSet(\''+k+'\')">'+esc(T['wd_'+k])+
+      ' <small>+'+CC_WORD[k].win+' / −'+CC_WORD[k].lose+'</small></button>').join('')+'</div><small>'+esc(T.wdHint)+'</small></div>';
+}
+
+/* ПАУЗА НА КОНТЕНТ. На 30, 60 или 90 дней турниры не играются, а аудитория со стримов и роликов растёт быстрее.
+   Возвращение стоит формы: та же ржавчина, что после межсезонья (cr.rust). Досрочный выход тоже через неё. */
+const CC_HIATUS_DAYS=[30, 60, 90], CC_HIATUS_REACH=1.5;
+function ccHiatusOn(day){
+  const h=CAREER && CAREER.career && CAREER.career.hiatus;
+  return !!(h && (day||careerToday())<=h.until);
+}
+function careerHiatusAsk(days){
+  if(CC_HIATUS_DAYS.indexOf(days)<0 || ccHiatusOn() || ccMpOn()) return;
+  ccAsk(L().hiAsk(days), ()=>{
+    const cr=CAREER.career;
+    cr.hiatus={from:careerToday(), until:ccAddDays(careerToday(), days), days:days};
+    careerNews('flat', 'hiNews', [days]);
+    careerSave(); careerRenderHub(CH_TAB);
+  });
+}
+function ccHiatusEnd(early){
+  const cr=CAREER.career, h=cr.hiatus; if(!h) return;
+  delete cr.hiatus;
+  cr.rust={from:careerToday(), tr:0};
+  careerNews('flat', early ? 'hiBackEarly' : 'hiBack', [ccDaysBetween(h.from, careerToday())]);
+}
+function careerHiatusStop(){ ccAsk(L().hiStopAsk, ()=>{ ccHiatusEnd(true); careerSave(); careerRenderHub(CH_TAB); }); }
+function ccHiatusTick(){ const h=CAREER.career.hiatus; if(h && careerToday()>h.until) ccHiatusEnd(false); }
+function ccHiatusHTML(){
+  if(!CAREER || !CAREER.career || careerRetired() || ccMpOn() || (typeof ccRaceOn==='function' && ccRaceOn())) return '';
+  const T=L(), h=CAREER.career.hiatus;
+  if(ccHiatusOn()) return '<div class="ch-tile nb-hiatus on"><h4>'+esc(T.hiCap)+'</h4><p>'+esc(T.hiOn(ccDayLabel(h.until)))+'</p>'+
+    '<button type="button" class="cc-chip" onclick="careerHiatusStop()">'+esc(T.hiStop)+'</button></div>';
+  return '<div class="ch-tile nb-hiatus"><h4>'+esc(T.hiCap)+'</h4><p>'+esc(T.hiNote)+'</p><div class="nb-word-row">'+
+    CC_HIATUS_DAYS.map(d=>'<button type="button" class="cc-chip" onclick="careerHiatusAsk('+d+')">'+esc(T.hiDays(d))+'</button>').join('')+'</div></div>';
+}
+
+// Общий тик: вне вечера и вне онлайна, при отрисовке хаба.
+function ccNbTick(){
+  if(!CAREER || !CAREER.career || (typeof CAREER_RUN!=='undefined' && CAREER_RUN) || careerRetired()) return;
+  if(ccMpOn() || (typeof ccRaceOn==='function' && ccRaceOn())) return;
+  const cr=CAREER.career, sig=[(cr.log||[]).length, careerToday(), cr.earnings||0, cr.division, careerMateRecords().length, CAREER.org ? 1 : 0].join('|');
+  if(cr.nbSig===sig && !cr.word && !cr.hiatus) return;
+  cr.nbSig=sig;
+  try{ ccWordTick(); }catch(e){}
+  try{ ccHiatusTick(); }catch(e){}
+  try{ ccStepsTick(); }catch(e){}
+  try{ ccHistTick(); }catch(e){}
+}
+
+Object.assign(I18N.ru, {
+  ccSimKey:'Ключевые игры', ccSimKeyHint:'Руками играются первая игра и две последние. Остальные идут сами тем же броском, что у всей комнаты, и без показа.',
+  ffHaltT:'Перемотка остановлена: нужно твоё решение', ffHaltGo:'Открыть',
+  ffHaltClub:n=>'Клуб '+n+' прислал предложение.', ffHaltAgent:n=>'Агент '+n+' предлагает работать вместе.', ffHaltSponsor:n=>'Новый спонсор: '+n+'.',
+  ffHaltMate:n=>n+' недоволен. Поговори с ним или ищи замену.',
+  stCap:'Первые шаги', stNext:'Дальше', stRew:n=>'Награда: +'+n+' к репутации.', stNews:t=>'Первые шаги: '+t,
+  st_cup:'сыграть первый турнир', st_kill:'сделать первый килл в турнире', st_mate:'найти напарника', st_home:'поставить свою точку на карте',
+  st_half:'финишировать в верхней половине', st_q25:'войти в лучшую четверть турнира', st_div:'подняться на дивизион выше',
+  st_cash:'заработать первые призовые', st_q10:'войти в лучшие 10% турнира', st_club:'подписать контракт с клубом',
+  stH_cup:'Ближайший турнир в календаре.', stH_kill:'В драку чаще ведёт стиль W-key.', stH_mate:'Центр, «Найти напарника».', stH_home:'Вкладка «Карьера», «Своя точка».',
+    stH_half:'Место считается по итогу вечера.', stH_q25:'Место считается по итогу вечера.', stH_div:'Дивизион меняется по итогам сезона и кубков.', stH_cash:'Призовые платят не все турниры: смотри карточку турнира.',
+    stH_q10:'Место считается по итогу вечера.', stH_club:'Клубы пишут в личку после результата.',
+  hsCap:'Место в истории', hsMoney:'Призовые за всю историю', hsFncs:'Победы в финалах FNCS', hsOut:'вне списка', hsTop:'Первое место в истории.',
+  hsUp:(n, d)=>'До '+n+': '+d, hsNeed:(of, d, n)=>'В списке '+of+' лучших. До входа ('+n+'): '+d, hsRec:(h, n)=>'Лучший в базе сайта: '+h+', '+n, hsRecMine:'Больше, чем у любого игрока в базе сайта.',
+  hsNews:(r, n, m)=>'Призовые за всю историю: $'+m+', место #'+r+(n ? '. Позади остался '+n : ''),
+  vwBtn:'Дать слово', vwOn:'слово дано до конца сезона',
+  vwAsk:(n, r)=>'Пообещать '+n+', что доиграете сезон вместе? Настрой вырастет сразу. Заменишь его до конца сезона: −'+r+' к репутации.',
+  vwNews:n=>'Дал слово '+n+': доигрываем сезон вместе', vwKept:n=>'Слово сдержано: сезон с '+n+' доигран', vwBroke:n=>'Слово нарушено: '+n+' заменён до конца сезона',
+  wdCap:'Слово перед турниром', wdHint:'Обещание подписчикам. Сдержал: репутация растёт, нет: падает. Отменить нельзя.',
+  wd_half:'верхняя половина', wd_q25:'лучшая четверть', wd_q10:'лучшие 10%', wdSaid:t=>'Обещано: '+t,
+  wdNews:t=>'Обещаю на сегодня: '+t, wdKept:(t, p, o)=>'Обещал: '+t+'. Сделал: #'+p+' из '+o, wdBroke:(t, p, o)=>'Обещал: '+t+'. Не вышло: #'+p+' из '+o,
+  hiCap:'Пауза на контент', hiNote:'Турниры не играются, аудитория со стримов и роликов растёт в полтора раза быстрее. После возвращения форма просядет, как после межсезонья.',
+  hiDays:d=>d+' дней', hiAsk:d=>'Уйти в контент на '+d+' дней? Турниры в эти дни пройдут без тебя.', hiOn:d=>'Ты в контенте до '+d+'. Турниры идут без тебя.',
+  hiStop:'Вернуться сейчас', hiStopAsk:'Вернуться в турниры сейчас? Форма просядет так же, как после полной паузы.',
+  hiNews:d=>'Беру паузу на контент: '+d+' дней без турниров', hiBack:d=>'Возвращаюсь в турниры после '+d+' дней в контенте', hiBackEarly:d=>'Возвращаюсь раньше срока: '+d+' дней в контенте',
+  lfWhyHiatus:'Пауза на контент: турниры идут без тебя'});
+Object.assign(I18N.en, {
+  ccSimKey:'Key games', ccSimKeyHint:'You play the first game and the last two by hand. The rest run on the same roll as the whole lobby and are not shown.',
+  ffHaltT:'Fast-forward stopped: your call is needed', ffHaltGo:'Open',
+  ffHaltClub:n=>n+' sent you an offer.', ffHaltAgent:n=>'Agent '+n+' wants to work with you.', ffHaltSponsor:n=>'New sponsor: '+n+'.',
+  ffHaltMate:n=>n+' is unhappy. Talk to them or look for a replacement.',
+  stCap:'First steps', stNext:'Next', stRew:n=>'Reward: +'+n+' reputation.', stNews:t=>'First steps: '+t,
+  st_cup:'play your first tournament', st_kill:'get your first tournament kill', st_mate:'find a teammate', st_home:'set your own drop spot',
+  st_half:'finish in the top half', st_q25:'finish in the top quarter', st_div:'move up a division',
+  st_cash:'earn your first prize money', st_q10:'finish in the top 10%', st_club:'sign with a club',
+  stH_cup:'The next tournament is in the calendar.', stH_kill:'The W-key style takes more fights.', stH_mate:'Centre, "Find a teammate".', stH_home:'Career tab, "Your spot".',
+    stH_half:'Placement is taken from the final table of the night.', stH_q25:'Placement is taken from the final table of the night.', stH_div:'Divisions change on season and cup results.', stH_cash:'Not every tournament pays: check the tournament card.',
+    stH_q10:'Placement is taken from the final table of the night.', stH_club:'Clubs message you after results.',
+  hsCap:'Place in history', hsMoney:'All-time prize money', hsFncs:'FNCS final wins', hsOut:'not listed', hsTop:'First place in history.',
+  hsUp:(n, d)=>'To '+n+': '+d, hsNeed:(of, d, n)=>'The list holds the top '+of+'. To get in ('+n+'): '+d, hsRec:(h, n)=>'Best in the site data: '+h+', '+n, hsRecMine:'More than any player in the site data.',
+  hsNews:(r, n, m)=>'All-time prize money: $'+m+', place #'+r+(n ? '. Just passed '+n : ''),
+  vwBtn:'Give your word', vwOn:'word given until the season ends',
+  vwAsk:(n, r)=>'Promise '+n+' you will finish the season together? Mood goes up at once. Replace them before the season ends: −'+r+' reputation.',
+  vwNews:n=>'Gave my word to '+n+': we finish the season together', vwKept:n=>'Word kept: finished the season with '+n, vwBroke:n=>'Word broken: '+n+' replaced before the season ended',
+  wdCap:'A word before the tournament', wdHint:'A promise to your followers. Keep it and reputation grows, miss it and it drops. It cannot be taken back.',
+  wd_half:'top half', wd_q25:'top quarter', wd_q10:'top 10%', wdSaid:t=>'Promised: '+t,
+  wdNews:t=>'My promise for today: '+t, wdKept:(t, p, o)=>'Promised: '+t+'. Done: #'+p+' of '+o, wdBroke:(t, p, o)=>'Promised: '+t+'. Missed: #'+p+' of '+o,
+  hiCap:'Content break', hiNote:'No tournaments, and your audience from streams and videos grows one and a half times faster. Coming back costs form, like after an off-season.',
+  hiDays:d=>d+' days', hiAsk:d=>'Go on a content break for '+d+' days? Tournaments on those days go on without you.', hiOn:d=>'You are on a content break until '+d+'. Tournaments go on without you.',
+  hiStop:'Come back now', hiStopAsk:'Return to tournaments now? Form drops the same way as after a full break.',
+  hiNews:d=>'Taking a content break: '+d+' days without tournaments', hiBack:d=>'Back to tournaments after '+d+' days of content', hiBackEarly:d=>'Back early: '+d+' days of content',
+  lfWhyHiatus:'Content break: tournaments go on without you'});
+['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) Object.keys(I18N.en).filter(k=>/^(ccSimKey|ffHalt|st[A-Z_]|hs[A-Z]|vw[A-Z]|wd[A-Z_]|hi[A-Z]|lfWhyHiatus)/.test(k)).forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });
 /*@@PART js/career/teammates-profile.js@@*/
 /* ПОЗВАТЬ НАПАРНИКА В СВОЙ КЛУБ (идея игрока 30.09: «чтобы дуо/трио были в одной организации, особенно на
    EWC»). Клуб, подписавший дуо, подписывает и напарника (careerOrgSignMates), но напарник, пришедший позже,
@@ -155274,7 +155571,9 @@ function careerSocialHTML(){
     </main>
     <aside class="x-side">
       ${ccTrendsHTML()}
+      ${ccHistHTML()}
       ${careerTrophiesHTML()}
+      ${ccHiatusHTML()}
       ${careerCollectionHTML()}
       <div class="ch-tile">
         <h4>${ccSay('dmLooking')}</h4>
@@ -161247,11 +161546,42 @@ function ccFfEtaSec(iso, from){
   return Math.max(1, Math.round((s.ev*ccFfEveningMs()+s.n*CC_FF_DAY_MS)/1000));
 }
 function ccFfEtaText(iso){ return L().ccFfEta(L().ccFfTime(ccFfEtaSec(iso))); }
+/* ОСТАНОВКИ ПЕРЕМОТКИ. Перемотка с кнопок встаёт, когда пришло то, что решает сам игрок: предложение клуба,
+   новый спонсор, агент, или напарник стал недоволен. То, что лежало до старта, второй раз не останавливает.
+   Только одиночная карьера и только с кнопок: прогоны и пробы зовут careerFastForward напрямую и идут до конца. */
+let CC_FF_WATCH=false;
+const CC_FF_MOOD_LOW=45;
+function ccFfDmKind(t){
+  if(!t || !t.who) return '';
+  // Только ветка, которая ждёт ответа: подписанный спонсор и закрытый оффер перемотку не держат.
+  return (t.who.brand && t.state==='sponsor') ? 'sponsor' : t.state==='agent' ? 'agent'
+       : (t.state==='org' && t.offer && t.who.org) ? 'club' : '';
+}
+// Ключ с условиями: тот же клуб или бренд с новым предложением останавливает заново.
+function ccFfDmKey(t){ return t.id+'|'+((t.offer && t.offer.until) || (t.sponsor && t.sponsor.pay) || ''); }
+function ccFfMarks(){
+  const ids={}; careerDms().forEach(t=>{ if(ccFfDmKind(t)) ids[ccFfDmKey(t)]=1; });
+  const r=ccMateAtRisk();
+  return {ids:ids, low:!!(r && r.patience<CC_FF_MOOD_LOW)};
+}
+function ccFfHaltWhy(m){
+  const T=L(), t=careerDms().find(x=>ccFfDmKind(x) && !m.ids[ccFfDmKey(x)]);
+  if(t){ const k=ccFfDmKind(t), nm=String(t.who.handle||'');
+    return {text:(k==='club' ? T.ffHaltClub : k==='agent' ? T.ffHaltAgent : T.ffHaltSponsor)(nm), dm:t.id}; }
+  const r=ccMateAtRisk();
+  if(!m.low && r && r.patience<CC_FF_MOOD_LOW) return {text:T.ffHaltMate(String((r.card && (r.card.handle||r.card.nick))||'')), tab:'me'};
+  return null;
+}
+function ccFfHaltGo(dm, tab){
+  ccFfClose();
+  if(dm){ careerTab('social'); careerSocialTab('dms'); careerDmOpen(dm); }
+  else careerTab(tab||'centre');
+}
 function careerFfConfirm(days){
   if(!(days>0)) return;
   const ask=L().ccFfConfirm(days)+' '+ccFfEtaText(ccAddDays(careerToday(), days));
   if(ccMpOn() || ccRaceFfOn()){ ccAsk(ask, ()=>careerFfToDay(ccAddDays(careerToday(), days))); return; }
-  ccAsk(ask, ()=>careerFastForward(days));
+  ccAsk(ask, ()=>{ CC_FF_WATCH=true; careerFastForward(days); });
 }
 /* На каком острове играется этот вечер.
 
@@ -161466,9 +161796,24 @@ function ccDropMapClose(){ const el=document.getElementById('ccDropMapModal'); i
 
    Настройка живёт в карьере, а не в странице: это свойство прохождения, и
    переживает перезагрузку вместе со слотом. */
+/* КЛЮЧЕВЫЕ ИГРЫ. Третий режим вечера: руками играются первая игра и две последние, остальные идут как у
+   «только смотрю» (тот же бросок комнаты) и без показа. Стиль в них берётся тот, что выбран в прошлой игре.
+   Только одиночная карьера: в команде и в гонке режим обязан совпадать у всех. */
+let CC_DEC_NO=0, CC_DEC_OF=0;
+function ccDecOn(){
+  const cr=CAREER && CAREER.career;
+  return !!(cr && cr.keyPlay && !cr.sim && !ccMpOn() && !(typeof ccRaceOn==='function' && ccRaceOn()));
+}
+function ccDecGame(no, of){ return of<=3 || no===1 || no>=of-1; }
+function ccDecAuto(){ return CC_DEC_OF>0 && typeof CAREER_RUN!=='undefined' && !!CAREER_RUN && ccDecOn() && !ccDecGame(CC_DEC_NO, CC_DEC_OF); }
 function careerSimOn(){
   const cr=CAREER && CAREER.career;
-  return !!(cr && cr.sim);
+  return !!(cr && cr.sim) || ccDecAuto();
+}
+function careerPlayModeSet(m){
+  const cr=CAREER && CAREER.career; if(!cr) return;
+  cr.keyPlay=(m==='key');
+  careerSimSet(m==='sim');
 }
 function careerSimSet(on){
   const cr=CAREER && CAREER.career; if(!cr) return;
@@ -161482,9 +161827,10 @@ function careerSimSet(on){
   careerRenderHub('centre');
 }
 function careerSimRowHTML(){
-  const on=careerSimOn();
+  const cr0=CAREER && CAREER.career, solo=!ccMpOn() && !(typeof ccRaceOn==='function' && ccRaceOn());
+  const on=(cr0 && cr0.sim) ? 'sim' : (solo && cr0 && cr0.keyPlay) ? 'key' : 'self';
   const b=(mine, icon, label, hint)=>
-    '<button class="ch-simbtn'+(mine===on?' on':'')+'" onclick="careerSimSet('+mine+')" '+
+    '<button class="ch-simbtn'+(mine===on?' on':'')+'" onclick="careerPlayModeSet(\''+mine+'\')" '+
     'title="'+esc(hint)+'"><i>'+icon+'</i>'+esc(label)+'</button>';
   /* В команде режим обязан совпадать, поэтому здесь же сказано, что выбрал
      напарник, а при расхождении — что вечер не начнётся. Ставится под самими
@@ -161507,11 +161853,12 @@ function careerSimRowHTML(){
   const bad=(why ? '<div class="ch-hint" style="margin:0;color:#ff9b9b;">'+why+'</div>' : '')+raceMates;
   return '<div class="ch-simwrap"><span class="ch-ffcap">'+L().ccSimCap+'</span>'+
     '<div class="ch-sim">'+
-      b(false, '&#127918;', L().ccSimSelf, L().ccSimSelfHint)+
+      b('self', '&#127918;', L().ccSimSelf, L().ccSimSelfHint)+
+      (solo ? b('key', '&#127919;', L().ccSimKey, L().ccSimKeyHint) : '')+
       // Глаз, а не перемотка: правая кнопка больше не «сразу результат», а
       // «смотрю, но меня не спрашивают».
-      b(true,  '&#128065;', L().ccSimAuto, L().ccSimAutoHint)+
-    '</div>'+mate+bad+'</div>';
+      b('sim',  '&#128065;', L().ccSimAuto, L().ccSimAutoHint)+
+    '</div>'+mate+bad+'</div>'+ccWordRowHTML();
 }
 /* ПЕРЕИГРАТЬ ДЕНЬ (Notion 21.10, игроки: «добавь возможность на игровой день назад откатиться» — на финале
    World Cup зависла игра, и весь финал проскипался). Перед каждым вечером одиночной карьеры — сжатый снимок
@@ -161713,10 +162060,11 @@ function careerFfToDay(iso){
   if(ccMpOn() || ccRaceFfOn()){ ccMpFfPropose(iso); careerRenderHub(); return; }
   CH_FF_ASK=null;
   const days=ccFfDays(iso);
-  if(days>0) careerFastForward(days);
+  if(days>0){ CC_FF_WATCH=true; careerFastForward(days); }
 }
 async function careerFastForward(days, agreed){
   if(CC_FF) return;
+  const watch=CC_FF_WATCH; CC_FF_WATCH=false;
   /* Командную карьеру перематывать нельзя, и это не запрет ради запрета.
 
      День в ней двигает только close от сервера (см. careerAdvanceTo), а вечер
@@ -161740,6 +162088,7 @@ async function careerFastForward(days, agreed){
                ovr:(pl.ovrExact!=null?pl.ovrExact:pl.ovr)}};
   // Замер вечера на этом устройстве — см. ccFfEveningMs. Счёт вечеров тот же, что у оценки.
   const ffSpan=ccFfSpan(until), ffT0=(typeof performance!=='undefined' ? performance.now() : Date.now());
+  if(watch && !ccMpOn() && !ccRaceFfOn()){ try{ CC_FF.watch=ccFfMarks(); }catch(e){} }
   careerFfProgress(0, days);
   // The skip button, held down. Every runner turns skipAnimation off when it
   // starts, so this turns it back on rather than editing eight of them — and it
@@ -161875,6 +162224,7 @@ async function careerFastForward(days, agreed){
           console.error('перемотка встала на', day, (next&&next.type)||'', e);
         break;
       }
+      if(CC_FF.watch){ let h=null; try{ h=ccFfHaltWhy(CC_FF.watch); }catch(e){} if(h){ CC_FF.halt=h; break; } }
       careerFfProgress(ccDaysBetween(CC_FF.from.day, careerToday()), days);
       // One frame between days, so the count on the screen is a count and not a
       // number that appears once at the end.
@@ -162017,6 +162367,8 @@ function careerFfDigest(ff){
     // текста ошибки «ноль дней» — это загадка, а не сообщение. См. CC_FF.err.
     (ff.err ? '<div class="cc-ffo-err"><b>'+esc(L().ccFfBroke(ccDayLabel(ff.err.day)))+'</b>'+
               '<span>'+esc(ff.err.text||'-')+'</span></div>' : '')+
+    (ff.halt ? '<div class="cc-ffo-halt"><b>'+esc(L().ffHaltT)+'</b><span>'+esc(ff.halt.text||'')+'</span>'+
+       '<button type="button" onclick="ccFfHaltGo('+(ff.halt.dm ? '\''+jsq(ff.halt.dm)+'\'' : 'null')+',\''+(ff.halt.tab||'')+'\')">'+esc(L().ffHaltGo)+'</button></div>' : '')+
     (stats?'<div class="cc-ffo-stats">'+stats+'</div>':'')+
     (tiles?'<div class="cc-ffo-grid">'+tiles+'</div>'
           :'<div class="cc-ffo-empty">'+esc(L().ccFfNothing)+'</div>')+
@@ -163148,6 +163500,7 @@ function careerNewSeason(){
   // Under the floor there is no division left to enter, so the year does not
   // start: the career ends here whether or not the player was ready.
   if(careerMustRetire()){ careerRetire(true); return; }
+  try{ ccVowSeasonEnd(); }catch(e){}
   /* Из первого дивизиона не вылетают.
 
      Решение: «сделай, чтоб игрок не мог вылетить из 1
@@ -177471,7 +177824,9 @@ async function runCareerCup(){
     CARD_MODE=prevMode; squadSize=prevSize; drafted=prevDrafted; CC_KILL_CAP=0;
     careerRenderHub('centre');
     if(upA) careerNews('good', 'awNewsDivUp', [regionName(regA), divA-1]);
-    careerTwoRoundResultCard({title:L().ccCupLive+' · '+regionName(regA)+' · '+L().awDivD(divA), place, through:upA, wins:you.wins||0, cash:cashA, cut:0});
+    careerTwoRoundResultCard({title:L().ccCupLive+' · '+regionName(regA)+' · '+L().awDivD(divA), place, through:upA || wfA, wins:you.wins||0, cash:cashA, cut:0,
+      // Итог говорит то же, что карточка этапа: место в финале недели там или дивизион выше.
+      note:upA ? L().awDivUp(regionName(regA), divA-1) : wfA ? L().awWfSeat(regionName(regA)) : ''});
     return;
   }
   const banking=careerBanking();
@@ -177718,12 +178073,14 @@ function careerTwoRoundResultCard(r){
      нет» там врали — второго раунда нет, дивизионов в те годы тоже. */
   // Кап, который платит за место (таблица, ЛАН, один раунд), — «место — $», а не «N побед — $».
   const line = r.placed ? L().lfNewsPlaced(r.placed)
+             : (r.note && !r.cash) ? esc(r.note)
              : r.cash ? (r.byPlace ? L().ccVicPlaceCash(r.place, r.cash) : L().ccVicCash(r.wins, r.cash))
              : r.through ? L().ccVicNoWin
              : r.cut ? L().ccVicFail(r.cut) : '';
   box.innerHTML=`<h4>${esc(r.title)} <span class="stage-badge ${r.through?'pass':'fail'}">${ccTopC(r.place)}</span></h4>
     <div class="stage-detail">
       ${line ? `<div>${line}</div>` : ''}
+      ${r.note && r.cash ? `<div>${esc(r.note)}</div>` : ''}
       ${r.placed ? '' : `<div>${L().ccResEarned}: ${r.cash ? ccMoney(r.cash) : r.cut && !r.through && !ccNoDivisions() && CAREER.career.division>1 ? L().ccResNoMoney : ccMoney(0)}</div>`}
       <div>${L().chEarnings}: ${ccMoney(CAREER.career.earnings||0)}</div>
       ${ccNightRateLine()}

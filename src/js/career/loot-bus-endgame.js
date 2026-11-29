@@ -331,6 +331,8 @@ function ccFreeBoxNear(game, you){
    Сила пака — от того, что в руках (dropped пуст), пустые слоты добирает пол острова (ccPackFloor), как раньше.
    Онлайн, перемотка, симуляция и пропуск — прежние три кнопки / «забрать» (ccLootRoomOn). */
 function ccLootRoomOn(){
+  // Менеджер сундуки не открывает: его ход - установки и перерывы.
+  if(typeof MGR_ACTIVE!=='undefined' && MGR_ACTIVE) return false;
   if(typeof ccMpLock==='function' && ccMpLock()) return false;
   if(skipAnimation || (typeof careerSimOn==='function' && careerSimOn()) || (typeof CC_FF!=='undefined' && CC_FF)) return false;
   return typeof CAREER_RUN!=='undefined' && !!CAREER_RUN;

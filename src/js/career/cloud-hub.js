@@ -1565,6 +1565,7 @@ function ccSubTabsHTML(group){
 function ccMediaPhHTML(){ return '<div class="ch-media-ph">'+ccSubTabsHTML('media')+'</div>'; }
 function careerRenderHubBody(tab){
   CH_TAB=tab||CH_TAB;
+  try{ ccNbTick(); }catch(e){}
   try{ ccPirateNews(); }catch(e){}
   try{ ccYearThemeApply(); }catch(e){}
   // На «Центре» вкладки хаба живут в шапке лобби (Notion «19.10»: две полосы вкладок одна над другой) — своя прячется.
@@ -3020,7 +3021,7 @@ function ccSquadListHTML(){
     const a=attrsFor(m)||{}, pat=rec && rec.patience!=null ? rec.patience : CAREER_PATIENCE_START;
     const peer=i===0 && mp && typeof MP!=='undefined' && MP.peer;
     rows.push('<div class="csq-row">'+av(m)+'<b class="csq-n">'+(typeof flagFor==='function' ? flagFor(m) : '')+esc(m.handle)+'</b><em class="csq-o">'+(a.ovr||'')+'</em>'+
-      '<span class="csq-r">'+esc(T[a.roleKey]||'')+'</span><span class="csq-m">'+esc(T[careerMoodKey(pat)]||'')+'</span>'+
+      '<span class="csq-r">'+esc(T[a.roleKey]||'')+'</span><span class="csq-m">'+esc(T[careerMoodKey(pat)]||'')+ccVowBtnHTML(i, rec)+'</span>'+
       '<span class="csq-a">'+(peer ? '' : '<button class="ch-swap" onclick="ccDuoFindOpen('+i+')">'+esc(ccSay('ccMateReplace'))+'</button>'+
         '<button class="ch-kick csq-kick" title="'+esc(T.ccMateKick)+'" aria-label="'+esc(T.ccMateKick)+'" onclick="careerMateKickAsk('+i+')">×</button>')+'</span></div>');
   }
@@ -3561,6 +3562,7 @@ function ccRostersStripHTML(lobby){
   }).filter(Boolean);
   // Соперник сезона - первой строкой составов (ccRivalHTML).
   { const rvh=ccRivalHTML(); if(rvh) blocks.unshift(rvh); }
+  { const sth=ccStepsHTML(); if(sth) blocks.unshift(sth); }
   if(later.length) blocks.push('<div class="ch-ro ch-ro-later"><em>'+esc(T.roLater)+'</em><span>'+later.join('<i>·</i>')+'</span></div>');
   /* И сборная — Кубок наций (его слово 30.09: «и nation кап тоже там пусть будет, сборка состава»).
      Страна, ближайший этап, состав (пустые места капитана — «пусто»), у капитана за неделю до
@@ -3884,6 +3886,8 @@ function careerSpotShown(){
 function careerSpotOpenFor(key){
   CC_SPOT_SET=key; CC_SPOT_PEEK=null; CC_SPOT_OPEN=true;
   careerRenderHub(CH_TAB);
+  // Карта лежит ниже первого экрана вкладки: довести до неё, иначе кнопка выглядит пустой.
+  setTimeout(()=>{ try{ const b=document.querySelector('#screen-career-hub [onclick^="careerSpotPeek("]'); if(b) b.scrollIntoView({block:'center'}); }catch(e){} }, 60);
 }
 function careerSpotToggle(){ CC_SPOT_OPEN=!CC_SPOT_OPEN; CC_SPOT_PEEK=null; careerRenderHub(CH_TAB); }
 // Клик по коробке сперва показывает её, а переезжает вторая кнопка: переезд

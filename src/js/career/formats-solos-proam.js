@@ -3311,7 +3311,9 @@ async function runCareerCup(){
     CARD_MODE=prevMode; squadSize=prevSize; drafted=prevDrafted; CC_KILL_CAP=0;
     careerRenderHub('centre');
     if(upA) careerNews('good', 'awNewsDivUp', [regionName(regA), divA-1]);
-    careerTwoRoundResultCard({title:L().ccCupLive+' · '+regionName(regA)+' · '+L().awDivD(divA), place, through:upA, wins:you.wins||0, cash:cashA, cut:0});
+    careerTwoRoundResultCard({title:L().ccCupLive+' · '+regionName(regA)+' · '+L().awDivD(divA), place, through:upA || wfA, wins:you.wins||0, cash:cashA, cut:0,
+      // Итог говорит то же, что карточка этапа: место в финале недели там или дивизион выше.
+      note:upA ? L().awDivUp(regionName(regA), divA-1) : wfA ? L().awWfSeat(regionName(regA)) : ''});
     return;
   }
   const banking=careerBanking();
@@ -3558,12 +3560,14 @@ function careerTwoRoundResultCard(r){
      нет» там врали — второго раунда нет, дивизионов в те годы тоже. */
   // Кап, который платит за место (таблица, ЛАН, один раунд), — «место — $», а не «N побед — $».
   const line = r.placed ? L().lfNewsPlaced(r.placed)
+             : (r.note && !r.cash) ? esc(r.note)
              : r.cash ? (r.byPlace ? L().ccVicPlaceCash(r.place, r.cash) : L().ccVicCash(r.wins, r.cash))
              : r.through ? L().ccVicNoWin
              : r.cut ? L().ccVicFail(r.cut) : '';
   box.innerHTML=`<h4>${esc(r.title)} <span class="stage-badge ${r.through?'pass':'fail'}">${ccTopC(r.place)}</span></h4>
     <div class="stage-detail">
       ${line ? `<div>${line}</div>` : ''}
+      ${r.note && r.cash ? `<div>${esc(r.note)}</div>` : ''}
       ${r.placed ? '' : `<div>${L().ccResEarned}: ${r.cash ? ccMoney(r.cash) : r.cut && !r.through && !ccNoDivisions() && CAREER.career.division>1 ? L().ccResNoMoney : ccMoney(0)}</div>`}
       <div>${L().chEarnings}: ${ccMoney(CAREER.career.earnings||0)}</div>
       ${ccNightRateLine()}

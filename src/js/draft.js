@@ -8406,6 +8406,7 @@ async function simulateGamesLive(teams, numGames, pointsFn, killMult, fieldPrefi
      тот же счёт, только с днями, подписью «день N» и экраном «Конец дня 1» между ними. */
   const dayOne=(opts.days>0 && opts.days<numGames) ? opts.days : (opts.twoDay && numGames>=6 ? Math.ceil(numGames/2) : 0);
   for(let g=0; g<numGames; g++){
+    if(typeof CC_DEC_NO!=='undefined'){ CC_DEC_NO=g+1; CC_DEC_OF=numGames; }
     if(dayOne && g===dayOne){
       try{ await ccDayBreak(replay && replay.wrap, liveLabel, 1); }catch(e){ if(e===RUN_ABANDONED) throw e; }
     }
@@ -8783,7 +8784,7 @@ async function simulateGamesLive(teams, numGames, pointsFn, killMult, fieldPrefi
           if(!part.length) return false;
           cutShort=await playReplayGuarded(replay, part,
             {frameMs: (typeof opts.frameMs==='function' ? opts.frameMs() : opts.frameMs) || 90, labels: replayLabels, roster: LAST_ZONE_ROSTER,
-             isSkipped: () => skipAnimation,
+             isSkipped: () => skipAnimation || (typeof ccDecAuto==='function' && ccDecAuto()),
              // Fortnite Manager: показ кончается, когда на карте не осталось ни одной команды клуба (уровни «ключевые»/«расширенный»).
              stopWhen: (typeof opts.replayStop==='function') ? opts.replayStop(lobby)
                      : youOnMap < 0 ? null
