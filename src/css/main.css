@@ -10881,3 +10881,10 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .sv-link.sv-bug:hover{filter:brightness(1.12);color:#fff;}
   .sv-link.sv-news:active,.sv-link.sv-bug:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.4);}
   .sv-link.sv-news.dot::after{background:#ff4d6d;box-shadow:0 0 0 2px #0a1540;top:-3px;right:-3px;}
+  /* 1v1: четыре плитки соперников (четвёртая это свой выбор) и список в окне выбора. */
+  .wg-opps{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .wg-opp.wg-own{border-style:dashed;justify-content:center;}
+  .wg-pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:52vh;overflow:auto;}
+  .wg-pick .wg-opp{width:100%;cursor:pointer;font:inherit;color:#e6ecff;text-align:left;}
+  @media(max-width:900px){ .wg-opps{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media(max-width:520px){ .wg-opps{grid-template-columns:1fr;} .wg-pick{grid-template-columns:1fr;} }
