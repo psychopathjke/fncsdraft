@@ -11356,6 +11356,33 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .mg24-drill .mg-seg button{min-height:36px;}
   .mg24-drill small{flex:1 1 100%;font-size:12px;color:#a9bbe3;}
   .mg24-brief .mg-tips{margin:6px 0 0;}
+  /* Сайт: что нового, сообщить о баге, быстрый старт. */
+  .sv-foot{display:inline-flex;flex-wrap:wrap;gap:6px 14px;align-items:center;}
+  .sv-link{position:relative;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid rgba(228,235,247,.28);background:none;color:#e6ecff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;}
+  .sv-link:hover{border-color:#ffdd00;color:#ffdd00;}
+  .sv-link.dot::after{content:'';position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:#ff4d6d;}
+  .sv-modal{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,8,24,.72);}
+  .sv-box{width:100%;max-width:520px;max-height:86vh;overflow:auto;padding:18px;border-radius:14px;background:#111c47;border:1px solid #2c3f86;color:#e6ecff;display:flex;flex-direction:column;gap:10px;}
+  .sv-box h3{margin:0;font-size:20px;color:#fff;}
+  .sv-day b{font-size:13px;color:#ffdd00;}
+  .sv-day ul{margin:4px 0 0;padding-left:18px;}
+  .sv-day li{font-size:14px;line-height:1.45;margin:2px 0;}
+  .sv-inp{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid #2c3f86;background:#0b1436;color:#fff;font:inherit;font-size:15px;box-sizing:border-box;}
+  textarea.sv-inp{resize:vertical;line-height:1.4;}
+  .sv-inp:focus-visible,.sv-link:focus-visible{outline:2px solid #ffdd00;outline-offset:2px;}
+  .sv-note{margin:0;font-size:12px;line-height:1.45;color:#a9bbe3;}
+  .sv-msg{margin:0;min-height:18px;font-size:13px;font-weight:700;color:#8be0a8;}
+  .sv-acts{display:flex;flex-wrap:wrap;gap:8px;}
+  .sv-quick{display:flex;flex-direction:column;gap:10px;margin:0 0 14px;padding:14px;border-radius:12px;background:rgba(255,221,0,.07);border:1px solid rgba(255,221,0,.4);}
+  .sv-q-main{display:flex;flex-direction:column;gap:4px;}
+  .sv-q-main b{font-size:16px;color:#ffdd00;}
+  .sv-q-main small{font-size:13px;line-height:1.45;color:#c9d6f5;}
+  .sv-q-row{display:flex;flex-wrap:wrap;gap:8px;}
+  .sv-q-row .sv-inp{flex:1 1 200px;width:auto;}
+  .sv-gloss summary{cursor:pointer;font-size:12px;font-weight:700;color:#a9bbe3;min-height:28px;}
+  .sv-gloss dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0 0;}
+  .sv-gloss dt{font-size:13px;font-weight:800;color:#fff;}
+  .sv-gloss dd{margin:0;font-size:13px;line-height:1.4;color:#c9d6f5;}
 /*@@PART shell.html@@*/
 </style>
 <!-- ?v= — это НЕ украшение, это починка того, что он поймал 24 августа.
@@ -124673,7 +124700,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='047ab063';
+const CC_BUILD='ba7f0597';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
@@ -129721,6 +129748,7 @@ function ccMediaPhHTML(){ return '<div class="ch-media-ph">'+ccSubTabsHTML('medi
 function careerRenderHubBody(tab){
   CH_TAB=tab||CH_TAB;
   try{ ccNbTick(); }catch(e){}
+  try{ if(typeof svCareerTick==='function') svCareerTick(); }catch(e){}
   try{ ccPirateNews(); }catch(e){}
   try{ ccYearThemeApply(); }catch(e){}
   // На «Центре» вкладки хаба живут в шапке лобби (Notion «19.10»: две полосы вкладок одна над другой) — своя прячется.
@@ -179583,6 +179611,176 @@ Object.assign(I18N.ru, {gdStreak:'дней подряд', gdBest:n=>'рекор�
 Object.assign(I18N.en, {gdStreak:'day streak', gdBest:n=>'best: '+n, gdPlayed:(k, m)=>'Played today: '+k+' of '+m, gdNone:'Finish any game and the day counts for the streak',
   gdDue:'Play today to keep the streak', gdPic:'Day result as a picture', gdCopy:'Copy the result', gdSaved:'Done'});
 ['fr', 'it', 'pt'].forEach(lg=>{ if(I18N[lg]) Object.keys(I18N.en).filter(k=>/^gd[A-Z]/.test(k)).forEach(k=>{ if(I18N[lg][k]==null) I18N[lg][k]=I18N.en[k]; }); });
+
+/* САЙТ: счёт шагов игрока, «что нового», сообщение о баге, быстрый старт карьеры.
+   Шаги и баги уходят на тот же адрес, что журнал поломок (виды 'ev' и 'bug'); без сети всё молча пропускается. */
+function svT(){
+  const ru=(typeof LANG!=='undefined' && LANG==='ru');
+  return ru ? {
+    news:'Что нового', newsH:'Что нового на сайте', close:'Закрыть',
+    bug:'Сообщить о баге', bugH:'Сообщить о баге', bugPh:'Что случилось и что ты делал перед этим', bugWho:'Ник в X или Discord, если хочешь ответ',
+    bugNote:'Вместе с текстом уйдут номер сборки, экран и день карьеры. Сейв не отправляется.', bugSend:'Отправить', bugOk:'Спасибо, сообщение ушло', bugShort:'Напиши хотя бы пару слов', bugFail:'Не отправилось: проверь сеть и попробуй ещё раз',
+    qsH:'Впервые здесь? Быстрый старт', qsSub:'Введи ник: новичок из Дивизиона 5, остальное подберём сами. Всё ниже можно настроить руками.', qsPh:'Твой ник', qsGo:'Начать сразу', qsWords:'Что значат слова',
+    qsGloss:[['Дивизион', 'ступень лестницы: с пятого поднимаешься к первому, где играют лучшие'], ['Рейтинг', 'твоя сила одним числом, растёт от тренировок и результатов'],
+      ['ИГЛ', 'ведёт команду: зона, ротации, решения'], ['ФРГ', 'фраггер: берёт драки и киллы'], ['Энергия', 'тратится на тренировки и турниры, восстанавливается за день']]
+  } : {
+    news:'What\'s new', newsH:'What\'s new on the site', close:'Close',
+    bug:'Report a bug', bugH:'Report a bug', bugPh:'What happened and what you did before it', bugWho:'Your X or Discord handle, if you want a reply',
+    bugNote:'The build number, the screen and the career day go with the text. Your save is not sent.', bugSend:'Send', bugOk:'Thanks, the report is sent', bugShort:'Write at least a few words', bugFail:'Not sent: check the connection and try again',
+    qsH:'New here? Quick start', qsSub:'Type a nickname: a rookie from Division 5, we pick the rest. Everything below can still be set by hand.', qsPh:'Your nickname', qsGo:'Start now', qsWords:'What the words mean',
+    qsGloss:[['Division', 'a rung of the ladder: you climb from the fifth to the first, where the best play'], ['Rating', 'your strength as one number, it grows with training and results'],
+      ['IGL', 'leads the team: zone, rotations, calls'], ['FRG', 'fragger: takes the fights and the kills'], ['Energy', 'spent on training and tournaments, comes back over a day']]
+  };
+}
+function svBase(){ try{ return ccErrLogBase(); }catch(e){ return ''; } }
+function svPost(kind, msg, src){
+  try{
+    const base=svBase(); if(!base) return Promise.resolve(false);
+    let build='-'; try{ build=CC_BUILD; }catch(e){}
+    let ctx=''; try{ ctx=ccErrLogCtx(); }catch(e){}
+    const ua=String(navigator.userAgent||'').replace(/^Mozilla\/5\.0 /, '').slice(0, 80);
+    return fetch(base, {method:'POST', keepalive:true, headers:{'Content-Type':'text/plain'},
+      body:JSON.stringify({kind:kind, msg:String(msg||'').slice(0, 300), src:String(src||'').slice(0, 200), build:build, ctx:ctx, ua:ua})}).then(r=>!!(r && r.ok)).catch(()=>false);
+  }catch(e){ return Promise.resolve(false); }
+}
+
+/* ШАГИ ИГРОКА. Каждый шаг считается один раз на браузер; на сервере это счётчик строки «шаг, неделя, сборка».
+   Ни ника, ни id браузера не уходит. Локальные адреса и файл с диска не считаются. */
+const SV_EV_KEY='fncsdraft_ev';
+function svEvOn(){ try{ return /(^|\.)fncsdraft\.(com|pages\.dev)$/.test(location.hostname); }catch(e){ return false; } }
+function svWeek(){
+  const d=new Date(), t=new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())), day=t.getUTCDay()||7;
+  t.setUTCDate(t.getUTCDate()+4-day);
+  const w=Math.ceil(((t-new Date(Date.UTC(t.getUTCFullYear(), 0, 1)))/86400000+1)/7);
+  return t.getUTCFullYear()+'-W'+(w<10 ? '0' : '')+w;
+}
+function svEv(name){
+  try{
+    if(!/^[a-z0-9_]{2,24}$/.test(name)) return false;
+    let seen={}; try{ seen=JSON.parse(localStorage.getItem(SV_EV_KEY)||'{}')||{}; }catch(e){ seen={}; }
+    if(seen[name]) return false;
+    seen[name]=1; try{ localStorage.setItem(SV_EV_KEY, JSON.stringify(seen)); }catch(e){}
+    if(svEvOn()) svPost('ev', name, svWeek());
+    return true;
+  }catch(e){ return false; }
+}
+// Карьера игрока: шаги читаются из её состояния при отрисовке хаба.
+function svCareerTick(){
+  if(typeof CAREER==='undefined' || !CAREER || !CAREER.career || CAREER._mgr) return;
+  const cr=CAREER.career, n=(cr.log||[]).length;
+  svEv('career_hub');
+  if(n>=1) svEv('night_1'); if(n>=5) svEv('night_5'); if(n>=20) svEv('night_20');
+  if((cr.earnings||0)>0) svEv('money_1');
+  if((cr.season||1)>=2) svEv('season_2'); if((cr.season||1)>=3) svEv('season_3');
+  if((cr.division||5)===1) svEv('div_1');
+  try{ if(careerMateRecords().length) svEv('mate_1'); }catch(e){}
+  if(CAREER.org && CAREER.org.name) svEv('club_1');
+}
+function svOnShow(id){
+  if(id==='screen-career-create'){ svEv('create_open'); try{ svQuickDraw(); }catch(e){} }
+  if(id==='screen-results') svEv('results_open');
+}
+
+/* ЧТО НОВОГО. Список правится вместе с выкладкой: верхняя запись самая свежая. */
+const SV_LOG=[
+  {id:'2911', d:'29.11', ru:['Карьера: режим вечера «Ключевые игры»: руками первая игра и две последние', 'Перемотка сама встаёт, когда пришло предложение клуба, спонсор или напарник недоволен',
+      'Первые шаги и место в истории по призовым', 'Менеджер: профиль и навыки, обмен игроками, аренда с выкупом, предконтракт', 'Менеджер: упражнения недели, истории в почте, цель сезона, рекорды и легенды клуба', 'Сообщить о баге можно кнопкой внизу любой страницы'],
+    en:['Career: the Key games mode: you play the first game and the last two by hand', 'Fast-forward stops by itself on a club offer, a sponsor or an unhappy teammate',
+      'First steps and your place in history by prize money', 'Manager: profile and skills, player swaps, loans with an option to buy, pre-contracts', 'Manager: weekly drills, mail stories, a season goal, club records and legends', 'You can report a bug with the button at the bottom of any page']},
+  {id:'2811', d:'28.11', ru:['Мини-игры: серия дней и итог дня картинкой', 'Угадай игрока', 'Карьера: 1v1 на деньги, покупка клуба, вид и срок контракта', 'Свой турнир: свои очки за победу и килл'],
+    en:['Mini games: a day streak and the day result as a picture', 'Guess the player', 'Career: 1v1 for money, buying a club, contract type and length', 'Own tournament: your own points for a win and a kill']},
+  {id:'2711', d:'27.11', ru:['Большие карьеры сохраняются на телефоне без ошибки места', 'Откат игрового дня'], en:['Big careers save on a phone without the storage error', 'Replay of a game day']}
+];
+const SV_NEWS_KEY='fncsdraft_news_seen';
+function svNewsUnseen(){ try{ return localStorage.getItem(SV_NEWS_KEY)!==SV_LOG[0].id; }catch(e){ return false; } }
+function svModal(html, cls){
+  svModalClose();
+  const w=document.createElement('div'); w.className='sv-modal'; w.id='svModal';
+  w.innerHTML='<div class="sv-box '+(cls||'')+'" role="dialog" aria-modal="true">'+html+'</div>';
+  w.addEventListener('click', e=>{ if(e.target===w) svModalClose(); });
+  w.addEventListener('keydown', e=>{ if(e.key==='Escape') svModalClose(); });
+  document.body.appendChild(w);
+  const f=w.querySelector('textarea, input, button'); if(f) try{ f.focus(); }catch(e){}
+}
+function svModalClose(){ const w=document.getElementById('svModal'); if(w) w.remove(); }
+function svNewsOpen(){
+  const T=svT(), ru=(typeof LANG!=='undefined' && LANG==='ru');
+  svModal('<h3>'+esc(T.newsH)+'</h3>'+SV_LOG.map(x=>'<div class="sv-day"><b>'+esc(x.d)+'</b><ul>'+(ru ? x.ru : x.en).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>').join('')+
+    '<button type="button" class="hero-btn hero-btn-go" onclick="svModalClose()">'+esc(T.close)+'</button>');
+  try{ localStorage.setItem(SV_NEWS_KEY, SV_LOG[0].id); }catch(e){}
+  svEv('news_open'); svFootDraw();
+}
+
+/* СООБЩИТЬ О БАГЕ. Текст и, по желанию, ник для ответа. Не больше трёх за заход. */
+let SV_BUG_N=0;
+function svBugOpen(){
+  const T=svT();
+  svModal('<h3>'+esc(T.bugH)+'</h3><textarea id="svBugText" class="sv-inp" rows="5" maxlength="300" placeholder="'+esc(T.bugPh)+'" aria-label="'+esc(T.bugH)+'"></textarea>'+
+    '<input id="svBugWho" class="sv-inp" maxlength="40" placeholder="'+esc(T.bugWho)+'" aria-label="'+esc(T.bugWho)+'">'+
+    '<p class="sv-note">'+esc(T.bugNote)+'</p><p class="sv-msg" id="svBugMsg" aria-live="polite"></p>'+
+    '<div class="sv-acts"><button type="button" class="hero-btn hero-btn-go" id="svBugGo" onclick="svBugSend()">'+esc(T.bugSend)+'</button><button type="button" class="hero-btn hero-btn-alt" onclick="svModalClose()">'+esc(T.close)+'</button></div>');
+}
+function svBugSend(){
+  const T=svT(), el=document.getElementById('svBugText'), who=document.getElementById('svBugWho'), msg=document.getElementById('svBugMsg'), go=document.getElementById('svBugGo');
+  if(!el || !msg) return;
+  const text=String(el.value||'').replace(/\s+/g, ' ').trim();
+  if(text.length<6){ msg.textContent=T.bugShort; return; }
+  if(SV_BUG_N>=3){ msg.textContent=T.bugOk; return; }
+  if(go) go.disabled=true;
+  svPost('bug', text, String((who && who.value)||'').replace(/\s+/g, ' ').trim()).then(ok=>{
+    if(ok){ SV_BUG_N++; msg.textContent=T.bugOk; el.value=''; setTimeout(svModalClose, 1400); }
+    else { msg.textContent=T.bugFail; if(go) go.disabled=false; }
+  });
+}
+// Кнопки в подвале: «что нового» с точкой, пока не открыто, и «сообщить о баге».
+function svFootDraw(){
+  const foot=document.querySelector('.site-foot'); if(!foot) return;
+  let box=document.getElementById('svFoot');
+  if(!box){ box=document.createElement('span'); box.id='svFoot'; box.className='sv-foot'; foot.insertBefore(box, foot.firstChild); }
+  const T=svT();
+  box.innerHTML='<button type="button" class="sv-link'+(svNewsUnseen() ? ' dot' : '')+'" onclick="svNewsOpen()">'+esc(T.news)+'</button>'+
+    '<button type="button" class="sv-link" onclick="svBugOpen()">'+esc(T.bug)+'</button>';
+}
+
+/* БЫСТРЫЙ СТАРТ. Для того, кто не знает сцену: ник и одна кнопка, страна по языку браузера, остальное по умолчанию. */
+function svQuickDraw(){
+  const tabs=document.querySelector('#screen-career-create .cc-tabs'); if(!tabs) return;
+  let box=document.getElementById('svQuick');
+  if(!box){ box=document.createElement('div'); box.id='svQuick'; box.className='sv-quick'; tabs.parentNode.insertBefore(box, tabs); }
+  const T=svT();
+  box.innerHTML='<div class="sv-q-main"><b>'+esc(T.qsH)+'</b><small>'+esc(T.qsSub)+'</small></div>'+
+    '<div class="sv-q-row"><input id="svQuickNick" class="sv-inp" maxlength="16" placeholder="'+esc(T.qsPh)+'" aria-label="'+esc(T.qsPh)+'" onkeydown="if(event.key===\'Enter\') svQuickGo()">'+
+    '<button type="button" class="hero-btn hero-btn-go" onclick="svQuickGo()">'+esc(T.qsGo)+'</button></div>'+
+    '<details class="sv-gloss"><summary>'+esc(T.qsWords)+'</summary><dl>'+T.qsGloss.map(g=>'<dt>'+esc(g[0])+'</dt><dd>'+esc(g[1])+'</dd>').join('')+'</dl></details>';
+}
+function svQuickGo(){
+  const inp=document.getElementById('svQuickNick'), nick=String((inp && inp.value)||'').replace(/[<>]/g, '').trim();
+  if(!nick){ if(inp) inp.focus(); return; }
+  const st=()=>document.getElementById('ccStart');
+  try{ ccSetMode('rookie'); }catch(e){}
+  const n=document.getElementById('ccNick'); if(n){ n.value=nick; try{ ccSync(); }catch(e){} }
+  if(st() && st().disabled){
+    // Страна по языку браузера и регион, где у неё лучший пинг; не нашлась: Европа, Германия.
+    const cc=String((navigator.language||'').split('-')[1]||'').toLowerCase();
+    let best=null;
+    if(/^[a-z]{2}$/.test(cc)) ['EU', 'NAC', 'NAW', 'BR', 'ASIA', 'ME', 'OCE'].forEach(r=>{ let ms=null; try{ ms=ccPingOf(cc, r); }catch(e){} if(ms!=null && (!best || ms<best.ms)) best={r:r, ms:ms}; });
+    try{ if(best){ if(CC.region!==best.r) ccPickRegion(best.r); ccPickCountry(cc); } }catch(e){}
+    if(st() && st().disabled){ try{ if(CC.region!=='EU') ccPickRegion('EU'); ccPickCountry('de'); }catch(e){} }
+    try{ if(typeof ccMapClose==='function') ccMapClose(); }catch(e){}
+  }
+  if(st() && !st().disabled){ svEv('quick_start'); st().click(); }
+}
+
+// Подключение: показ экранов, хаб карьеры, подвал.
+(function(){
+  try{
+    if(typeof show==='function' && !show._sv){ const was=show; show=function(id){ const r=was.apply(this, arguments); try{ svOnShow(id); }catch(e){} return r; }; show._sv=1; }
+  }catch(e){}
+  const wrap=()=>{ try{ if(typeof show==='function' && !show._sv){ const was=show; show=function(id){ const r=was.apply(this, arguments); try{ svOnShow(id); svFootDraw(); }catch(e){} return r; }; show._sv=1; } }catch(e){}
+    [['dailyStart', 'daily_play'], ['gdNote', 'minigame'], ['mgrStart', 'mgr_start'], ['homeOpenDraft', 'draft_open']].forEach(x=>{ try{ const f=window[x[0]]; if(typeof f==='function' && !f._sv){ const g=function(){ try{ svEv(x[1]); }catch(e){} return f.apply(this, arguments); }; g._sv=1; window[x[0]]=g; } }catch(e){} }); };
+  const start=()=>{ wrap(); try{ svFootDraw(); }catch(e){} svEv('visit'); };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start, 0);
+})();
 /*@@PART js/manager.js@@*/
 /*@@MGR-FROM@@*/
 /* ============================================================================
@@ -186210,7 +186408,8 @@ function mgrBriefBox(field, club){
   host.appendChild(box);
 }
 
-function mgrTick24(){ mgrStepsTick(); mgrJumpTick(); }
+function mgrTick24(){ mgrStepsTick(); mgrJumpTick();
+  try{ if(typeof svEv==='function'){ svEv('mgr_hub'); if((MGR.log||[]).some(r=>r && r.kind==='night')) svEv('mgr_night_1'); if((MGR.history||[]).length) svEv('mgr_season_2'); } }catch(e){} }
 function mgrWeek24(d){ mgrDrillWeek(d); mgrSagaWeek(d); mgrMidSeason(); }
 function mgrMonth24(monthKey){ mgrDevReport(monthKey); }
 /*@@MGR-TILL@@*/

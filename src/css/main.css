@@ -10835,3 +10835,30 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .mg24-drill .mg-seg button{min-height:36px;}
   .mg24-drill small{flex:1 1 100%;font-size:12px;color:#a9bbe3;}
   .mg24-brief .mg-tips{margin:6px 0 0;}
+  /* Сайт: что нового, сообщить о баге, быстрый старт. */
+  .sv-foot{display:inline-flex;flex-wrap:wrap;gap:6px 14px;align-items:center;}
+  .sv-link{position:relative;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid rgba(228,235,247,.28);background:none;color:#e6ecff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;}
+  .sv-link:hover{border-color:#ffdd00;color:#ffdd00;}
+  .sv-link.dot::after{content:'';position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:#ff4d6d;}
+  .sv-modal{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,8,24,.72);}
+  .sv-box{width:100%;max-width:520px;max-height:86vh;overflow:auto;padding:18px;border-radius:14px;background:#111c47;border:1px solid #2c3f86;color:#e6ecff;display:flex;flex-direction:column;gap:10px;}
+  .sv-box h3{margin:0;font-size:20px;color:#fff;}
+  .sv-day b{font-size:13px;color:#ffdd00;}
+  .sv-day ul{margin:4px 0 0;padding-left:18px;}
+  .sv-day li{font-size:14px;line-height:1.45;margin:2px 0;}
+  .sv-inp{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid #2c3f86;background:#0b1436;color:#fff;font:inherit;font-size:15px;box-sizing:border-box;}
+  textarea.sv-inp{resize:vertical;line-height:1.4;}
+  .sv-inp:focus-visible,.sv-link:focus-visible{outline:2px solid #ffdd00;outline-offset:2px;}
+  .sv-note{margin:0;font-size:12px;line-height:1.45;color:#a9bbe3;}
+  .sv-msg{margin:0;min-height:18px;font-size:13px;font-weight:700;color:#8be0a8;}
+  .sv-acts{display:flex;flex-wrap:wrap;gap:8px;}
+  .sv-quick{display:flex;flex-direction:column;gap:10px;margin:0 0 14px;padding:14px;border-radius:12px;background:rgba(255,221,0,.07);border:1px solid rgba(255,221,0,.4);}
+  .sv-q-main{display:flex;flex-direction:column;gap:4px;}
+  .sv-q-main b{font-size:16px;color:#ffdd00;}
+  .sv-q-main small{font-size:13px;line-height:1.45;color:#c9d6f5;}
+  .sv-q-row{display:flex;flex-wrap:wrap;gap:8px;}
+  .sv-q-row .sv-inp{flex:1 1 200px;width:auto;}
+  .sv-gloss summary{cursor:pointer;font-size:12px;font-weight:700;color:#a9bbe3;min-height:28px;}
+  .sv-gloss dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:6px 0 0;}
+  .sv-gloss dt{font-size:13px;font-weight:800;color:#fff;}
+  .sv-gloss dd{margin:0;font-size:13px;line-height:1.4;color:#c9d6f5;}

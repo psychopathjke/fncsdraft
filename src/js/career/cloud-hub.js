@@ -1566,6 +1566,7 @@ function ccMediaPhHTML(){ return '<div class="ch-media-ph">'+ccSubTabsHTML('medi
 function careerRenderHubBody(tab){
   CH_TAB=tab||CH_TAB;
   try{ ccNbTick(); }catch(e){}
+  try{ if(typeof svCareerTick==='function') svCareerTick(); }catch(e){}
   try{ ccPirateNews(); }catch(e){}
   try{ ccYearThemeApply(); }catch(e){}
   // На «Центре» вкладки хаба живут в шапке лобби (Notion «19.10»: две полосы вкладок одна над другой) — своя прячется.

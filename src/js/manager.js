@@ -6625,7 +6625,8 @@ function mgrBriefBox(field, club){
   host.appendChild(box);
 }
 
-function mgrTick24(){ mgrStepsTick(); mgrJumpTick(); }
+function mgrTick24(){ mgrStepsTick(); mgrJumpTick();
+  try{ if(typeof svEv==='function'){ svEv('mgr_hub'); if((MGR.log||[]).some(r=>r && r.kind==='night')) svEv('mgr_night_1'); if((MGR.history||[]).length) svEv('mgr_season_2'); } }catch(e){} }
 function mgrWeek24(d){ mgrDrillWeek(d); mgrSagaWeek(d); mgrMidSeason(); }
 function mgrMonth24(monthKey){ mgrDevReport(monthKey); }
 /*@@MGR-TILL@@*/
