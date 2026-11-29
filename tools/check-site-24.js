@@ -20,6 +20,8 @@ try{
     const b=document.querySelectorAll('#svFoot .sv-link');
     check('в подвале две кнопки', b.length===2 && b[0].textContent===svT().news && b[1].textContent===svT().bug, b.length);
     check('у новостей точка, пока не открыты', b[0].classList.contains('dot'));
+    const tb=document.getElementById('svTopBug');
+    check('кнопка бага тоже наверху', !!tb && tb.textContent===svT().bug && tb.getBoundingClientRect().top<200);
     const top=document.getElementById('svTopNews');
     check('та же кнопка стоит наверху, с точкой', !!top && top.textContent===svT().news && top.classList.contains('dot') && top.getBoundingClientRect().top<200, top ? String(top.getBoundingClientRect().top) : 'нет');
     svNewsOpen();
