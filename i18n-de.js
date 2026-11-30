@@ -4851,3 +4851,6 @@ Object.assign(I18N.de=I18N.de||{},
 /* Дозаливка «de» 17.10 (tools/merge-i18n-patch.js): ключи, которых в словаре не было. */
 Object.assign(I18N.de=I18N.de||{},
 ({ccPingGain3:(c,ms,t)=>'<b>'+c+': Ping '+ms+' ms.</b> '+({"a":"Top-Ping: in Fights etwas schneller.","b":"Guter Ping: kleiner Vorteil in Fights.","c":"Mittlerer Ping: kaum ein Vorteil.","d":"Weit vom Server: kein Vorteil."})[t], ccPingGainNone2:"Je näher das Land am Server, desto besser der Ping und desto stärker bist du in Fights."}));
+/* Дозаливка «de» 17.10 (tools/merge-i18n-patch.js): ключи, которых в словаре не было. */
+Object.assign(I18N.de=I18N.de||{},
+({ chSkipToHint:(d,n)=>n+(n===1?' Tag':' Tage')+' bis '+d+' gehen ins beste Training des Tages. Turniere dazwischen werden nicht gespielt', ccTourGo:'Wenn du bereit bist, bringt dich das zum nächsten Turniertag, und die Tage dazwischen gehen von selbst ins Training. Dort drückst du Spielen.', ccTourTabs:'Alles andere (Club, Shop, Medien, Spind) kann warten. Fang jetzt an: tippe unter Heute auf einen Wert, um zu trainieren. Die Tour öffnest du wieder mit „So wird gespielt“ unten.', st_train:'einmal trainieren', stH_train:'Tippe unter Heute auf einen Wert: ein Trainingstag hebt deine Wertung.' }));

@@ -4851,3 +4851,6 @@ Object.assign(I18N.es=I18N.es||{},
 /* Дозаливка «es» 17.10 (tools/merge-i18n-patch.js): ключи, которых в словаре не было. */
 Object.assign(I18N.es=I18N.es||{},
 ({ccPingGain3:(c,ms,t)=>'<b>'+c+': ping '+ms+' ms.</b> '+({"a":"Ping excelente: algo más rápido en las peleas.","b":"Buen ping: pequeña ventaja en las peleas.","c":"Ping medio: ventaja casi nula.","d":"Lejos del servidor: sin ventaja."})[t], ccPingGainNone2:"Cuanto más cerca del servidor, mejor ping y más fuerte en las peleas."}));
+/* Дозаливка «es» 17.10 (tools/merge-i18n-patch.js): ключи, которых в словаре не было. */
+Object.assign(I18N.es=I18N.es||{},
+({ chSkipToHint:(d,n)=>n+(n===1?' día':' días')+' hasta '+d+' van al mejor entrenamiento del día. Los torneos del camino no se juegan', ccTourGo:'Cuando estés listo, esto te lleva al siguiente día de torneo, y los días del camino se van en entrenar solos. Allí pulsas Jugar.', ccTourTabs:'Todo lo demás (club, tienda, medios, taquilla) puede esperar. Empieza ya: toca una estadística en Hoy para entrenar. Esta guía se abre de nuevo con «Cómo jugar» abajo.', st_train:'entrenar una vez', stH_train:'En Hoy, toca una estadística: un día de entrenamiento sube tu valoración.' }));
