@@ -842,6 +842,9 @@ const SECTIONS=[
     mgrRenderHub('squad');
     check('напарник '+lang+': в составе с пометкой клуба', !!document.querySelector('#mgBody .mgs-guest') && document.getElementById('mgBody').textContent.indexOf(mgrOrgOf(g)||mgrT2().free)>=0, !!document.querySelector('#mgBody .mgs-guest')+' | '+(mgrOrgOf(g)||mgrT2().free)+' | '+JSON.stringify(t.guests)+' | '+mgrTeamSize(t));
     check('напарник: менеджер не выбирает и не выгоняет', !document.querySelector('#mgBody .mgs-gpick select') && !document.querySelector('#mgBody .mgs-gx'));
+    // Баг 30.11 (br1tar): своих перевели в другой состав — гости старого состава у клуба не остаются.
+    const tid=t.id; t.cards.slice().forEach(h=>mgrMove(h, '-1'));
+    check('напарник: без своих состав распущен', !MGR.teams.some(x=>x.id===tid) && MGR.teams.every(x=>x.cards.length), JSON.stringify(MGR.teams.map(x=>[x.cards.length, (x.guests||[]).length])));
   `},
   {name:'менеджер по трансферам', code:String.raw`
     MGR_NEW_YEAR=2024; MGR_NEW_REGION='EU'; MGR_NEW_SIDE='real'; MGR_NEW_SORT='stars'; mgrOpenNew(2024); mgrTake(0);

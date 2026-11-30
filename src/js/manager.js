@@ -1220,6 +1220,8 @@ function mgrRenderHub(tab){
 function mgrOpenHub(){
   if(!MGR || !MGR.club){ mgrOpenNew(); return; }
   try{ const own=new Set(mgrOwned().map(hKey)); MGR.teams.forEach(t=>{ if(t.guests) t.guests=t.guests.filter(g=>!own.has(hKey(g))); }); }catch(e){}
+  // Состав без своих игроков распускается: гостей звал наш игрок, без него они не наши (баг 30.11, br1tar).
+  try{ MGR.teams=MGR.teams.filter(t=>t.cards && t.cards.length); }catch(e){}
   try{ mgrGuestAuto(); }catch(e){ console.error('mgrGuestAuto', e); }
   try{ mgrProAmTick(); }catch(e){ console.error('mgrProAmTick', e); }
   const legacy={club:'centre', market:'transfers', train:'club', stats:'tables'};
@@ -2409,7 +2411,7 @@ function mgrAutoFill(size){
   const others=MGR.teams.filter(x=>x!==t && mgrTeamSize(x)<size).flatMap(x=>x.cards);
   const bench=(MGR.bench||[]).concat(others).slice().sort((a,b)=>(ccCardOvr(mgrCard(b))||0)-(ccCardOvr(mgrCard(a))||0));
   if(t){ while(mgrTeamSize(t)<size && bench.length){ const h=bench.shift(); MGR.bench=(MGR.bench||[]).filter(x=>hKey(x)!==hKey(h)); MGR.teams.forEach(x=>{ if(x!==t) x.cards=x.cards.filter(y=>hKey(y)!==hKey(h)); }); t.cards.push(h); mgrToast(mgrT9().autoIn(h)); }
-    MGR.teams=MGR.teams.filter(x=>x.cards.length || (x.guests||[]).length); }
+    MGR.teams=MGR.teams.filter(x=>x.cards.length); }
   else if(bench.length>=size){ const id='t'+(MGR.sid=(MGR.sid||0)+1); const cards=bench.slice(0, size); MGR.bench=MGR.bench.filter(x=>cards.indexOf(x)<0); MGR.teams.push({id, cards}); }
   mgrSave();
   return MGR.teams.some(x=>mgrTeamSize(x)===size);
@@ -2549,7 +2551,7 @@ function mgrLoan(h){
   const fromAcad=mgrInAcad(h), fromBench=(MGR.bench||[]).some(x=>hKey(x)===hKey(h));
   const ti=MGR.teams.findIndex(t=>t.cards.some(x=>hKey(x)===hKey(h)));
   if(!fromAcad && !fromBench && !(ti>0)) return false;
-  if(ti>0){ MGR.teams[ti].cards=MGR.teams[ti].cards.filter(x=>hKey(x)!==hKey(h)); MGR.teams=MGR.teams.filter(t=>t.cards.length || (t.guests||[]).length); }
+  if(ti>0){ MGR.teams[ti].cards=MGR.teams[ti].cards.filter(x=>hKey(x)!==hKey(h)); MGR.teams=MGR.teams.filter(t=>t.cards.length); }
   // Клуб слабее своего (средний рейтинг шестёрки ниже нашего) — там игрок и правда играет.
   const by={}; try{ (ccSceneRoster(MGR.region)||[]).forEach(c=>{ const o=mgrOrgOf(c); if(o && o!==MGR.club.name) (by[o]=by[o]||[]).push(ccCardOvr(c)||0); }); }catch(e){}
   const avgOf=o=>{ const v=by[o].sort((a,b)=>b-a).slice(0, 6); return v.reduce((s,x)=>s+x, 0)/v.length; };
@@ -2790,7 +2792,7 @@ function mgrMove(h, to){
   to=Number(to);
   MGR.teams.forEach(t=>{ t.cards=t.cards.filter(x=>hKey(x)!==hKey(h)); });
   MGR.bench=(MGR.bench||[]).filter(x=>hKey(x)!==hKey(h));
-  MGR.teams=MGR.teams.filter(t=>t.cards.length || (t.guests||[]).length);
+  MGR.teams=MGR.teams.filter(t=>t.cards.length);
   if(to>=0 && MGR.teams[to]) MGR.teams[to].cards.push(h);
   else if(MGR.teams.length<MGR_MAX_TEAMS4) MGR.teams.push({id:'t'+(MGR.sid=(MGR.sid||0)+1)+Date.now().toString(36), cards:[h]});   // «новый состав»
   else MGR.bench.push(h);

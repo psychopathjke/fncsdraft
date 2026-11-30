@@ -988,14 +988,23 @@ function qzRoundMate(){
   }
   return null;
 }
+// Дата карточки как год×100+месяц: «22 июл – 5 авг 2023», «фев 2025», «2026-06-28». Без месяца — январь.
+const QZ_MON=['янв','фев','мар','апр','ма','июн','июл','авг','сен','окт','ноя','дек'];
+function qzWhen(d){
+  const s=String(d||''), y=+(s.match(/20\d\d/)||[])[0]; if(!y) return 0;
+  const iso=s.match(/20\d\d-(\d\d)/); if(iso) return y*100+(+iso[1]);
+  const w=s.toLowerCase().match(/[а-яё]+/); const i=w ? QZ_MON.findIndex(m=>w[0].indexOf(m)===0) : -1;
+  return y*100+(i>=0 ? i+1 : 1);
+}
 // Клубы игрока в порядке первого появления на карточках, с годом. Берутся те, у кого их три и больше.
 function qzClubPool(){
   if(qzClubPool.c) return qzClubPool.c;
   const by=new Map();
-  PLAYERS_BASE.forEach(p=>{ if(!p || !p.handle || !p.org) return; const y=+(String(p.date||'').match(/20\d\d/)||[])[0]; if(!y) return;
-    const k=hKey(p); let m=by.get(k); if(!m) by.set(k, m={}); if(!m[p.org] || y<m[p.org]) m[p.org]=y; });
+  // Нынешний клуб на старой карточке (_orgNow) пропускается: иначе у ajerss выходил Gen.G в 2019-м.
+  PLAYERS_BASE.forEach(p=>{ if(!p || !p.handle || !p.org || p._orgNow) return; const t=qzWhen(p.date); if(!t) return;
+    const k=hKey(p); let m=by.get(k); if(!m) by.set(k, m={}); if(!m[p.org] || t<m[p.org]) m[p.org]=t; });
   return qzClubPool.c=gpPool().map(r=>{ const m=by.get(r.k); if(!m) return null;
-    const chain=Object.keys(m).map(o=>({o, y:m[o]})).sort((a,b)=>a.y-b.y || (a.o<b.o ? -1 : 1));
+    const chain=Object.keys(m).map(o=>({o, t:m[o], y:Math.floor(m[o]/100)})).sort((a,b)=>a.t-b.t || (a.o<b.o ? -1 : 1));
     return chain.length>=3 ? {r, chain} : null; }).filter(Boolean);
 }
 function qzRoundClubs(){

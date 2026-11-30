@@ -69,6 +69,11 @@ window.addEventListener("load", function(){ setTimeout(async function(){
       gmRegToggle('*'); check('регионы: все', gmRegs().length===0 && qzFinals().length>=100);
       ['ru','en','fr','it','pt'].forEach(lg=>['gmRegs','gmRegAll'].forEach(k=>{ if(I18N[lg][k]==null) check(lg+' '+k, false); })); gmHome(); }
     check('клубы: пул', qzClubPool().length>=40, qzClubPool().length);
+    // Жалобы 30.11: нынешний клуб на старой карточке (ajerss в Gen.G в 2019-м), SkyJump в Lyost, порядок внутри года по месяцу.
+    const qc=h=>{ const c=qzClubPool().find(x=>x.r.name.toLowerCase()===h); return c ? c.chain.map(z=>z.o) : []; };
+    check('клубы: ajerss в Gen.G только в конце', qc('ajerss').indexOf('Gen.G Esports')===qc('ajerss').length-1 && qc('ajerss').indexOf('G2 Esports')<qc('ajerss').indexOf('Counter Logic Gaming'), qc('ajerss').join(' > '));
+    check('клубы: SkyJump без Lyost', qc('skyjump').length>0 && qc('skyjump').indexOf('Lyost Esport')<0, qc('skyjump').join(' > '));
+    check('клубы: месяц из даты', qzWhen('22 июл – 5 авг 2023')===202307 && qzWhen('14 мая 2023')===202305 && qzWhen('2026-06-28')===202606 && qzWhen('фев 2025')===202502);
     localStorage.removeItem('fncsdraft_wq_best'); wqOpen();
     check('финал: четыре состава, один чемпион', WQ.round && WQ.round.opts.length===4 && WQ.round.opts.filter(o=>o.win).length===1 && !/[—–]/.test(WQ.round.ev));
     for(let i=0;i<3;i++){ wqPick(WQ.round.opts.findIndex(o=>o.win)); await wait(1400); }
