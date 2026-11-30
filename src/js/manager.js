@@ -5015,7 +5015,8 @@ function mgrCarJoinField(field, opts){
    финалы недели), людей клуба не выдают вовсе. Иначе мир досчитывал за них чужие строки, и такая строка потом
    «проходила» туда, куда состав клуба не проходил. Капы мира без клуба (mgrWorldSim) — как были. */
 function mgrSeatedTaken(){
-  if(!MGR || !MGR.tswap || !CAREER || !CAREER._mgr || !MGR.teams) return [];
+  // Не только в вечер карьеры: в мировых капах и Victory Cup клуба люди клуба тоже не выходят старой парой (два Pixx в одном капе).
+  if(!MGR || !CAREER || !CAREER._mgr || !MGR.teams) return [];
   return MGR.teams.flatMap(mgrTeamPeople).concat(MGR.bench||[]);
 }
 function mgrCarStrip(field){
@@ -5116,6 +5117,7 @@ async function mgrCarNight(ev, teams, you, quiet, fast){
   let lead=null;
   try{ lead=await mgrCarRun(ev, you, quiet, fast); } finally { mgrCarHooks(false); }
   const J=MGR_CAR_JOIN; MGR_CAR_JOIN=null;
+  if(!J) throw RUN_ABANDONED;   // этот вечер уже сменил новый (его состояние забрал он)
   // Ведущий без строки журнала (сессия отборов) — его место из той же общей таблицы.
   if(lead && !(lead.rows||[]).length && J.rec._you){ const y=J.rec._you; lead.rows=[{season:CAREER.career.season, day:ev.day, place:y.place, of:y.of, pts:y.pts, elims:y.elims, wins:y.wins, kind:ev.ck, prize:0, shared:true}]; }
   let parts=[{tm:you, res:lead}], rest=extras;
@@ -5420,11 +5422,19 @@ async function mgrPlayCar(ev){
   // Вопрос «за каким составом смотреть» — и перед «Симулировать» (его слово 8.10); остальные — в том же лобби, в таблице.
   const you=teams.length>1 ? await mgrPickTeam(teams) : teams[0];
   mgrScreenReset();
-  let parts=[];
-  try{ parts=await mgrCarNight(ev, teams, you, !!MGR_SIM_MODE, false); }
+  let parts=[], watch=null;
+  /* Ушёл с экрана, пока вечер ждёт клика (лут руками, высадка): ожидание само не отменится, а состав клуба так и
+     остался бы подменён, и вечер пропал бы из календаря. Обрыв прогона завершает вечер сразу. */
+  const gen0=runGeneration;
+  const left=new Promise((res, rej)=>{ watch=setInterval(()=>{ if(runGeneration!==gen0) rej(RUN_ABANDONED); }, 300); });
+  try{ parts=await Promise.race([mgrCarNight(ev, teams, you, !!MGR_SIM_MODE, false), left]); clearInterval(watch); }
   catch(e){   // тестер 8.10: после вечера — пустая страница. Ошибка вечера не должна оставлять экран без клуба.
-    console.error('mgrPlayCar', e); try{ mgrCarHooks(false); }catch(e2){} MGR_CAR_JOIN=null; try{ mgrTeamOut(); }catch(e2){}
-    MGR.skipped=(MGR.skipped||[]).concat([ev.id+'|'+ev.day]); MGR_CAR_CACHE=null; CAREER_RUN=false; removeSkipButton(); mgrSave(); mgrAfterNight(); return;
+    clearInterval(watch); console.error('mgrPlayCar', e); try{ mgrCarHooks(false); }catch(e2){} MGR_CAR_JOIN=null; try{ mgrTeamOut(); }catch(e2){}
+    // Ушёл с экрана посреди вечера: это не поломка, вечер остаётся в календаре (раньше FNCS вычёркивался навсегда).
+    const left=e===RUN_ABANDONED;
+    if(!left){ try{ ccErrLog('err', 'mgrPlayCar: '+String(e && e.message || e), String(e && e.stack || '').split('\n')[1]||''); }catch(e2){}
+      MGR.skipped=(MGR.skipped||[]).concat([ev.id+'|'+ev.day]); }
+    MGR_CAR_CACHE=null; CAREER_RUN=false; removeSkipButton(); mgrSave(); if(!left) mgrAfterNight(); return;
   }
   removeSkipButton();
   const h=mgrCarHarvest(ev, parts);

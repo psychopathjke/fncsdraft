@@ -655,7 +655,7 @@ function ccAwayRowHTML(day, late, strip){
     const amR=ccAwayMateFor(r, day), amH=amR && amR.rec && amR.rec.card ? ccHandle(amR.rec.card.handle||'') : '';
     const awMate=(typeof ccAwayMateKind==='function' && ccAwayMateKind(r, day) && (!closed || why==='mate') && typeof ccPplOpen==='function')
       ? '<button class="cc-aw-mate" type="button" onclick="ccPplOpen(\'away\',\''+r+'\',\''+day+'\')">'+esc(amH ? T.pplAwayWith(amH) : T.pplAwayPick(regionName(r)))+'</button>' : '';
-    const ic=art ? '<span class="cc-aw-ic"><img src="'+esc(art)+'" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>' : '';
+    const ic=art ? '<span class="cc-aw-ic"><img src="'+esc(art)+'" alt="" loading="lazy" onerror="if(this.parentNode)this.parentNode.remove()"></span>' : '';
     return '<div class="cc-aw-r'+(closed ? ' off' : '')+'">'+ic+'<div class="cc-aw-n"><b>'+esc(regionName(r))+(slot[r] ? ' <span class="cc-aw-t">'+esc(hm(slot[r]))+'</span>' : '')+'</b>'+
       evLine+'<span>'+sub+'</span>'+awMate+'</div>'+
       '<button class="cc-awayb cc-aw-go" type="button"'+(closed ? ' disabled' : '')+' onclick="ccAwayPlay(\''+r+'\',\''+day+'\')">'+esc(st)+'</button></div>';
