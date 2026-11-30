@@ -867,6 +867,8 @@ const CC_STAGE_WEIGHT=[
   [/Week \d+ Finals/i,      0.6],
   [/Last Chance/i,           0.4],
   [/Play-?In/i,              0.5],
+  // Финал FNCS Solo Reload (S43): FNCS, но онлайн и в Reload, между финалом Reload Elite и гранд-финалом Мейджора.
+  [/Solo Reload.*Finals/i,   1.0],
   [/Reload.*Finals/i,        0.6],
   [/Reload.*(Heat|Play-?In)/i, 0.3],
   [/Reload.*Open/i,          0.15]
@@ -1027,7 +1029,7 @@ function ccSeasonOvrCalc(RS){
      чего-то стоить обязан. Читается с карточек, весами из CC_STAGE_WEIGHT. */
   PLAYERS_BASE.forEach(c=>{
     if(ccCardYear(c)!==ccNowYear()) return;
-    if(LEDGER && !/^r[1-4]$/.test(String(c.cardSet||''))) return;
+    if(LEDGER && !/^(r[1-4]|sr43)$/.test(String(c.cardSet||''))) return;
     /* Число этого вечера, а не карточки: attrsFor читает q.rating, а в него
        подмешаны три лучшие карточки человека за все годы. Правка: «не надо прошлые карточки притягивать к рейтингу, только
        2026 год». _eventOvr — то же число до подмеса, см. блок careerOf. */

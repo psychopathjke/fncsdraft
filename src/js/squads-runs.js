@@ -5040,7 +5040,7 @@ function sqPool(){
   if(SQ_POOL) return SQ_POOL;
   const best=new Map();
   PLAYERS.forEach(p=>{
-    if(!p || p.tier!=='cardmode' || !p.handle || (p.cardSet!=='m1' && p.cardSet!=='m2' && p.cardSet!=='s42')) return;
+    if(!p || p.tier!=='cardmode' || !p.handle || (p.cardSet!=='m1' && p.cardSet!=='m2' && p.cardSet!=='s42' && p.cardSet!=='sr43')) return;
     const k=String(p.handle).toLowerCase()+'|'+(p.region||'');
     const b=best.get(k);
     if(!b || (p.rating||0)>(b.rating||0)) best.set(k, p);

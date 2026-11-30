@@ -54991,6 +54991,44 @@ const S42_SORTS={};
   });
 })();
 
+/* Четвёртый сезон 2026-го, S43: FNCS Solo Reload, финалы 21–22 ноября. Свой набор 'sr43', топ-40 финала шести
+   регионов (у OCE в выгрузке финала нет). Очков Epic не отдаёт, только место и призовые: карточка ставится по месту,
+   а рейтинг года смешивает её с прошлым сезоном (S42), как у остальных сезонов 2026-го. */
+/* @@SR43-FROM@@ tools/build-sr43-cards.js */
+const SR43_SOLOS={
+  EU:[["KAAN","de",1,60000],["JAKEBUCA","gb",2,40000],["WHEAT","ru",3,25000],["MATHOR","fr",4,15000],["MALD1S","dk",5,12500],["SKY","dk",6,10000],["WIFI","pl",7,9000],["NOSOYHELLO","es",8,8000],["FRXSTYY","gb",9,6000],["RAX","it",10,5000],["MARIUSCOW","dk",11,4000],["F1N4IK","ua",12,3000],["SCROLL","dk",13,2500],["AZATGO","ru",14,2000],["TURTL3","ro",15,1500],["DARKY","it",16,1250],["FOCUS","il",17,1250],["TWEK","nl",18,1250],["CHAP","ch",19,1250],["AKIIRA","fr",20,1250],["T3ENY","si",21,1000],["COVX","fi",22,1000],["KAMI","pl",23,1000],["ZANGI","it",24,1000],["DEMUŚ","pl",25,1000],["MYDRO","nl",26,750],["DINUŚ","pl",27,750],["WINTHER","dk",28,750],["DANDEPUZO","by",29,750],["SEREN","pl",30,750],["CR1NGE","gb",31,750],["JOSH75","gb",32,750],["VERI","fr",33,750],["GHONZO","no",34,750],["CHARYY","pl",35,750],["MACIAK","pl",36,750],["TYLIO","fr",37,750],["TROOLY","se",38,750],["FITO","rs",39,750],["BIMBO","it",40,750]],
+  NAC:[["SPHINX","us",1,50000],["MUZ","au",2,30000],["POLLO","mx",3,20000],["PETERBOT","us",4,10000],["GOLDEN","us",5,8000],["VICTERV","us",6,6000],["CHRIS","us",7,5000],["ZANDAA","us",8,4000],["KRAEZ","us",9,3000],["CODACK","us",10,2500],["OZONE","us",11,2000],["RITUAL","us",12,1750],["CHANNCE","us",13,1500],["JAUSS","mx",14,1250],["PXMP","us",15,1000],["CURVE","us",16,750],["NOIZ","us",17,750],["RAPID","ca",18,750],["SHADOW1X","us",19,750],["zynip 14","",20,750],["THREATS","cu",21,500],["KHANADA","us",22,500],["DIEGOPLAYZ","us",23,500],["AEIRDFV","us",24,500],["EOMZO","ca",25,500],["KLIXEY","us",26,400],["ELOFNW","us",27,400],["JOSHREYLI","ca",28,400],["VERGO","us",29,400],["EPIKWHALE","us",30,400],["ACORN","ca",31,400],["CHIMP","us",32,400],["TONYFV","us",33,400],["LIGHT","ca",34,400],["DOLZEUR","us",35,400],["LORZIZS","us",36,400],["HCUBE","us",37,400],["MOON","us",38,400],["KALIPER","us",39,400],["KIFFYFV","ca",40,400]],
+  NAW:[["WHIZXIY","us",1,15000],["KRISP","mx",2,10000],["ABDIBASIDYT","so",3,7500],["CHELE","mx",4,5000],["ULTRA","us",5,4000],["pazix 11ǃ","",6,3000],["TUPS","mx",7,2000],["DIG Arsenic","",8,1500],["TIMKO","us",9,1000],["RETRO","ca",10,750],["PHOENIX","us",11,500],["EULOGY","us",12,500],["TRACKTOR","mx",13,500],["IMMP","us",14,500],["FUZZ","us",15,500],["WhitеMаmbaа88","",16,500],["A1ALEX","us",17,500],["ZLINK","mx",18,500],["FLY","us",19,500],["KJCOINS","us",20,500],["MUKUTAF","us",21,300],["VORX","us",22,300],["JEULZZ","us",23,300],["HIGHR","us",24,300],["ZNO","us",25,300],["SALKO","us",26,300],["DEVURY","us",27,300],["Purewyd1x","",28,300],["COMPTON","us",29,300],["Vuncks","",30,300],["BOLTZ","us",31,300],["twtr zturtleaim","",32,300],["EVOLVED","us",33,300],["BLITS","ca",34,300],["LARCCOZ","ua",35,300],["damfvǃ","",36,300],["THORIK","us",37,300],["benson 2tact","",38,300],["DARKY","mx",39,300],["FANTRZZ","",40,300]],
+  BR:[["SEEYUN","br",1,15000],["MACK","br",2,10000],["PIETRIINNN","br",3,7500],["JXNES","br",4,5000],["Felpsz betrayedd","",6,3000],["BARROSO","br",7,2000],["TEUZZ","br",8,1500],["KINGBR","br",9,1000],["CLW","ar",10,750],["SAD1X","br",11,500],["AWT","br",12,500],["ZAIKO","ar",13,500],["SPECTRAL","br",14,500],["MXSTY","br",15,500],["LUCX","br",16,500],["ROYALE7S","br",17,500],["KADUZINRR","br",18,500],["KAYKY","br",19,500],["AZIZIS","br",20,500],["SIRENCE","ar",21,300],["NAHUXWQ","uy",22,300],["BLAZERD","br",23,300],["VADEYY","ar",24,300],["WHITE","br",25,300],["RAFAST","br",26,300],["MVXY","py",27,300],["PUZERA","br",28,300],["RANDU","ar",29,300],["THIAGIN","ar",30,300],["fabin 0","",32,300],["NUTI","br",33,300],["RUSSI","ar",34,300],["GRX","br",35,300],["K1NG","ar",36,300],["DXV1","br",37,300],["LETZ","br",38,300],["NIGHT","br",39,300],["SOFTY","br",40,300]],
+  ASIA:[["REAPER","jp",1,7000],["でーもんくらげǃ","",3,3000],["wsr guppafvǃ 41","",4,2000],["HE-STIN","jp",6,1250],["えいぶか","jp",7,1000],["KAMETIN","jp",9,500],["RAITO","jp",10,400],["SELJUNY","jp",11,300],["YUMA","jp",12,300],["MINIPIYO","jp",13,300],["KUMO","jp",14,300],["TANABATAST","jp",15,300],["LUAR","jp",16,300],["ᏫᏩTrvly Z3r0 ꎇ ꃼ","",17,300],["RIEMU","jp",18,300],["TIWAWA","jp",20,300],["Blue_P おかしバナナ","",22,200],["3PEACE","jp",23,200],["RUCA","jp",24,200],["NALU","jp",25,200],["KAHCY","jp",26,200],["MAGUMUKAKOU","jp",27,200],["FUUKUN","jp",28,200],["RGN ちゅるっぴ 1st","",29,200],["ftw ЯëR","",30,200],["JAGAREET","jp",31,200],["BEAR","jp",32,200],["MORINIRIN","jp",33,200],["XUZVMC","jp",34,200],["CRS 18歳爆運よざくら","",35,200],["MOFU","jp",36,200],["STELLA","jp",38,200],["JOIBOBOBO","jp",39,200],["CHIKARAA","jp",40,200]],
+  ME:[["YASSEN","eg",1,7000],["KALGAMER","sa",2,4000],["HELLON","pk",3,3000],["SAEED","sa",4,2000],["BD","sa",5,1500],["MATRX","om",6,1250],["HENCHMAN","sa",7,1000],["FKS","sa",8,750],["MODA","ca",9,500],["CLEXTER","ae",10,400],["ZENOX","il",11,300],["ATTAR","lb",12,300],["SOULFNBRX","ps",13,300],["RYANBOTFV","kw",14,300],["SAAD","sa",15,300],["MSHARY","kw",16,300],["MELUSI3K","qa",17,300],["slezzybappe","",18,300],["BRONZE","kw",19,300],["Bolt Naif Rǃǃǃ","",20,300],["YOICY","sa",21,200],["MALCSS97","ae",22,200],["fluid fvǃ","",23,200],["hrz radÿ 19ǃ","",24,200],["TIGGZ","il",25,200],["7xdeyyǃ","",26,200],["SOLID","ye",27,200],["CONTROLLER","ae",28,200],["17Q8","kw",29,200],["VOLTIAX","eg",30,200],["YO7MED","sa",31,200],["XA","ae",32,200],["MILO","pk",33,200],["RVX","lv",34,200],["AZ7X","sa",35,200],["K3Q 1X ǃ","",36,200],["MERCY","sa",37,200],["Fzex 76","",38,200],["AMD-65 Djallǃ","",39,200],["MN3T","ae",40,200]]
+};
+/* @@SR43-TILL@@ */
+const SR43_DATE='22 ноя 2026';
+(function(){
+  // Ник из выгрузки Epic написан капсом: берём написание, которое уже есть у карточек 2026-го в этом регионе.
+  const spell=new Map();
+  PLAYERS_BASE.forEach(q=>{ if(q.region && q.handle && /^(m1|m2|s42)$/.test(q.cardSet||'')) spell.set(q.region+'|'+q.handle.toLowerCase(), q.handle); });
+  Object.keys(SR43_SOLOS).forEach(reg=>{
+    const rows=SR43_SOLOS[reg]||[];
+    const top=REGION_TOP[reg]||85, field=Math.max(rows.length, 2);
+    rows.forEach(([nm, code, rank, usd])=>{
+      const handle=spell.get(reg+'|'+String(nm).toLowerCase()) || (nm.charAt(0)+nm.slice(1).toLowerCase());
+      const base=Math.round(clamp(top-(rank-1)/(field-1)*(top-62), 30, 99));
+      pushCard({
+        handle, nat:code ? (CC_RU[code]||null) : null, natSource:'epic',
+        region:reg, event:'FNCS 2026 Solo Reload — Finals ('+T1_REGION_NAME[reg]+')', date:SR43_DATE,
+        placement:rank, note:'', tier:'cardmode', cardSet:'sr43', rarity:rarityForRating(base), rating:base, org:null,
+        real:{rank, pts:0, earnings:usd, stage:'G'},
+        realGf:{rank, pts:0}, gfEvent:'FNCS 2026 Solo Reload — Finals ('+T1_REGION_NAME[reg]+')'
+      });
+      // pushCard режет онлайн-события до 90; у Solos это снимает ledger S42, здесь ledger нет, поэтому место ставит число само.
+      const q=PLAYERS_BASE[PLAYERS_BASE.length-1];
+      if(q && q.cardSet==='sr43' && q.placement===rank){ q.rating=base; q.rarity=rarityForRating(base); q._targetOvr=base; q._eventOvr=base; }
+    });
+  });
+})();
+
 // The circuit ran in seven regions, so a cup is a set of regional cups the way
 // a FNCS Major is: one card pool each, ranked inside its own field. Europe has
 // the whole ladder from the Opens down; the others have what Tracker still
@@ -56085,7 +56123,7 @@ var RATING_FLOOR={};
   // ==== /ORG_NOW_2026 ====
   {
     // Карточки 2026-го: Мейджоры, Solos, а ещё Reload Elite Series (r1–r4), недели дивизиона и Саммит по названию события.
-    const is26=q=>q.cardSet==='m1' || q.cardSet==='m2' || q.cardSet==='s42' || /2026|Reload Elite Series/.test(String(q.event||''));
+    const is26=q=>q.cardSet==='m1' || q.cardSet==='m2' || q.cardSet==='s42' || q.cardSet==='sr43' || /2026|Reload Elite Series/.test(String(q.event||''));
     const regs=new Map(), known=new Map();
     PLAYERS_BASE.forEach(q=>{ if(q.org) known.set(_orgNorm(q.org), q.org); if(!is26(q)) return;
       const n=_orgNorm(q.handle); let s=regs.get(n); if(!s){ s=new Set(); regs.set(n, s); } s.add(q.region||''); });
@@ -66717,13 +66755,13 @@ var RATING_FLOOR={};
     const SET_T={h1:2019.55, h2:2019.56, h3:2019.75, h4:2019.9, i1:2020.3, i2:2020.55, i3:2020.8,
       j1:2021.25, j2:2021.45, j3:2021.65, j4:2021.85, k1:2022.2, k2:2022.45, k3:2022.7,
       e1:2023.25, e2:2023.5, e3:2023.7, f1:2024.2, f2:2024.4, f3:2024.6, t1:2025.15, t2:2025.35, t3:2025.55,
-      m1:2026.2, m2:2026.55, s42:2026.82};
+      m1:2026.2, m2:2026.55, s42:2026.82, sr43:2026.9};
     const yearOfSet=s=>Math.floor(SET_T[s]);
     const isWC=s=>s==='h1' || s==='h2';
     const ledgerSet=s=>/^[tm]\d$/.test(s) || s==='s42';
     /* 2026 по сезонам: S40 (m1), S41 (m2), S42 (s42). Карточка считается по своему сезону, «прошлое» для неё:
        предыдущий сезон того же человека, а у первого сезона года прошлый год, как у остальных лет. */
-    const SEASONS26=['m1','m2','s42'];
+    const SEASONS26=['m1','m2','s42','sr43'];
     const low=h=>String(h||'').toLowerCase().trim();
     const keyOf=q=>(q.region||'')+'|'+low(q.handle);
     const gfMemo=new Map();
@@ -67054,6 +67092,7 @@ function cardSetName(set){
   // 2026 делится на сезоны Fortnite: Major 1 = S40, Major 2 = S41, FNCS Solos = S42.
   return set==='m1' ? 'FNCS Major 1 · S40'
        : set==='s42' ? 'FNCS Solos · S42'
+       : set==='sr43' ? 'FNCS Solo Reload · S43'
        : T_EVENT_NAME[set] ? T_EVENT_NAME[set]
        : 'FNCS Major 2 · S41';
 }
