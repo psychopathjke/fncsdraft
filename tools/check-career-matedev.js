@@ -34,14 +34,14 @@ const BOOT = `
               tokens:[], log:[], news:[], form:0, grind:0},
       dms:[], partners:[mate(theirs)], gear:{own:[], train:0}}; };
     const ovrOf = () => attrsFor(careerPartnerCard()).ovr;
-    // A season of cups, played at the field's own level so the result term is
+    // A season of nights (93-143 by the 30.11 count; growth runs per night, not per cup), played at the field's own level so the result term is
     // neither a gift nor a punishment.
-    const season = (n) => { for (let i = 0; i < (n||17); i++) careerMateGrow(0.5, 0.5); };
+    const season = (n) => { for (let i = 0; i < (n||100); i++) careerMateGrow(0.5, 0.5); };
 
     // ---- a season beside you moves them -----------------------------------
     seed(70, 70);
     const before = ovrOf();
-    season(17);
+    season(100);
     const after = ovrOf();
     out.notes.level = {before: before, after: after, dev: +careerMateDev().toFixed(2),
                        sceneAge: ccSceneAge()};
@@ -54,8 +54,8 @@ const BOOT = `
     // ---- the gap is read from their side ----------------------------------
     // Beside somebody far better they learn faster; beside somebody far worse,
     // slower. Same numbers careerMateFactor already holds, sign reversed.
-    seed(90, 70); season(17); const up = careerMateDev();
-    seed(60, 70); season(17); const down = careerMateDev();
+    seed(90, 70); season(100); const up = careerMateDev();
+    seed(60, 70); season(100); const down = careerMateDev();
     out.notes.gap = {besideBetter: +up.toFixed(2), besideWorse: +down.toFixed(2)};
     check('a partner beside somebody better comes on faster', up > down,
           up + ' vs ' + down);

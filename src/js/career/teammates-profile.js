@@ -3165,7 +3165,7 @@ function careerDayPanelHTML(locked){
      the button reads the attribute now and where the session leaves it, which is
      the same arithmetic the day actually does. */
   const nowOvr = CAREER.player.ovrExact!=null ? CAREER.player.ovrExact : CAREER.player.ovr;
-  const dayMult = ccTrainDayMult()*clamp((careerTrainCap()-nowOvr)/CAREER_TAPER, 0, 1);
+  const dayMult = ccTrainDayMult()*clamp((ccTaperTop()-nowOvr)/CAREER_TAPER, 0, 1);
   const dayCoach = ccCoach();
   const six = CAREER.player.attrs || ccOwnAttrs();
   const actsShown=CC_DAY_ACTS.filter(function(a){ return (a.watch || a.side) ? false : pre ? (ccTrainAct(a) || a.warm) : (!a.warm &&!a.crew && !a.voice && (!a.meta || ccMetaOpen())); });

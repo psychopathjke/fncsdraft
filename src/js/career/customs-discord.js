@@ -880,7 +880,7 @@ function ccWatchBy(p){
   if(!p.k) return 0;
   const pl=CAREER.player, me=pl.attrs || ccOwnAttrs(), a=ccActById('trW'+p.k); if(!a) return 0;
   const now=pl.ovrExact!=null ? pl.ovrExact : pl.ovr, coach=ccCoach();
-  const by=a.gain[p.k]*ccTrainDayMult()*clamp((careerTrainCap()-now)/CAREER_TAPER, 0, 1)*(coach && coach.keys.indexOf(p.k)>=0 ? 1+coach.train : 1)
+  const by=a.gain[p.k]*ccTrainDayMult()*clamp((ccTaperTop()-now)/CAREER_TAPER, 0, 1)*(coach && coach.keys.indexOf(p.k)>=0 ? 1+coach.train : 1)
     *ccRepeatMult(p.k)*careerDiff().age*ccFocusMult(p.k)*p.mult;
   return Math.max(0, Math.min(by, p.cap-(me[p.k]!=null ? me[p.k] : 50)));
 }
@@ -991,7 +991,7 @@ function careerDoAct(id){
   // around you, and the only thing left that makes you better is beating them.
   // Everything above the cap comes from results — careerApplyGrowth, which
   // still reads the top of the scale.
-  const taper = clamp((careerTrainCap()-now)/CAREER_TAPER, 0, 1);
+  const taper = clamp((ccTaperTop()-now)/CAREER_TAPER, 0, 1);
   // What a day is worth never changes: the store is what runs out, not the
   // value of the work. That is the whole point of folding fatigue into it.
   // Тильт режет занятие (ccTiltMult); магазин показывает только снаряжение, поэтому не в careerDayGear.

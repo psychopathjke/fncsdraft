@@ -2891,7 +2891,7 @@ function careerMateGrow(actual, expected){
     const now=(card._ovr!=null ? card._ovr : (attrsFor(card)||{}).ovr);
     if(!(now>0)) return;
     const taper=clamp((CAREER_SCALE_TOP-now)/CAREER_TAPER, 0, 1);
-    const base=careerDevelopNow(ccAgeNow(pr.handle) || ccSceneAge());
+    const base=careerDevelopNow(ccAgeNow(pr.handle) || ccSceneAge())*CC_DEV_PER_NIGHT;
     // The gap read from their side of the seat.
     const gap=mine-now;
     const pull=clamp(1+(gap>0 ? gap*CC_MATE_UP : gap*CC_MATE_DOWN), CC_MATE_MIN, CC_MATE_MAX);
@@ -3739,6 +3739,15 @@ function careerPotential(){ return CAREER_SCALE_TOP; }
    the day store paces a career, not the ladder. */
 const CC_TRAIN_OVER=4;
 function careerTrainCap(){ return CAREER_SCALE_TOP; }
+/* Торможение у верха — по числу на карточке. На карточке к рейтингу прибавлен возраст (_ageEdge, до +4 у подростка),
+   и при торможении от внутреннего числа подросток видел 99 при внутренних 95, когда рост ещё почти не тормозил. */
+function ccTaperTop(){
+  const pl=CAREER && CAREER.player, built=!!pl && pl.source!=='card' && !pl.handle;
+  return CAREER_SCALE_TOP-((built && !ccEdgeOff(pl)) ? Math.max(0, ccAgeEdge(ccPlayerAge())) : 0);
+}
+/* Возрастная половина роста настроена на кап-сессию (40 за год, см. CAREER_GROWTH_MAX), а начисляется за каждый
+   сыгранный вечер: 93–143 за сезон (замер 30.11), втрое больше задуманного, +13–16 за год от одного возраста. */
+const CC_DEV_PER_NIGHT=0.33;
 /* Fatigue is gone: it was a second bar that cut a day's value by a percentage
    nobody could see, and it is folded into energy — one store, spent by days
    and refilled by nights and rest. See careerEnergy. */
@@ -4237,13 +4246,13 @@ function careerApplyGrowth(place, total, you, field){
   try{ ccStaffAfterNight(place, total); }catch(e){ console.error('staff dm', e); }
   try{ ccTechSceneAfterNight(total); }catch(e){}
   const before = pl.ovrExact!=null ? pl.ovrExact : pl.ovr;
-  const taper = clamp((careerPotential()-before)/CAREER_TAPER, 0, 1);
+  const taper = clamp((ccTaperTop()-before)/CAREER_TAPER, 0, 1);
   // Who you play with is who you learn from. A partner above you drags you up
   // and one below you does not, which is the one thing a duo decides that the
   // rating did not carry: the seat was worth half of every result and nothing
   // at all of the growth. Half a point of partner is a point of learning, and
   // the pull is capped both ways so a duo cannot replace playing well.
-  const develop = careerMyDevelopNow(ccPlayerAge())*(careerMyDevelopNow(ccPlayerAge())>0 ? taper : 1)
+  const develop = careerMyDevelopNow(ccPlayerAge())*CC_DEV_PER_NIGHT*(careerMyDevelopNow(ccPlayerAge())>0 ? taper : 1)
                   * careerMateFactor(before);
   /* Difficulty scales the whole arithmetic, not just the gains. If it sits only on careerDevelopNow and training while
      this line (what a result is worth) stays full strength, on Legend a good day gives 0.1 and a bad night a whole
