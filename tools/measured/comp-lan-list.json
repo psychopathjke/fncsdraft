@@ -214,5 +214,14 @@
   "place": "Brazil",
   "usd": 20000,
   "tier": "B"
+ },
+ {
+  "name": "Lacy x Clix $25,000 Duo Pro-Am",
+  "page": "Lacy x Clix/Duo Pro-Am/2026/1",
+  "day": "2026-12-03",
+  "end": "2026-12-03",
+  "place": "North America",
+  "usd": 25000,
+  "tier": "B"
  }
 ]
