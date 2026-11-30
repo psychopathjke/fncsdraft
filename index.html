@@ -87839,9 +87839,14 @@ var RATING_FLOOR={};
        целиком: «skyǃ» с NAW не Sky. */
     const ORG_FIX_2026={
       out:{'Gentle Mates':['IDrop','Kurama','MariusCOW','Merstach','Queasy'], 'Team HavoK':['ghost'], 'All Gamers':['Sky','Scroll'],
-           'Gen.G Esports':['Kraez','Kirillian'], 'Dignitas':['Reet']},
+           'Gen.G Esports':['Kraez','Kirillian'], 'Dignitas':['Reet'],
+           'Lyost Esport':['kiduoo'], 'Monto Esports':['Gold'], 'FOKUS CLAN':['rezon ay','REZON']},
       in:{'Gentle Mates':['Rax','Pollo','Sky','Scroll'], 'Team HavoK':['IDrop'], 'XP42':['EpikWhale'], 'Aurora Gaming':['t3eny'],
-          'XSET':['Curve','Reet','MrSavage'], '7VEN CLUB':['Kirillian'], 'Elite Esports':['PXMP'], 'Dignitas':['Ark','VicterV','Khanada']}
+          'XSET':['Curve','Reet','MrSavage'], '7VEN CLUB':['Kirillian'], 'Elite Esports':['PXMP'], 'Dignitas':['Ark','VicterV','Khanada'],
+          'R8 Esports':['Gold','Poyo Speedsaw281','palochka','levakh'],
+          '220W Esports':['Maloyache','HEROR3H','Aurora Heror3h','AUR heror3h 89ǃ','NeFrizi','Ve1ryy','helgizikk'],
+          'Monto Esports':['SaNyaGoD','chepast1k'], 'FOKUS CLAN':['Fastroki','Juu'], 'Solary':['morlezǃ','Zangi','xzeevit'],
+          'FataL':['Chuckxz','CHUCKXZ0','Cheetiin','ghxsty'], 'OneProdige':['Wheat','Lericx','Peakz','glubfnbr']}
     };
     const lc=s=>String(s||'').toLowerCase().trim();
     Object.keys(ORG_FIX_2026.out).forEach(club=>{ const hs=new Set(ORG_FIX_2026.out[club].map(lc));
@@ -124913,7 +124918,7 @@ const CC_SAVE_TRIM=[
 /* Метка этой сборки. Ставится tools/stamp-build.js, сверяется
    tools/check-mp-build.js. Лобби не пускает клиента с чужой меткой: локстеп
    держится на том, что обе стороны считают ОДНИМ И ТЕМ ЖЕ кодом. */
-const CC_BUILD='386204b9';
+const CC_BUILD='bc28ae1d';
 /* `region` — командный, и это не мелочь.
 
    Регион живёт в CAREER.player, то есть личный, а читает его пул, из которого
@@ -182393,15 +182398,70 @@ function mgrCreatorPull(c){ return Math.max(0, Math.min(1, Math.log10(Math.max(1
 function mgrCreatorFee(c){ return Math.round(1500*Math.pow(1.12, mgrCreatorRating(c)-50)/100)*100; }
 function mgrCreatorIncome(c){ const rep=MGR.club.rep!=null ? MGR.club.rep : 50; return Math.round(mgrCreatorFee(c)*(0.55+0.6*rep/100)/100)*100; }   // мерч и спонсоры: окупается с репутации 75, ниже — вложение в охват
 function mgrCreatorNet(){ return (MGR.creators||[]).reduce((s,n)=>{ const c=mgrCreatorList().find(x=>x.name===n); return c ? s+mgrCreatorIncome(c)-mgrCreatorFee(c) : s; }, 0); }
+/* Рынок креаторов: крупные каналы стоят по контракту в клубах региона, их выкупают из трансферного бюджета;
+   до 50K фолловеров все свободны. Клубы раз в месяц подписывают свободных, отпускают своих и шлют предложения
+   за наших. Владелец лениво кладётся в MGR.crOwn ('' = свободен), дальше живёт там. */
+const MGR_CR_BUYOUT_M=6, MGR_CR_BID_P=0.1, MGR_CR_SIGN_P=0.04, MGR_CR_FREE_P=0.03;
+let MGR_CR_CLUBS=null;
+function mgrCrClubs(){
+  const key=mgrDataYear()+'|'+MGR.region+'|'+MGR.club.name;
+  if(MGR_CR_CLUBS && MGR_CR_CLUBS.key===key) return MGR_CR_CLUBS.list;
+  let list=[]; try{ list=mgrClubsFor(mgrDataYear(), MGR.region).filter(c=>!c.small && c.name!==MGR.club.name).sort((a,b)=>(b.avg||0)-(a.avg||0)).slice(0, 14).map(c=>c.name); }catch(e){}
+  MGR_CR_CLUBS={key, list}; return list;
+}
+function mgrCrOwner(c){
+  MGR.crOwn=MGR.crOwn||{};
+  if((MGR.creators||[]).indexOf(c.name)>=0) return MGR.club.name;
+  if(MGR.crOwn[c.name]!=null) return MGR.crOwn[c.name];
+  const r=mgrCreatorRating(c), clubs=mgrCrClubs(), h=ccHashStr('crown|'+c.name+'|'+MGR.club.name);
+  const own=r>=60 && clubs.length && (h%100)<Math.round((r-55)*2.5) ? clubs[(h>>>7)%clubs.length] : '';
+  MGR.crOwn[c.name]=own; return own;
+}
+function mgrCreatorBuyout(c){ const o=mgrCrOwner(c); return o && o!==MGR.club.name ? Math.round(mgrCreatorFee(c)*MGR_CR_BUYOUT_M/1000)*1000 : 0; }
 function mgrCreatorSign(name){
   MGR.creators=MGR.creators||[];
   const c=mgrCreatorList().find(x=>x.name===name);
   if(!c || MGR.creators.indexOf(name)>=0 || MGR.creators.length>=MGR_CREATOR_MAX) return false;
   if((MGR.club.rep!=null ? MGR.club.rep : 50)<mgrCreatorPull(c)*60){ mgrToast(mgrT9().crNo(name)); return false; }
+  const bo=mgrCreatorBuyout(c), from=mgrCrOwner(c);
+  if(bo && bo>(MGR.club.transfer!=null ? MGR.club.transfer : MGR.club.cash)){ mgrToast(mgrCrT().noMoney(mgrMoney(bo))); return false; }
+  if(bo){ MGR.club.cash-=bo; if(MGR.club.transfer!=null) MGR.club.transfer=Math.max(0, MGR.club.transfer-bo);
+    mgrToast(mgrCrT().bought(name, from, mgrMoney(bo))); }
+  MGR.crOwn=MGR.crOwn||{}; MGR.crOwn[name]=MGR.club.name;
+  MGR.crBids=(MGR.crBids||[]).filter(b=>b.name!==name);
   MGR.creators.push(name); if(typeof mgrFeedPost==='function') mgrFeedPost('creator', {h:name}); mgrSave(); return true;
 }
-function mgrCreatorDrop(name){ MGR.creators=(MGR.creators||[]).filter(n=>n!==name); mgrSave(); }
+function mgrCreatorDrop(name){ MGR.creators=(MGR.creators||[]).filter(n=>n!==name); MGR.crOwn=MGR.crOwn||{}; MGR.crOwn[name]='';
+  MGR.crBids=(MGR.crBids||[]).filter(b=>b.name!==name); mgrSave(); }
+function mgrCreatorBidAnswer(i, yes){
+  const b=(MGR.crBids||[])[i]; if(!b) return;
+  MGR.crBids.splice(i, 1);
+  if(yes && (MGR.creators||[]).indexOf(b.name)>=0){
+    MGR.creators=MGR.creators.filter(n=>n!==b.name); MGR.crOwn[b.name]=b.club;
+    MGR.club.cash+=b.fee; mgrTransferAdd(b.fee); mgrToast(mgrCrT().sold(b.name, b.club, mgrMoney(b.fee)));
+  }
+  mgrSave();
+}
+function mgrCreatorsMarketMonth(monthKey){
+  const rnd=careerRng(ccHashStr('crmkt|'+MGR.club.name+'|'+monthKey)), clubs=mgrCrClubs(), mine=MGR.creators||[];
+  if(!clubs.length) return;
+  MGR.crBids=(MGR.crBids||[]).filter(b=>b.month===monthKey);   // предложение живёт месяц
+  mgrCreatorList().forEach(c=>{
+    if(mine.indexOf(c.name)>=0){
+      if(mgrCreatorRating(c)>=60 && MGR.crBids.length<3 && rnd()<MGR_CR_BID_P){
+        const fee=Math.round(mgrCreatorFee(c)*MGR_CR_BUYOUT_M*(0.8+rnd()*0.5)/1000)*1000;
+        MGR.crBids.push({name:c.name, club:clubs[Math.floor(rnd()*clubs.length)], fee, month:monthKey});
+      }
+      return;
+    }
+    if(mgrCreatorRating(c)<60) return;
+    const o=mgrCrOwner(c);
+    if(!o && rnd()<MGR_CR_SIGN_P) MGR.crOwn[c.name]=clubs[Math.floor(rnd()*clubs.length)];
+    else if(o && rnd()<MGR_CR_FREE_P) MGR.crOwn[c.name]='';
+  });
+}
 function mgrCreatorsMonth(monthKey){
+  try{ mgrCreatorsMarketMonth(monthKey); }catch(e){ console.error('mgrCreatorsMarketMonth', e); }
   if(!(MGR.creators||[]).length) return;
   MGR.club.cash+=mgrCreatorNet();
   const r0=MGR.club.rep!=null ? MGR.club.rep : 50;
@@ -182422,15 +182482,41 @@ function mgrCreatorsHTML(){
     else cards.push('<div class="cc-staff-card cc-staff-empty mgx-card" onclick="mgrCreatorPickOpen()"><span class="cc-staff-plus">＋</span><em class="cc-staff-role">'+esc(T9.creators)+'</em><span class="cc-staff-hire">'+esc(T9.crSign)+'</span><small class="cc-staff-until">'+list.length+'</small></div>');
   }
   return '<section class="cc-staff-wrap"><h3 class="cc-sect-h">'+esc(T9.creators)+' · '+mine.length+'/'+MGR_CREATOR_MAX+' · '+esc(T9.crNet)+' '+(mgrCreatorNet()>=0 ? '+' : '')+mgrMoney(mgrCreatorNet())+' '+esc(mgrT().month)+'</h3>'+
-    '<div class="cc-staff mgx-cards">'+cards.join('')+'</div></section>';
+    '<div class="cc-staff mgx-cards">'+cards.join('')+'</div></section>'+mgrCreatorBidsHTML();
 }
+function mgrCreatorBidsHTML(){
+  const TC=mgrCrT(), bids=MGR.crBids||[];
+  if(!bids.length) return '';
+  return '<div class="ch-tile mgx"><h4>'+esc(TC.bids)+'</h4><div class="mgf-people">'+bids.map((b,i)=>
+    '<div class="mgf-person"><span><b>'+esc(b.name)+'</b><small>'+esc(TC.bidT(b.club, mgrMoney(b.fee)))+'</small></span>'+
+    '<button class="hg-go" onclick="mgrCreatorBidAnswer('+i+', true);mgrRenderHub()">'+esc(TC.sell)+'</button>'+
+    '<button class="hg-go mgs-bad" onclick="mgrCreatorBidAnswer('+i+', false);mgrRenderHub()">'+esc(TC.no)+'</button></div>').join('')+'</div></div>';
+}
+const MGR_CR_T={
+  ru:{free:'свободный агент', buyout:'выкуп', buy:'Выкупить', noMoney:m=>'Выкуп '+m+': не хватает трансферного бюджета', bought:(n,c,m)=>n+' выкуплен у '+c+' за '+m,
+    sold:(n,c,m)=>n+' ушёл в '+c+' за '+m, bids:'Предложения за креаторов', bidT:(c,m)=>c+' предлагает '+m, sell:'Продать', no:'Отказать'},
+  en:{free:'free agent', buyout:'buyout', buy:'Buy out', noMoney:m=>'Buyout '+m+': not enough transfer budget', bought:(n,c,m)=>n+' bought from '+c+' for '+m,
+    sold:(n,c,m)=>n+' left for '+c+' for '+m, bids:'Offers for your creators', bidT:(c,m)=>c+' offers '+m, sell:'Sell', no:'Decline'},
+  fr:{free:'agent libre', buyout:'rachat', buy:'Racheter', noMoney:m=>'Rachat '+m+' : budget transferts insuffisant', bought:(n,c,m)=>n+' racheté à '+c+' pour '+m,
+    sold:(n,c,m)=>n+' part chez '+c+' pour '+m, bids:'Offres pour vos créateurs', bidT:(c,m)=>c+' propose '+m, sell:'Vendre', no:'Refuser'},
+  it:{free:'svincolato', buyout:'riscatto', buy:'Riscatta', noMoney:m=>'Riscatto '+m+': budget trasferimenti insufficiente', bought:(n,c,m)=>n+' riscattato da '+c+' per '+m,
+    sold:(n,c,m)=>n+' passa a '+c+' per '+m, bids:'Offerte per i tuoi creator', bidT:(c,m)=>c+' offre '+m, sell:'Vendi', no:'Rifiuta'},
+  pt:{free:'agente livre', buyout:'multa', buy:'Comprar', noMoney:m=>'Multa '+m+': orçamento de transferências insuficiente', bought:(n,c,m)=>n+' comprado do '+c+' por '+m,
+    sold:(n,c,m)=>n+' foi para '+c+' por '+m, bids:'Ofertas pelos seus criadores', bidT:(c,m)=>c+' oferece '+m, sell:'Vender', no:'Recusar'},
+  de:{free:'vereinslos', buyout:'Ablöse', buy:'Herauskaufen', noMoney:m=>'Ablöse '+m+': Transferbudget reicht nicht', bought:(n,c,m)=>n+' von '+c+' für '+m+' geholt',
+    sold:(n,c,m)=>n+' wechselt für '+m+' zu '+c, bids:'Angebote für deine Creator', bidT:(c,m)=>c+' bietet '+m, sell:'Verkaufen', no:'Ablehnen'},
+  es:{free:'agente libre', buyout:'cláusula', buy:'Fichar', noMoney:m=>'Cláusula '+m+': no alcanza el presupuesto de fichajes', bought:(n,c,m)=>n+' fichado de '+c+' por '+m,
+    sold:(n,c,m)=>n+' se va a '+c+' por '+m, bids:'Ofertas por tus creadores', bidT:(c,m)=>c+' ofrece '+m, sell:'Vender', no:'Rechazar'}
+};
+function mgrCrT(){ return MGR_CR_T[(typeof LANG!=='undefined' && MGR_CR_T[LANG]) ? LANG : 'en']; }
 function mgrCreatorPickOpen(){
-  const T9=mgrT9(), mine=MGR.creators||[];
+  const T9=mgrT9(), TC=mgrCrT(), mine=MGR.creators||[];
   const rows=mgrCreatorList().filter(c=>mine.indexOf(c.name)<0).sort((a,b)=>mgrCreatorRating(b)-mgrCreatorRating(a) || b.followers-a.followers).map(c=>{ const nq=esc(c.name.replace(/'/g, ''));
     return '<div class="mgf-person">'+(c.ava ? '<img src="'+esc(c.ava)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : '<img alt="">')+
       '<span><b>'+esc(c.name)+' '+ccStaffBadge(mgrCreatorRating(c)).replace('cc-staff-rt', 'cc-staff-rt mgf-rt')+'</b><small>twitch.tv/'+esc(c.login)+' · '+ccFollowers(c.followers)+'</small>'+
-      '<small>'+esc(T9.crFee)+' '+mgrMoney(mgrCreatorFee(c))+' · '+esc(T9.crInc)+' '+mgrMoney(mgrCreatorIncome(c))+'</small></span>'+
-      '<button class="hg-go" onclick="if(mgrCreatorSign(\''+nq+'\')){ mgrSheetClose(); } mgrRenderHub()">'+esc(T9.crSign)+'</button></div>'; }).join('');
+      '<small>'+esc(T9.crFee)+' '+mgrMoney(mgrCreatorFee(c))+' · '+esc(T9.crInc)+' '+mgrMoney(mgrCreatorIncome(c))+'</small>'+
+      '<small>'+(mgrCrOwner(c) ? esc(mgrCrOwner(c))+' · '+esc(TC.buyout)+' '+mgrMoney(mgrCreatorBuyout(c)) : esc(TC.free))+'</small></span>'+
+      '<button class="hg-go" onclick="if(mgrCreatorSign(\''+nq+'\')){ mgrSheetClose(); } mgrRenderHub()">'+esc(mgrCreatorBuyout(c) ? TC.buy : T9.crSign)+'</button></div>'; }).join('');
   const el=document.getElementById('mgSheet');
   el.innerHTML='<div class="ch-tile mgs-in mgs-wide"><h4>'+esc(T9.creators)+'</h4><button class="mgs-x" onclick="mgrSheetClose()">✕</button><div class="mgf-people">'+rows+'</div></div>';
   el.hidden=false;

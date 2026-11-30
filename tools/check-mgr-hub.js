@@ -623,6 +623,16 @@ const SECTIONS=[
     check('криэйторы '+lang+': подвкладка квадратиками', !B.querySelector('.cc-ffo-err') && !bad(B.innerHTML) && B.querySelectorAll('.mgx-card').length===MGR_CREATOR_MAX && B.querySelectorAll('.mgx-card.cc-staff-empty').length===MGR_CREATOR_MAX-1);
     mgrCreatorPickOpen(); check('криэйторы: окно выбора', document.querySelectorAll('#mgSheet .mgf-person').length>=20); mgrSheetClose();
     mgrCreatorDrop(small.name); check('криэйторы: расторгнут', !(MGR.creators||[]).length);
+    // Рынок креаторов: мелкие свободны, часть крупных в клубах; выкуп из трансферного бюджета, без денег отказ.
+    const owned=list.filter(c=>mgrCrOwner(c));
+    check('рынок креаторов: мелкий свободен, часть крупных в клубах', !mgrCrOwner(small) && owned.length>0 && owned.length<list.length, owned.length+'/'+list.length);
+    const ob=owned.sort((a,b)=>a.followers-b.followers)[0], bo=mgrCreatorBuyout(ob);
+    MGR.club.rep=100; MGR.club.transfer=bo-1;
+    check('рынок креаторов: без бюджета не выкупить', bo>0 && mgrCreatorSign(ob.name)===false);
+    MGR.club.transfer=bo+5000; const cashB=MGR.club.cash;
+    check('рынок креаторов: выкуп списан', mgrCreatorSign(ob.name)===true && MGR.club.transfer===5000 && MGR.club.cash===cashB-bo && mgrCrOwner(ob)===MGR.club.name);
+    MGR.crBids=[{name:ob.name, club:'TestClub', fee:12345, month:'x'}]; mgrCreatorBidAnswer(0, true);
+    check('рынок креаторов: продажа', !(MGR.creators||[]).length && MGR.crOwn[ob.name]==='TestClub' && MGR.club.transfer===5000+12345);
     MGR_SUB.club='train';
   `},
   {name:'лента', code:String.raw`

@@ -56109,9 +56109,14 @@ var RATING_FLOOR={};
        целиком: «skyǃ» с NAW не Sky. */
     const ORG_FIX_2026={
       out:{'Gentle Mates':['IDrop','Kurama','MariusCOW','Merstach','Queasy'], 'Team HavoK':['ghost'], 'All Gamers':['Sky','Scroll'],
-           'Gen.G Esports':['Kraez','Kirillian'], 'Dignitas':['Reet']},
+           'Gen.G Esports':['Kraez','Kirillian'], 'Dignitas':['Reet'],
+           'Lyost Esport':['kiduoo'], 'Monto Esports':['Gold'], 'FOKUS CLAN':['rezon ay','REZON']},
       in:{'Gentle Mates':['Rax','Pollo','Sky','Scroll'], 'Team HavoK':['IDrop'], 'XP42':['EpikWhale'], 'Aurora Gaming':['t3eny'],
-          'XSET':['Curve','Reet','MrSavage'], '7VEN CLUB':['Kirillian'], 'Elite Esports':['PXMP'], 'Dignitas':['Ark','VicterV','Khanada']}
+          'XSET':['Curve','Reet','MrSavage'], '7VEN CLUB':['Kirillian'], 'Elite Esports':['PXMP'], 'Dignitas':['Ark','VicterV','Khanada'],
+          'R8 Esports':['Gold','Poyo Speedsaw281','palochka','levakh'],
+          '220W Esports':['Maloyache','HEROR3H','Aurora Heror3h','AUR heror3h 89ǃ','NeFrizi','Ve1ryy','helgizikk'],
+          'Monto Esports':['SaNyaGoD','chepast1k'], 'FOKUS CLAN':['Fastroki','Juu'], 'Solary':['morlezǃ','Zangi','xzeevit'],
+          'FataL':['Chuckxz','CHUCKXZ0','Cheetiin','ghxsty'], 'OneProdige':['Wheat','Lericx','Peakz','glubfnbr']}
     };
     const lc=s=>String(s||'').toLowerCase().trim();
     Object.keys(ORG_FIX_2026.out).forEach(club=>{ const hs=new Set(ORG_FIX_2026.out[club].map(lc));
