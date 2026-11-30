@@ -1534,6 +1534,8 @@ function svOnShow(id){
 
 /* ЧТО НОВОГО. Список правится вместе с выкладкой: верхняя запись самая свежая. */
 const SV_LOG=[
+  {id:'3011b', d:'30.11', ru:['Квиз клубов: клубы по годам без нынешнего клуба на старых карточках', 'Кто выиграл финал: итоги FNCS Solos в ASIA, ME и OCE по финальным очкам', 'Менеджер: состав без своих игроков распускается', 'Новый креатор: Kdog'],
+    en:['Club quiz: clubs by year without the current club on old cards', 'Who won the final: FNCS Solos results in ASIA, ME and OCE by final points', 'Manager: a squad with none of your players is dissolved', 'New creator: Kdog']},
   {id:'3011', d:'30.11', ru:['Клубы 2026: карточки года в клубах после летних и осенних переходов', 'Карьера: рост по возрасту спокойнее, у верха рейтинга торможение', '«До турнира» тренирует по дороге, буткемп даёт форму на большом событии',
       'Экономика: отмена своего турнира забирает охват, продление контракта в пределах дивизиона', 'Менеджер: рынок креаторов, выкуп у клубов и предложения за твоих'],
     en:['2026 clubs: cards of the year wear the club after the summer and autumn moves', 'Career: age growth is calmer, slowdown near the top rating', 'To the tournament trains on the way, a bootcamp gives form at a big event',
@@ -1566,7 +1568,7 @@ const SV_LOG=[
   {id:'3010', d:'30.10', ru:['Вкладка «Профиль» со статистикой карьер и ачивками', 'Свой турнир: дата, режим, фонд и приглашённые'], en:['A Profile tab with career stats and achievements', 'Your own tournament: date, mode, prize pool and invites']}
 ];
 const SV_NEWS_KEY='fncsdraft_news_seen';
-const SV_REV='30.11e';   // метка выкладки: меняется, когда файл надо отдать под новым адресом
+const SV_REV='30.11g';   // метка выкладки: меняется, когда файл надо отдать под новым адресом
 function svNewsUnseen(){ try{ return localStorage.getItem(SV_NEWS_KEY)!==SV_LOG[0].id; }catch(e){ return false; } }
 function svModal(html, cls){
   svModalClose();
