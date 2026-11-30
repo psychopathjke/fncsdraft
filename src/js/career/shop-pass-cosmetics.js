@@ -1431,7 +1431,8 @@ function ccShopEffect(it){
   return (it.reach ? L().ccShopReach+' +'+Math.round(it.reach*100)+'%'
         : it.conf ? L().ccShopConf+' +'+it.conf
         : it.cap ? L().ccShopCap+' +'+it.cap
-                 : L().ccShopTrain+' +'+Math.round(it.train*100)+'%')+
+        : it.id==='camp' ? L().ccShopCampFx(CC_CAMP_FORM)
+                 : L().ccShopTrain+' +'+Math.round((it.train||0)*100)+'%')+
     (it.skill ? Object.keys(it.skill).map(k=>' · +'+it.skill[k]+' '+(L()[ATTR_LABEL[k]]||k.toUpperCase())).join('') : '')+
     (it.days ? ' · '+L().ccShopMonth : '');
 }
@@ -1974,3 +1975,9 @@ function ccAskGo(yes){
   if(yes){ if(typeof go==='function') go(); }
   else if(typeof no==='function') no();
 }
+// Буткемп с 30.11 не ускоряет тренировки (раньше +45%): только форма на большом событии (careerCampBonus).
+Object.assign(I18N.en, {ccShopCampFx:n=>'+'+n+' form at a Major or a big final'});
+Object.assign(I18N.ru, {ccShopCampFx:n=>'+'+n+' к форме на Мейджоре или большом финале'});
+if(I18N.fr) I18N.fr.ccShopCampFx=n=>'+'+n+' de forme sur un Major ou une grande finale';
+if(I18N.it) I18N.it.ccShopCampFx=n=>'+'+n+' di forma a un Major o a una grande finale';
+if(I18N.pt) I18N.pt.ccShopCampFx=n=>'+'+n+' de forma num Major ou numa grande final';

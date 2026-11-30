@@ -1378,7 +1378,7 @@ const CC_SHOP=[
   {id:'chairhm',  cost:2000,  cap:20, img:'chair-embody.webp',slot:'chair', rank:5, tier:'f'},
   // The desk that stands and the rooms that are not products.
   {id:'desk',     cost:700,   cap:8,  img:'desk.jpg'},
-  {id:'camp',     cost:1000,  train:0.45, img:'camp.jpg', wide:true, days:30},
+  {id:'camp',     cost:1000,  img:'camp.jpg', wide:true, days:30},   // тренировки не ускоряет: +1 формы на большом событии (careerCampBonus)
   {id:'fitness',  cost:2000,  cap:15, img:'gym.jpg', wide:true},
   // The stream corner — audience, from a webcam to a cinema camera.
   {id:'streamcam', cost:70,   reach:0.35, img:'stream-c920.jpg',     slot:'stream', rank:1, tier:'b'},
@@ -1643,7 +1643,7 @@ function ccStayOf(id){
   return (s && careerToday()<=s.until) ? s : null;
 }
 function ccStayTrain(){
-  return CC_SHOP.reduce((s,it)=>s+(it.days && ccStayOf(it.id) ? it.train : 0), 0);
+  return CC_SHOP.reduce((s,it)=>s+(it.days && ccStayOf(it.id) ? (it.train||0) : 0), 0);
 }
 /* Bootcamp: a stay still running on the day of a Major, Global Championship, Reload final or the
    Paris Championship gives +1 form for that event (once per event, marked on the stay).
@@ -1808,7 +1808,7 @@ function careerShopPeekHTML(){
   const shot=it.img ? '<img class="cc-peek-img'+(it.wide?' cc-peek-img-wide':'')+
     '" src="'+CC_DEVICE_DIR+it.img+'" alt="" loading="lazy" onerror="this.remove()">' : '';
   const gain=it.cap ? L().ccShopCap+' +'+it.cap
-                    : L().ccShopTrain+' +'+Math.round((it.train||0)*100)+'%';
+                    : it.train ? L().ccShopTrain+' +'+Math.round(it.train*100)+'%' : '';
   return '<button class="ch-tile cc-peek" onclick="careerTab(\'shop\')">'+
     '<span class="cc-peek-tag">'+L().ccShopNew+'</span>'+
     shot+

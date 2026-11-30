@@ -66,15 +66,16 @@ const BOOT = `
     // With the stay running and a coach hired it is the +135% the growth
     // calibration was measured against.
     out.notes.peak = Math.round((careerDayGear() - 1) * 100) + '%';
-    check('the desk plus a running bootcamp is +100%',
-          Math.abs(careerDayGear() - 2.00) < 1e-9, String(careerDayGear()));
+    // 30.11: буткемп тренировки не ускоряет (только форма на большом событии), бокс плюс буткемп = тот же +55%.
+    check('the desk plus a running bootcamp is still +55%',
+          Math.abs(careerDayGear() - 1.55) < 1e-9, String(careerDayGear()));
 
     // ---- the bootcamp is a month, not a purchase -------------------------
     fresh(20000);
     check('booking a stay costs its fee', careerBuy('camp') === true &&
           CAREER.career.balance === 19000, String(CAREER.career.balance));
     check('and it is not on the desk', !careerOwns('camp'));
-    check('while it runs it pays', Math.abs(careerDayGear() - 1.45) < 1e-9,
+    check('while it runs it is a stay, not a training boost (30.11)', !!ccStayOf('camp') && Math.abs(careerDayGear() - 1.00) < 1e-9,
           String(careerDayGear()));
     check('booking it twice is refused', careerBuy('camp') === false);
     // A month later it is over, and it can be booked again.

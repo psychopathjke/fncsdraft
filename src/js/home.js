@@ -1518,7 +1518,8 @@ function svCareerTick(){
   if(CAREER.org && CAREER.org.name) svEv('club_1');
 }
 function svOnShow(id){
-  if(id==='screen-career-create'){ svEv('create_open'); try{ svQuickDraw(); }catch(e){} }
+  // Быстрый старт снят 30.11 по его слову: игрок создаётся только полным экраном.
+  if(id==='screen-career-create') svEv('create_open');
   if(id==='screen-results') svEv('results_open');
 }
 
@@ -1611,37 +1612,6 @@ function svFootDraw(){
     '<button type="button" class="sv-link sv-bug" onclick="svBugOpen()">'+esc(svBtnText(1))+'</button>';
 }
 
-/* БЫСТРЫЙ СТАРТ. Для того, кто не знает сцену: ник и одна кнопка, страна по языку браузера, остальное по умолчанию. */
-function svQuickDraw(){
-  /* Над сеткой годов, а не под ней: на телефоне восемь плиток годов уводили быстрый старт за первый экран,
-     и кнопка «Начать» была на 3 300 px вниз страницы. */
-  const tabs=document.querySelector('#screen-career-create .cc-year-panel') || document.querySelector('#screen-career-create .cc-tabs'); if(!tabs) return;
-  let box=document.getElementById('svQuick');
-  if(!box){ box=document.createElement('div'); box.id='svQuick'; box.className='sv-quick'; tabs.parentNode.insertBefore(box, tabs); }
-  const T=svT();
-  box.innerHTML='<div class="sv-q-main"><b>'+esc(T.qsH)+'</b><small>'+esc(T.qsSub)+'</small></div>'+
-    '<div class="sv-q-row"><input id="svQuickNick" class="sv-inp" maxlength="16" placeholder="'+esc(T.qsPh)+'" aria-label="'+esc(T.qsPh)+'" onkeydown="if(event.key===\'Enter\') svQuickGo()">'+
-    '<button type="button" class="hero-btn hero-btn-go" onclick="svQuickGo()">'+esc(T.qsGo)+'</button></div>'+
-    '<details class="sv-gloss"><summary>'+esc(T.qsWords)+'</summary><dl>'+T.qsGloss.map(g=>'<dt>'+esc(g[0])+'</dt><dd>'+esc(g[1])+'</dd>').join('')+'</dl></details>';
-}
-function svQuickGo(){
-  const inp=document.getElementById('svQuickNick'), nick=String((inp && inp.value)||'').replace(/[<>]/g, '').trim();
-  if(!nick){ if(inp) inp.focus(); return; }
-  const st=()=>document.getElementById('ccStart');
-  try{ ccSetMode('rookie'); }catch(e){}
-  const n=document.getElementById('ccNick'); if(n){ n.value=nick; try{ ccSync(); }catch(e){} }
-  if(st() && st().disabled){
-    // Страна по языку браузера и регион, где у неё лучший пинг; не нашлась: Европа, Германия.
-    const cc=String((navigator.language||'').split('-')[1]||'').toLowerCase();
-    let best=null;
-    if(/^[a-z]{2}$/.test(cc)) ['EU', 'NAC', 'NAW', 'BR', 'ASIA', 'ME', 'OCE'].forEach(r=>{ let ms=null; try{ ms=ccPingOf(cc, r); }catch(e){} if(ms!=null && (!best || ms<best.ms)) best={r:r, ms:ms}; });
-    try{ if(best){ if(CC.region!==best.r) ccPickRegion(best.r); ccPickCountry(cc); } }catch(e){}
-    if(st() && st().disabled){ try{ if(CC.region!=='EU') ccPickRegion('EU'); ccPickCountry('de'); }catch(e){} }
-    try{ if(typeof ccMapClose==='function') ccMapClose(); }catch(e){}
-  }
-  if(st() && !st().disabled){ svEv('quick_start'); st().click(); }
-}
-
 // Подключение: показ экранов, хаб карьеры, подвал.
 (function(){
   try{
@@ -1650,7 +1620,7 @@ function svQuickGo(){
   const wrap=()=>{ try{ if(typeof show==='function' && !show._sv){ const was=show; show=function(id){ const r=was.apply(this, arguments); try{ svOnShow(id); svFootDraw(); }catch(e){} return r; }; show._sv=1; } }catch(e){}
     [['dailyStart', 'daily_play'], ['gdNote', 'minigame'], ['mgrStart', 'mgr_start'], ['homeOpenDraft', 'draft_open']].forEach(x=>{ try{ const f=window[x[0]]; if(typeof f==='function' && !f._sv){ const g=function(){ try{ svEv(x[1]); }catch(e){} return f.apply(this, arguments); }; g._sv=1; window[x[0]]=g; } }catch(e){} }); };
   // Смена языка: кнопки и блок быстрого старта перерисовываются сразу и ещё раз, когда догрузится словарь.
-  const lang=()=>{ try{ const f=window.setLang; if(typeof f==='function' && !f._sv){ const g=function(){ const r=f.apply(this, arguments); const again=()=>{ try{ svFootDraw(); if(document.getElementById('svQuick')) svQuickDraw(); }catch(e){} }; again(); setTimeout(again, 600); return r; }; g._sv=1; window.setLang=g; } }catch(e){} };
+  const lang=()=>{ try{ const f=window.setLang; if(typeof f==='function' && !f._sv){ const g=function(){ const r=f.apply(this, arguments); const again=()=>{ try{ svFootDraw(); }catch(e){} }; again(); setTimeout(again, 600); return r; }; g._sv=1; window.setLang=g; } }catch(e){} };
   const start=()=>{ wrap(); lang(); try{ svFootDraw(); }catch(e){} svEv('visit'); };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', start); else setTimeout(start, 0);
 })();

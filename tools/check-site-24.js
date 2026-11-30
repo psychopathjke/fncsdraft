@@ -57,18 +57,12 @@ try{
       check('игроку сказано спасибо', (document.getElementById('svBugMsg')||{}).textContent===svT().bugOk);
       svModalClose(); r(); }, 200));
   });
-  step('быстрый старт', ()=>{
+  // 30.11: быстрый старт снят по его слову, на экране создания его быть не должно.
+  step('быстрого старта нет', ()=>{
     localStorage.removeItem('fncsdraft_career'); CAREER=null;
     show('screen-career-create');
-    check('блок быстрого старта на экране создания', !!document.getElementById('svQuick') && !!document.getElementById('svQuickNick') && document.querySelectorAll('#svQuick dt').length===5);
+    check('блока быстрого старта нет', !document.getElementById('svQuick') && typeof svQuickGo==='undefined');
     check('открытие создания посчитано', !!JSON.parse(localStorage.getItem('fncsdraft_ev')||'{}').create_open);
-    svQuickGo(); check('без ника не стартует', !CAREER);
-    document.getElementById('svQuickNick').value='QuickProbe'; svQuickGo();
-    check('карьера создана одним нажатием', !!CAREER && CAREER.player && CAREER.player.nick==='QuickProbe' && document.querySelector('.screen.active').id==='screen-career-hub', CAREER ? CAREER.player.nick+' '+document.querySelector('.screen.active').id : 'нет карьеры');
-    if(CAREER){ check('новичок из пятого дивизиона, страна стоит в своём регионе', CAREER.career.division===5 && !!CAREER.player.country && ccPingOf(CAREER.player.country, CAREER.player.region)!=null, CAREER.career.division+' '+CAREER.player.country);
-      const ev=JSON.parse(localStorage.getItem('fncsdraft_ev')||'{}');
-      check('хаб и быстрый старт посчитаны', !!ev.career_hub && !!ev.quick_start, JSON.stringify(ev)); }
-    out.notes.country=CAREER ? CAREER.player.country : null;
   });
   __wait=bugDone;
 }catch(e){ out.fails.push(String(e.stack||e)); }
