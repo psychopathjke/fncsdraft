@@ -541,6 +541,18 @@ function mgrBuildTeams(handles){
     mates.forEach(c=>{ const m=pool.find(x=>hKey(x)===hKey(c)); if(m && !used.has(hKey(m)) && team.length<size){ team.push(m); used.add(hKey(m)); } });
     MGR.teams.push({id:'t'+(MGR.teams.length+1), cards:team});
   });
+  /* Неполные составы сливаются: у клуба после осенних переходов люди без настоящей пары (Gentle Mates 30.11:
+     Sky&Scroll и шесть одиночек) стояли составами из одного. Сильнейшие одиночки вместе, по порядку силы. */
+  const full=MGR.teams.filter(t=>t.cards.length>=size), loose=MGR.teams.filter(t=>t.cards.length<size).flatMap(t=>t.cards);
+  if(loose.length){
+    MGR.teams=full;
+    for(let i=0; i<loose.length; i+=size){
+      const part=loose.slice(i, i+size);
+      if(MGR.teams.length>=MGR_MAX_TEAMS4 || (part.length<size && MGR.teams.length)){ part.forEach(h=>used.delete(hKey(h))); continue; }
+      MGR.teams.push({id:'', cards:part});
+    }
+    MGR.teams.forEach((t, i)=>{ t.id='t'+(i+1); });
+  }
   MGR.bench=pool.filter(h=>!used.has(hKey(h)));
   try{ mgrGuestAuto(); }catch(e){}
 }

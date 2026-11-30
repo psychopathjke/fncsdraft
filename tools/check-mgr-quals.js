@@ -21,7 +21,9 @@ try{
   ['fncsdraft_manager','fncsdraft_manager_active'].forEach(k=>localStorage.removeItem(k));
   LANG='ru';
   MGR_NEW_YEAR=2026; MGR_NEW_REGION='EU'; MGR_NEW_SIDE='real'; mgrOpenNew(2026);
-  mgrTake(0); MGR.view='result'; out.notes.club=MGR.club.name;
+  // Клуб с несколькими составами (Team HavoK): сторож двигает людей между составами. С 30.11 первой в списке стала Gentle Mates.
+  { const i=MGR_NEW_LIST.findIndex(c=>c.name==='Team HavoK'); mgrTake(i>=0 ? i : 0); }
+  MGR.view='result'; out.notes.club=MGR.club.name;
   const H=x=>hKey((x && x.handle) || x);
   const keyOf=sq=>(sq||[]).map(H).sort().join('|');
   const clubSet=()=>new Set(MGR.teams.flatMap(t=>t.cards).concat(MGR.bench||[]).map(H));
