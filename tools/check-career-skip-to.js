@@ -80,8 +80,10 @@ const BOOT = `
     out.steps.push('hub: the button asks «'+text+'» and «no» leaves the day where it was');
 
     // ---- пропуск ставит календарь на цель, журнал не растёт -----------------
-    const logWas=(CAREER.career.log||[]).length;
+    const logWas=(CAREER.career.log||[]).length, trWas=CAREER.career.trainN||0;
     careerSkipTo(t.day);
+    // 30.11: дни по дороге уходят на лучшую тренировку, как в перемотке (careerFfSpendDay).
+    if(n>1 && !((CAREER.career.trainN||0)>trWas)) fail('the skip passed '+n+' days without a single training');
     if(careerToday()!==t.day) fail('after the skip the day is '+careerToday()+', not '+t.day);
     if((CAREER.career.log||[]).length!==logWas)
       fail('the skip played tournaments on the way: log grew by '+((CAREER.career.log||[]).length-logWas));

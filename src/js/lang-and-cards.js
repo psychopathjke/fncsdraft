@@ -501,45 +501,45 @@ Object.assign(I18N.en, {lfPlanH:'Week plan', lfPlanOff:p=>'optional: a focus (+'
   ccTourDay:'Today. Tap a stat to train it, or pick scrims, a stream or rest below. Each costs energy. "More" has Creative maps and a part-time job.',
   ccDayMore:'More', ccDayDid:'Today:', ccActGrpMaps:'Creative maps',
   ccTourSeason:'Your season on the real FNCS calendar. Highlighted days are tournaments. "A week" and "A month" play the days for you.',
-  ccTourGo:'When you are ready, this takes you to the next tournament day. There you press Play.',
+  ccTourGo:'When you are ready, this takes you to the next tournament day, and the days on the way go to training by themselves. There you press Play.',
   ccTourMate:'This is a duos season, so you need a partner to enter team tournaments. Find one here.',
-  ccTourTabs:'Everything else (club, shop, media, locker) can wait. Open this tour again any time with "How to play" at the bottom.'});
+  ccTourTabs:'Everything else (club, shop, media, locker) can wait. Start now: tap a stat under Today to train. This tour opens again with "How to play" at the bottom.'});
 Object.assign(I18N.ru, {lfPlanH:'План недели', lfPlanOff:p=>'по желанию: фокус (+'+p+'% к одному параметру) и цель', ccTourBtn:'Как играть', ccTourNext:'Дальше', ccTourDone:'Понятно', ccTourSkip:'Пропустить',
   ccTourOvr:'Твой рейтинг. Вся карьера про то, чтобы его поднять: тренироваться каждый день и хорошо играть турниры.',
   ccTourEnergy:'Энергия. Тренировки и всё остальное за день тратят её. Новый день её возвращает.',
   ccTourDay:'Сегодня. Нажми на параметр, чтобы его потренировать, или выбери ниже скримы, стрим, отдых. Всё тратит энергию. В «Ещё» карты Creative и подработка.',
   ccDayMore:'Ещё', ccDayDid:'Сегодня:', ccActGrpMaps:'Карты Creative',
   ccTourSeason:'Твой сезон по настоящему календарю FNCS. Выделенные дни это турниры. «Неделю» и «Месяц» проигрывают дни за тебя.',
-  ccTourGo:'Когда будешь готов, эта кнопка перенесёт к ближайшему дню турнира. Там жмёшь «Играть».',
+  ccTourGo:'Когда будешь готов, эта кнопка перенесёт к ближайшему дню турнира, а дни по дороге сами уйдут на тренировку. Там жмёшь «Играть».',
   ccTourMate:'Сезон дуо: на командные турниры нужен напарник. Найди его здесь.',
-  ccTourTabs:'Всё остальное (клуб, магазин, медиа, шкафчик) может подождать. Открыть этот тур снова можно кнопкой «Как играть» внизу.'});
+  ccTourTabs:'Всё остальное (клуб, магазин, медиа, шкафчик) может подождать. Начни сейчас: нажми параметр в «Сегодня», чтобы потренироваться. Тур открывается снова кнопкой «Как играть» внизу.'});
 Object.assign(I18N.fr, {lfPlanH:'Plan de la semaine', lfPlanOff:p=>'facultatif : un focus (+'+p+' % sur une stat) et un objectif', ccTourBtn:'Comment jouer', ccTourNext:'Suivant', ccTourDone:'Compris', ccTourSkip:'Passer',
   ccTourOvr:'Ta note. Une carrière, c’est la faire monter : t’entraîner chaque jour et bien jouer les tournois.',
   ccTourEnergy:'L’énergie. L’entraînement et tout ce que tu fais dans la journée en coûtent. Un nouveau jour la rend.',
   ccTourDay:'Aujourd’hui. Touche une stat pour l’entraîner, ou choisis plus bas scrims, stream ou repos. Tout coûte de l’énergie. « Plus » contient les cartes Creative et le petit boulot.',
   ccDayMore:'Plus', ccDayDid:'Aujourd’hui :', ccActGrpMaps:'Cartes Creative',
   ccTourSeason:'Ta saison sur le vrai calendrier FNCS. Les jours mis en avant sont des tournois. « Une semaine » et « Un mois » jouent les jours pour toi.',
-  ccTourGo:'Quand tu es prêt, ce bouton t’emmène au prochain jour de tournoi. Là, tu appuies sur Jouer.',
+  ccTourGo:'Quand tu es prêt, ce bouton t’emmène au prochain jour de tournoi, et les jours en chemin servent à l’entraînement tout seuls. Là, tu appuies sur Jouer.',
   ccTourMate:'Saison en duo : il te faut un partenaire pour les tournois en équipe. Trouve-le ici.',
-  ccTourTabs:'Tout le reste (club, boutique, médias, casier) peut attendre. Relance ce tour quand tu veux avec « Comment jouer » en bas.'});
+  ccTourTabs:'Tout le reste (club, boutique, médias, casier) peut attendre. Commence maintenant : touche une stat sous Aujourd’hui pour t’entraîner. Relance ce tour avec « Comment jouer » en bas.'});
 Object.assign(I18N.it, {lfPlanH:'Piano della settimana', lfPlanOff:p=>'facoltativo: un focus (+'+p+'% a una statistica) e un obiettivo', ccTourBtn:'Come si gioca', ccTourNext:'Avanti', ccTourDone:'Capito', ccTourSkip:'Salta',
   ccTourOvr:'Il tuo rating. Una carriera serve a farlo salire: allenati ogni giorno e gioca bene i tornei.',
   ccTourEnergy:'Energia. Allenamenti e tutto ciò che fai in un giorno la consumano. Un nuovo giorno la restituisce.',
   ccTourDay:'Oggi. Tocca una statistica per allenarla, oppure scegli sotto scrim, stream o riposo. Tutto costa energia. In «Altro» ci sono le mappe Creative e il lavoretto.',
   ccDayMore:'Altro', ccDayDid:'Oggi:', ccActGrpMaps:'Mappe Creative',
   ccTourSeason:'La tua stagione sul vero calendario FNCS. I giorni evidenziati sono tornei. «A week» e «A month» giocano i giorni per te.',
-  ccTourGo:'Quando sei pronto, questo pulsante ti porta al prossimo giorno di torneo. Lì premi Gioca.',
+  ccTourGo:'Quando sei pronto, questo pulsante ti porta al prossimo giorno di torneo, e i giorni nel mezzo vanno in allenamento da soli. Lì premi Gioca.',
   ccTourMate:'Stagione in duo: per i tornei a squadre serve un compagno. Trovalo qui.',
-  ccTourTabs:'Tutto il resto (club, negozio, media, armadietto) può aspettare. Riapri questo tour quando vuoi con «Come si gioca» in basso.'});
+  ccTourTabs:'Tutto il resto (club, negozio, media, armadietto) può aspettare. Inizia ora: tocca una statistica sotto Oggi per allenarti. Riapri questo tour con «Come si gioca» in basso.'});
 Object.assign(I18N.pt, {lfPlanH:'Plano da semana', lfPlanOff:p=>'opcional: um foco (+'+p+'% em um atributo) e uma meta', ccTourBtn:'Como jogar', ccTourNext:'Próximo', ccTourDone:'Entendi', ccTourSkip:'Pular',
   ccTourOvr:'Seu rating. A carreira é sobre subir ele: treinar todo dia e jogar bem os torneios.',
   ccTourEnergy:'Energia. Treinos e tudo que você faz no dia gastam energia. Um novo dia devolve.',
   ccTourDay:'Hoje. Toque em um atributo para treinar, ou escolha abaixo scrims, live ou descanso. Tudo gasta energia. Em "Mais" ficam os mapas Creative e o trabalho.',
   ccDayMore:'Mais', ccDayDid:'Hoje:', ccActGrpMaps:'Mapas Creative',
   ccTourSeason:'Sua temporada no calendário real da FNCS. Os dias destacados são torneios. "A week" e "A month" jogam os dias por você.',
-  ccTourGo:'Quando estiver pronto, este botão leva ao próximo dia de torneio. Lá você aperta Jogar.',
+  ccTourGo:'Quando estiver pronto, este botão leva ao próximo dia de torneio, e os dias no caminho viram treino sozinhos. Lá você aperta Jogar.',
   ccTourMate:'Temporada de duos: você precisa de uma dupla para torneios em equipe. Encontre aqui.',
-  ccTourTabs:'Todo o resto (clube, loja, mídia, armário) pode esperar. Abra este tour de novo quando quiser em "Como jogar" lá embaixo.'});
+  ccTourTabs:'Todo o resto (clube, loja, mídia, armário) pode esperar. Comece agora: toque num atributo em Hoje para treinar. Abra este tour de novo em "Como jogar" lá embaixo.'});
 /* Слухи, опросы, ветки (16.10, careerRumorTick / careerPollTick / ccPostComments). */
 Object.assign(I18N.en, {
   ccPostRumorPair:(a,b,v)=>['sources: @'+a+' and @'+b+' have been scrimming together 👀 duo next season?','hearing @'+a+' x @'+b+' is a thing for next season. thoughts?','👀 @'+a+' and @'+b+' in the same customs again. something is cooking'][v%3],

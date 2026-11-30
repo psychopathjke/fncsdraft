@@ -714,7 +714,7 @@ chSoonHint:'Мейджоры в карьере ещё не подключены 
 ccVicNoInvite:'Турнир по приглашениям — тебя не позвали: нужен выше Power Ranking.',
 chSkip:'Пропустить день',
 chSkipAsk:'Пропустить день? Календарь назад не отматывается.',
-chSkipTo:'До турнира', chSkipToHint:(d,n)=>'Пропустить '+n+' '+ruPlural(n,'день','дня','дней')+' до '+d+' — турниры по дороге не играются',
+chSkipTo:'До турнира', chSkipToHint:(d,n)=>n+' '+ruPlural(n,'день','дня','дней')+' до '+d+' уйдут на лучшую тренировку дня, турниры по дороге не играются',
 ccFmtSeatLeft:(w,n)=>'Это состав на '+w+' — пара года остаётся как есть. Свободных мест: '+n+'.', chSkipEv:'Не играть', chSkipEvAsk:w=>'Не играть «'+w+'»? Турнир пройдёт без тебя, день закончится — назад календарь не листается.', chSkipToAsk:(d,n,w)=>'Пропустить '+n+' '+ruPlural(n,'день','дня','дней')+' до '+d+' ('+w+')? Турниры по дороге не сыграются, календарь назад не отматывается.',
 calSkipGo:'Пропустить до этого дня', calSkipHint:'Дни пройдут, турниры по дороге не сыграются',
 ccLadderEvent:'Игрок лестницы (сгенерирован, не участник FNCS)',
@@ -2843,7 +2843,7 @@ chSoonHint:'Majors are not wired into a career yet — that is the next step.',
 ccVicNoInvite:'Invite-only event — you were not invited: your Power Ranking is too low.',
 chSkip:'Skip the day',
 chSkipAsk:'Skip the day? The calendar does not go back.',
-chSkipTo:'To the tournament', chSkipToHint:(d,n)=>'Skip '+n+' day'+(n===1?'':'s')+' to '+d+' — tournaments on the way are not played',
+chSkipTo:'To the tournament', chSkipToHint:(d,n)=>n+' day'+(n===1?'':'s')+' to '+d+' go to the best training of the day. Tournaments on the way are not played',
 ccFmtSeatLeft:(w,n)=>'This is your '+w+' roster — your season partner stays. Seats left: '+n+'.', chSkipEv:'Sit this one out', chSkipEvAsk:w=>'Sit out '+w+'? It will be played without you and the day ends — the calendar does not go back.', chSkipToAsk:(d,n,w)=>'Skip '+n+' day'+(n===1?'':'s')+' to '+d+' ('+w+')? Tournaments on the way will not be played, and the calendar does not go back.',
 calSkipGo:'Skip to this day', calSkipHint:'The days pass; tournaments on the way are not played',
 ccLadderEvent:'Ladder player (generated, not an FNCS competitor)',
@@ -6317,7 +6317,7 @@ chSoonHint:'Les Majors ne sont pas encore branchés sur la carrière — c’est
 ccVicNoInvite:'Tournoi sur invitation — tu n’as pas été invité : Power Ranking trop bas.',
 chSkip:'Passer la journée',
 chSkipAsk:'Passer la journée ? Le calendrier ne revient pas en arrière.',
-chSkipTo:'Jusqu’au tournoi', chSkipToHint:(d,n)=>'Passer '+n+' jour'+(n>1?'s':'')+' jusqu’au '+d+' — les tournois en chemin ne sont pas joués',
+chSkipTo:'Jusqu’au tournoi', chSkipToHint:(d,n)=>n+' jour'+(n>1?'s':'')+' jusqu’au '+d+' passent en meilleur entraînement du jour. Les tournois en chemin ne sont pas joués',
 ccFmtSeatLeft:(w,n)=>'C’est ton effectif '+w+' — ton duo de la saison ne change pas. Places libres : '+n+'.', chSkipEv:'Ne pas jouer', chSkipEvAsk:w=>'Ne pas jouer '+w+' ? Le tournoi se jouera sans toi et la journée se termine — le calendrier ne revient pas en arrière.', chSkipToAsk:(d,n,w)=>'Passer '+n+' jour'+(n>1?'s':'')+' jusqu’au '+d+' ('+w+') ? Les tournois en chemin ne seront pas joués, le calendrier ne revient pas en arrière.',
 calSkipGo:'Passer jusqu’à ce jour', calSkipHint:'Les jours passent, les tournois en chemin ne sont pas joués',
 calGoHere:'Jouer jusqu’à ce jour',
@@ -7972,7 +7972,7 @@ chSoonHint:"I Major non sono ancora collegati alla carriera — è il prossimo p
 ccVicNoInvite:'Torneo su invito — non sei stato invitato: Power Ranking troppo basso.',
 chSkip:"Salta il giorno",
 chSkipAsk:"Saltare il giorno? Il calendario non torna indietro.",
-chSkipTo:"Fino al torneo", chSkipToHint:(d,n)=>'Salta '+n+' giorn'+(n===1?'o':'i')+' fino al '+d+' — i tornei lungo la strada non si giocano',
+chSkipTo:"Fino al torneo", chSkipToHint:(d,n)=>n+' giorn'+(n===1?'o':'i')+' fino al '+d+' vanno nel miglior allenamento del giorno. I tornei lungo la strada non si giocano',
 ccFmtSeatLeft:(w,n)=>'È la tua formazione '+w+' — il compagno della stagione resta. Posti liberi: '+n+'.', chSkipEv:'Non giocare', chSkipEvAsk:w=>'Non giocare '+w+'? Il torneo si giocherà senza di te e la giornata finisce — il calendario non torna indietro.', chSkipToAsk:(d,n,w)=>'Saltare '+n+' giorn'+(n===1?'o':'i')+' fino al '+d+' ('+w+')? I tornei lungo la strada non verranno giocati, il calendario non torna indietro.',
 calSkipGo:"Salta fino a questo giorno", calSkipHint:"I giorni passano, i tornei lungo la strada non si giocano",
 evEvent:"Evento",
@@ -10527,7 +10527,7 @@ chSoonHint:"Os Majors ainda não estão ligados à carreira — é o próximo pa
 ccVicNoInvite:'Torneio por convite — você não foi convidado: Power Ranking baixo demais.',
 chSkip:"Pular o dia",
 chSkipAsk:"Pular o dia? O calendário não volta atrás.",
-chSkipTo:"Até o torneio", chSkipToHint:(d,n)=>'Pular '+n+' dia'+(n===1?'':'s')+' até '+d+' — os torneios no caminho não são jogados',
+chSkipTo:"Até o torneio", chSkipToHint:(d,n)=>n+' dia'+(n===1?'':'s')+' até '+d+' vão para o melhor treino do dia. Os torneios no caminho não são jogados',
 ccFmtSeatLeft:(w,n)=>'É a sua formação de '+w+' — a dupla da temporada continua. Vagas: '+n+'.', chSkipEv:'Não jogar', chSkipEvAsk:w=>'Não jogar '+w+'? O torneio será jogado sem você e o dia acaba — o calendário não volta atrás.', chSkipToAsk:(d,n,w)=>'Pular '+n+' dia'+(n===1?'':'s')+' até '+d+' ('+w+')? Os torneios no caminho não serão jogados, o calendário não volta atrás.',
 calSkipGo:"Pular até este dia", calSkipHint:"Os dias passam, os torneios no caminho não são jogados",
 evEvent:"Evento",
@@ -14115,4 +14115,13 @@ Object.assign(I18N.it=I18N.it||{},
 /* Дозаливка «pt» 17.10 (tools/merge-i18n-patch.js): ключи, которых в словаре не было. */
 Object.assign(I18N.pt=I18N.pt||{},
 ({ccPingGain3:(c,ms,t)=>'<b>'+c+': ping '+ms+' ms.</b> '+({"a":"Ping ótimo: um pouco mais rápido nas lutas.","b":"Ping bom: pequena vantagem nas lutas.","c":"Ping médio: vantagem quase nenhuma.","d":"Longe do servidor: sem vantagem."})[t], ccPingGainNone2:"Quanto mais perto do servidor, melhor o ping e mais forte você fica nas lutas."}));
-let CC_I18N_V={de:'c2642b8a', es:'415d4ba8'};   // ==== CC_I18N_V (tools/build-i18n.js) ====
+/* Дозаливка «fr» 17.10 (tools/merge-i18n-patch.js): ключи, которых в словаре не было. */
+Object.assign(I18N.fr=I18N.fr||{},
+({ st_train:'t’entraîner une fois', stH_train:'Sous Aujourd’hui, touche une stat : un jour d’entraînement monte ta note.' }));
+/* Дозаливка «it» 17.10 (tools/merge-i18n-patch.js): ключи, которых в словаре не было. */
+Object.assign(I18N.it=I18N.it||{},
+({ st_train:'allenarti una volta', stH_train:'Sotto Oggi, tocca una statistica: un giorno di allenamento alza la tua valutazione.' }));
+/* Дозаливка «pt» 17.10 (tools/merge-i18n-patch.js): ключи, которых в словаре не было. */
+Object.assign(I18N.pt=I18N.pt||{},
+({ st_train:'treinar uma vez', stH_train:'Em Hoje, toque num atributo: um dia de treino sobe sua avaliação.' }));
+let CC_I18N_V={de:'42cf3c12', es:'c99a476b'};   // ==== CC_I18N_V (tools/build-i18n.js) ====

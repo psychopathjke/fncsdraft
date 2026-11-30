@@ -7125,6 +7125,8 @@ Object.assign(I18N.en, {dlLbl:'Contract type', dl_std:'Standard', dl_safe:'Guara
    отрисовке хаба вне вечера. Числа наград и штрафов подобраны, не замерены. */
 const CC_STEP_REP=1;
 const CC_STEPS=[
+  // Первым — тренировка: тур кончается словами «нажми параметр в Сегодня», шаг продолжает ту же мысль.
+  {id:'train', ok:cr=>(cr.trainN||0)>0},
   {id:'cup',  ok:(cr, log)=>log.length>0},
   {id:'kill', ok:(cr, log)=>log.some(r=>r && r.elims>0)},
   {id:'mate', ok:()=>careerMateRecords().length>0},
@@ -7309,7 +7311,7 @@ Object.assign(I18N.ru, {
   ffHaltBig:n=>'Сегодня '+n+'. Такой вечер перемотка сама не играет: сыграй его или нажми перемотку ещё раз.',
   ffHaltMate:n=>n+' недоволен. Поговори с ним или ищи замену.',
   stCap:'Первые шаги', stNext:'Дальше', stRew:n=>'Награда: +'+n+' к репутации.', stNews:t=>'Первые шаги: '+t,
-  st_cup:'сыграть первый турнир', st_kill:'сделать первый килл в турнире', st_mate:'найти напарника', st_home:'поставить свою точку на карте',
+  st_train:'потренироваться', stH_train:'В «Сегодня» нажми параметр: день тренировки поднимает рейтинг.', st_cup:'сыграть первый турнир', st_kill:'сделать первый килл в турнире', st_mate:'найти напарника', st_home:'поставить свою точку на карте',
   st_half:'финишировать в верхней половине', st_q25:'войти в лучшую четверть турнира', st_div:'подняться на дивизион выше',
   st_cash:'заработать первые призовые', st_q10:'войти в лучшие 10% турнира', st_club:'подписать контракт с клубом',
   stH_cup:'Ближайший турнир в календаре.', stH_kill:'В драку чаще ведёт стиль W-key.', stH_mate:'Центр, «Найти напарника».', stH_home:'Вкладка «Карьера», «Своя точка».',
@@ -7339,7 +7341,7 @@ Object.assign(I18N.en, {
   ffHaltBig:n=>'Today is '+n+'. Fast-forward does not play a night like this by itself: play it or press fast-forward again.',
   ffHaltMate:n=>n+' is unhappy. Talk to them or look for a replacement.',
   stCap:'First steps', stNext:'Next', stRew:n=>'Reward: +'+n+' reputation.', stNews:t=>'First steps: '+t,
-  st_cup:'play your first tournament', st_kill:'get your first tournament kill', st_mate:'find a teammate', st_home:'set your own drop spot',
+  st_train:'train once', stH_train:'Under Today, tap a stat: a day of training raises your rating.', st_cup:'play your first tournament', st_kill:'get your first tournament kill', st_mate:'find a teammate', st_home:'set your own drop spot',
   st_half:'finish in the top half', st_q25:'finish in the top quarter', st_div:'move up a division',
   st_cash:'earn your first prize money', st_q10:'finish in the top 10%', st_club:'sign with a club',
   stH_cup:'The next tournament is in the calendar.', stH_kill:'The W-key style takes more fights.', stH_mate:'Centre, "Find a teammate".', stH_home:'Career tab, "Your spot".',

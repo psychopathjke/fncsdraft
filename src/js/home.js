@@ -1487,13 +1487,21 @@ function svWeek(){
   const w=Math.ceil(((t-new Date(Date.UTC(t.getUTCFullYear(), 0, 1)))/86400000+1)/7);
   return t.getUTCFullYear()+'-W'+(w<10 ? '0' : '')+w;
 }
+/* Новичок: на первом шаге в браузере нет ни одного ключа сайта (ни сейва, ни настроек). Его шаги уходят второй
+   строкой с приставкой n_, иначе воронка мешала новых со старыми: у старых «вечер 1» и «сезон 3» есть, а «создание»
+   не открывается никогда (с сейвом кнопка ведёт в хаб). */
+function svFresh(){
+  try{ for(let i=0; i<localStorage.length; i++){ const k=localStorage.key(i)||''; if(k!==SV_EV_KEY && /^(fncsdraft|fd_)/.test(k)) return false; } return true; }
+  catch(e){ return false; }
+}
 function svEv(name){
   try{
     if(!/^[a-z0-9_]{2,24}$/.test(name)) return false;
-    let seen={}; try{ seen=JSON.parse(localStorage.getItem(SV_EV_KEY)||'{}')||{}; }catch(e){ seen={}; }
+    let seen=null; try{ seen=JSON.parse(localStorage.getItem(SV_EV_KEY)||'null'); }catch(e){ seen=null; }
+    if(!seen || typeof seen!=='object') seen={_n:svFresh() ? 1 : 0};
     if(seen[name]) return false;
     seen[name]=1; try{ localStorage.setItem(SV_EV_KEY, JSON.stringify(seen)); }catch(e){}
-    if(svEvOn()) svPost('ev', name, svWeek());
+    if(svEvOn()){ svPost('ev', name, svWeek()); if(seen._n===1 && name.length<=22) svPost('ev', 'n_'+name, svWeek()); }
     return true;
   }catch(e){ return false; }
 }
@@ -1605,7 +1613,9 @@ function svFootDraw(){
 
 /* БЫСТРЫЙ СТАРТ. Для того, кто не знает сцену: ник и одна кнопка, страна по языку браузера, остальное по умолчанию. */
 function svQuickDraw(){
-  const tabs=document.querySelector('#screen-career-create .cc-tabs'); if(!tabs) return;
+  /* Над сеткой годов, а не под ней: на телефоне восемь плиток годов уводили быстрый старт за первый экран,
+     и кнопка «Начать» была на 3 300 px вниз страницы. */
+  const tabs=document.querySelector('#screen-career-create .cc-year-panel') || document.querySelector('#screen-career-create .cc-tabs'); if(!tabs) return;
   let box=document.getElementById('svQuick');
   if(!box){ box=document.createElement('div'); box.id='svQuick'; box.className='sv-quick'; tabs.parentNode.insertBefore(box, tabs); }
   const T=svT();

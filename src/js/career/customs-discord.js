@@ -1059,6 +1059,7 @@ function careerDoAct(id){
       // attributes, and a stale one there is a first shift of thirty points that
       // clamps every high attribute at 99 and flattens the shape for good.
       pl.attrs.ovr=Math.round(raw);
+      if(ccTrainAct(act)) cr.trainN=(cr.trainN||0)+1;   // для шага «Потренируйся» (CC_STEPS)
       ccGoalCheck();
     }
   }

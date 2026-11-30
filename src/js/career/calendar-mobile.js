@@ -1803,7 +1803,16 @@ function careerSkipTo(iso){
   const was=careerToday();
   if(!(iso>was)) return;
   try{
-    careerAdvanceTo(iso);
+    /* Дни до турнира тратятся на лучшую тренировку, как в перемотке на неделю или месяц (careerFfSpendDay).
+       Раньше «До турнира» перескакивал их пустыми, а тур карьеры вёл новичка именно к этой кнопке. */
+    let guard=0;
+    while(careerToday()<iso && guard++<400){
+      const d=careerToday();
+      careerFfSpendDay();
+      careerAdvanceTo(ccAddDays(d, 1));
+      if(careerToday()===d) break;
+    }
+    if(careerToday()<iso) careerAdvanceTo(iso);
     CC_DAY_ERR=null;
   }catch(e){
     CC_DAY_ERR={day:was, text:String((e && e.message) || e)};

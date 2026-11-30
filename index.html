@@ -13311,7 +13311,7 @@ chSoonHint:'Мейджоры в карьере ещё не подключены 
 ccVicNoInvite:'Турнир по приглашениям — тебя не позвали: нужен выше Power Ranking.',
 chSkip:'Пропустить день',
 chSkipAsk:'Пропустить день? Календарь назад не отматывается.',
-chSkipTo:'До турнира', chSkipToHint:(d,n)=>'Пропустить '+n+' '+ruPlural(n,'день','дня','дней')+' до '+d+' — турниры по дороге не играются',
+chSkipTo:'До турнира', chSkipToHint:(d,n)=>n+' '+ruPlural(n,'день','дня','дней')+' до '+d+' уйдут на лучшую тренировку дня, турниры по дороге не играются',
 ccFmtSeatLeft:(w,n)=>'Это состав на '+w+' — пара года остаётся как есть. Свободных мест: '+n+'.', chSkipEv:'Не играть', chSkipEvAsk:w=>'Не играть «'+w+'»? Турнир пройдёт без тебя, день закончится — назад календарь не листается.', chSkipToAsk:(d,n,w)=>'Пропустить '+n+' '+ruPlural(n,'день','дня','дней')+' до '+d+' ('+w+')? Турниры по дороге не сыграются, календарь назад не отматывается.',
 calSkipGo:'Пропустить до этого дня', calSkipHint:'Дни пройдут, турниры по дороге не сыграются',
 ccLadderEvent:'Игрок лестницы (сгенерирован, не участник FNCS)',
@@ -15440,7 +15440,7 @@ chSoonHint:'Majors are not wired into a career yet — that is the next step.',
 ccVicNoInvite:'Invite-only event — you were not invited: your Power Ranking is too low.',
 chSkip:'Skip the day',
 chSkipAsk:'Skip the day? The calendar does not go back.',
-chSkipTo:'To the tournament', chSkipToHint:(d,n)=>'Skip '+n+' day'+(n===1?'':'s')+' to '+d+' — tournaments on the way are not played',
+chSkipTo:'To the tournament', chSkipToHint:(d,n)=>n+' day'+(n===1?'':'s')+' to '+d+' go to the best training of the day. Tournaments on the way are not played',
 ccFmtSeatLeft:(w,n)=>'This is your '+w+' roster — your season partner stays. Seats left: '+n+'.', chSkipEv:'Sit this one out', chSkipEvAsk:w=>'Sit out '+w+'? It will be played without you and the day ends — the calendar does not go back.', chSkipToAsk:(d,n,w)=>'Skip '+n+' day'+(n===1?'':'s')+' to '+d+' ('+w+')? Tournaments on the way will not be played, and the calendar does not go back.',
 calSkipGo:'Skip to this day', calSkipHint:'The days pass; tournaments on the way are not played',
 ccLadderEvent:'Ladder player (generated, not an FNCS competitor)',
@@ -18914,7 +18914,7 @@ chSoonHint:'Les Majors ne sont pas encore branchés sur la carrière — c’est
 ccVicNoInvite:'Tournoi sur invitation — tu n’as pas été invité : Power Ranking trop bas.',
 chSkip:'Passer la journée',
 chSkipAsk:'Passer la journée ? Le calendrier ne revient pas en arrière.',
-chSkipTo:'Jusqu’au tournoi', chSkipToHint:(d,n)=>'Passer '+n+' jour'+(n>1?'s':'')+' jusqu’au '+d+' — les tournois en chemin ne sont pas joués',
+chSkipTo:'Jusqu’au tournoi', chSkipToHint:(d,n)=>n+' jour'+(n>1?'s':'')+' jusqu’au '+d+' passent en meilleur entraînement du jour. Les tournois en chemin ne sont pas joués',
 ccFmtSeatLeft:(w,n)=>'C’est ton effectif '+w+' — ton duo de la saison ne change pas. Places libres : '+n+'.', chSkipEv:'Ne pas jouer', chSkipEvAsk:w=>'Ne pas jouer '+w+' ? Le tournoi se jouera sans toi et la journée se termine — le calendrier ne revient pas en arrière.', chSkipToAsk:(d,n,w)=>'Passer '+n+' jour'+(n>1?'s':'')+' jusqu’au '+d+' ('+w+') ? Les tournois en chemin ne seront pas joués, le calendrier ne revient pas en arrière.',
 calSkipGo:'Passer jusqu’à ce jour', calSkipHint:'Les jours passent, les tournois en chemin ne sont pas joués',
 calGoHere:'Jouer jusqu’à ce jour',
@@ -20569,7 +20569,7 @@ chSoonHint:"I Major non sono ancora collegati alla carriera — è il prossimo p
 ccVicNoInvite:'Torneo su invito — non sei stato invitato: Power Ranking troppo basso.',
 chSkip:"Salta il giorno",
 chSkipAsk:"Saltare il giorno? Il calendario non torna indietro.",
-chSkipTo:"Fino al torneo", chSkipToHint:(d,n)=>'Salta '+n+' giorn'+(n===1?'o':'i')+' fino al '+d+' — i tornei lungo la strada non si giocano',
+chSkipTo:"Fino al torneo", chSkipToHint:(d,n)=>n+' giorn'+(n===1?'o':'i')+' fino al '+d+' vanno nel miglior allenamento del giorno. I tornei lungo la strada non si giocano',
 ccFmtSeatLeft:(w,n)=>'È la tua formazione '+w+' — il compagno della stagione resta. Posti liberi: '+n+'.', chSkipEv:'Non giocare', chSkipEvAsk:w=>'Non giocare '+w+'? Il torneo si giocherà senza di te e la giornata finisce — il calendario non torna indietro.', chSkipToAsk:(d,n,w)=>'Saltare '+n+' giorn'+(n===1?'o':'i')+' fino al '+d+' ('+w+')? I tornei lungo la strada non verranno giocati, il calendario non torna indietro.',
 calSkipGo:"Salta fino a questo giorno", calSkipHint:"I giorni passano, i tornei lungo la strada non si giocano",
 evEvent:"Evento",
@@ -23124,7 +23124,7 @@ chSoonHint:"Os Majors ainda não estão ligados à carreira — é o próximo pa
 ccVicNoInvite:'Torneio por convite — você não foi convidado: Power Ranking baixo demais.',
 chSkip:"Pular o dia",
 chSkipAsk:"Pular o dia? O calendário não volta atrás.",
-chSkipTo:"Até o torneio", chSkipToHint:(d,n)=>'Pular '+n+' dia'+(n===1?'':'s')+' até '+d+' — os torneios no caminho não são jogados',
+chSkipTo:"Até o torneio", chSkipToHint:(d,n)=>n+' dia'+(n===1?'':'s')+' até '+d+' vão para o melhor treino do dia. Os torneios no caminho não são jogados',
 ccFmtSeatLeft:(w,n)=>'É a sua formação de '+w+' — a dupla da temporada continua. Vagas: '+n+'.', chSkipEv:'Não jogar', chSkipEvAsk:w=>'Não jogar '+w+'? O torneio será jogado sem você e o dia acaba — o calendário não volta atrás.', chSkipToAsk:(d,n,w)=>'Pular '+n+' dia'+(n===1?'':'s')+' até '+d+' ('+w+')? Os torneios no caminho não serão jogados, o calendário não volta atrás.',
 calSkipGo:"Pular até este dia", calSkipHint:"Os dias passam, os torneios no caminho não são jogados",
 evEvent:"Evento",
@@ -26712,7 +26712,16 @@ Object.assign(I18N.it=I18N.it||{},
 /* Дозаливка «pt» 17.10 (tools/merge-i18n-patch.js): ключи, которых в словаре не было. */
 Object.assign(I18N.pt=I18N.pt||{},
 ({ccPingGain3:(c,ms,t)=>'<b>'+c+': ping '+ms+' ms.</b> '+({"a":"Ping ótimo: um pouco mais rápido nas lutas.","b":"Ping bom: pequena vantagem nas lutas.","c":"Ping médio: vantagem quase nenhuma.","d":"Longe do servidor: sem vantagem."})[t], ccPingGainNone2:"Quanto mais perto do servidor, melhor o ping e mais forte você fica nas lutas."}));
-let CC_I18N_V={de:'c2642b8a', es:'415d4ba8'};   // ==== CC_I18N_V (tools/build-i18n.js) ====
+/* Дозаливка «fr» 17.10 (tools/merge-i18n-patch.js): ключи, которых в словаре не было. */
+Object.assign(I18N.fr=I18N.fr||{},
+({ st_train:'t’entraîner une fois', stH_train:'Sous Aujourd’hui, touche une stat : un jour d’entraînement monte ta note.' }));
+/* Дозаливка «it» 17.10 (tools/merge-i18n-patch.js): ключи, которых в словаре не было. */
+Object.assign(I18N.it=I18N.it||{},
+({ st_train:'allenarti una volta', stH_train:'Sotto Oggi, tocca una statistica: un giorno di allenamento alza la tua valutazione.' }));
+/* Дозаливка «pt» 17.10 (tools/merge-i18n-patch.js): ключи, которых в словаре не было. */
+Object.assign(I18N.pt=I18N.pt||{},
+({ st_train:'treinar uma vez', stH_train:'Em Hoje, toque num atributo: um dia de treino sobe sua avaliação.' }));
+let CC_I18N_V={de:'42cf3c12', es:'c99a476b'};   // ==== CC_I18N_V (tools/build-i18n.js) ====
 /*@@PART js/lang-and-cards.js@@*/
 // Версия fn-shop.js (магазин Fortnite по дням, tools/build-fn-shop.js) — для ?v= ленивой загрузки.
 let CC_FN_SHOP_V='dc62e7dc';
@@ -27216,45 +27225,45 @@ Object.assign(I18N.en, {lfPlanH:'Week plan', lfPlanOff:p=>'optional: a focus (+'
   ccTourDay:'Today. Tap a stat to train it, or pick scrims, a stream or rest below. Each costs energy. "More" has Creative maps and a part-time job.',
   ccDayMore:'More', ccDayDid:'Today:', ccActGrpMaps:'Creative maps',
   ccTourSeason:'Your season on the real FNCS calendar. Highlighted days are tournaments. "A week" and "A month" play the days for you.',
-  ccTourGo:'When you are ready, this takes you to the next tournament day. There you press Play.',
+  ccTourGo:'When you are ready, this takes you to the next tournament day, and the days on the way go to training by themselves. There you press Play.',
   ccTourMate:'This is a duos season, so you need a partner to enter team tournaments. Find one here.',
-  ccTourTabs:'Everything else (club, shop, media, locker) can wait. Open this tour again any time with "How to play" at the bottom.'});
+  ccTourTabs:'Everything else (club, shop, media, locker) can wait. Start now: tap a stat under Today to train. This tour opens again with "How to play" at the bottom.'});
 Object.assign(I18N.ru, {lfPlanH:'План недели', lfPlanOff:p=>'по желанию: фокус (+'+p+'% к одному параметру) и цель', ccTourBtn:'Как играть', ccTourNext:'Дальше', ccTourDone:'Понятно', ccTourSkip:'Пропустить',
   ccTourOvr:'Твой рейтинг. Вся карьера про то, чтобы его поднять: тренироваться каждый день и хорошо играть турниры.',
   ccTourEnergy:'Энергия. Тренировки и всё остальное за день тратят её. Новый день её возвращает.',
   ccTourDay:'Сегодня. Нажми на параметр, чтобы его потренировать, или выбери ниже скримы, стрим, отдых. Всё тратит энергию. В «Ещё» карты Creative и подработка.',
   ccDayMore:'Ещё', ccDayDid:'Сегодня:', ccActGrpMaps:'Карты Creative',
   ccTourSeason:'Твой сезон по настоящему календарю FNCS. Выделенные дни это турниры. «Неделю» и «Месяц» проигрывают дни за тебя.',
-  ccTourGo:'Когда будешь готов, эта кнопка перенесёт к ближайшему дню турнира. Там жмёшь «Играть».',
+  ccTourGo:'Когда будешь готов, эта кнопка перенесёт к ближайшему дню турнира, а дни по дороге сами уйдут на тренировку. Там жмёшь «Играть».',
   ccTourMate:'Сезон дуо: на командные турниры нужен напарник. Найди его здесь.',
-  ccTourTabs:'Всё остальное (клуб, магазин, медиа, шкафчик) может подождать. Открыть этот тур снова можно кнопкой «Как играть» внизу.'});
+  ccTourTabs:'Всё остальное (клуб, магазин, медиа, шкафчик) может подождать. Начни сейчас: нажми параметр в «Сегодня», чтобы потренироваться. Тур открывается снова кнопкой «Как играть» внизу.'});
 Object.assign(I18N.fr, {lfPlanH:'Plan de la semaine', lfPlanOff:p=>'facultatif : un focus (+'+p+' % sur une stat) et un objectif', ccTourBtn:'Comment jouer', ccTourNext:'Suivant', ccTourDone:'Compris', ccTourSkip:'Passer',
   ccTourOvr:'Ta note. Une carrière, c’est la faire monter : t’entraîner chaque jour et bien jouer les tournois.',
   ccTourEnergy:'L’énergie. L’entraînement et tout ce que tu fais dans la journée en coûtent. Un nouveau jour la rend.',
   ccTourDay:'Aujourd’hui. Touche une stat pour l’entraîner, ou choisis plus bas scrims, stream ou repos. Tout coûte de l’énergie. « Plus » contient les cartes Creative et le petit boulot.',
   ccDayMore:'Plus', ccDayDid:'Aujourd’hui :', ccActGrpMaps:'Cartes Creative',
   ccTourSeason:'Ta saison sur le vrai calendrier FNCS. Les jours mis en avant sont des tournois. « Une semaine » et « Un mois » jouent les jours pour toi.',
-  ccTourGo:'Quand tu es prêt, ce bouton t’emmène au prochain jour de tournoi. Là, tu appuies sur Jouer.',
+  ccTourGo:'Quand tu es prêt, ce bouton t’emmène au prochain jour de tournoi, et les jours en chemin servent à l’entraînement tout seuls. Là, tu appuies sur Jouer.',
   ccTourMate:'Saison en duo : il te faut un partenaire pour les tournois en équipe. Trouve-le ici.',
-  ccTourTabs:'Tout le reste (club, boutique, médias, casier) peut attendre. Relance ce tour quand tu veux avec « Comment jouer » en bas.'});
+  ccTourTabs:'Tout le reste (club, boutique, médias, casier) peut attendre. Commence maintenant : touche une stat sous Aujourd’hui pour t’entraîner. Relance ce tour avec « Comment jouer » en bas.'});
 Object.assign(I18N.it, {lfPlanH:'Piano della settimana', lfPlanOff:p=>'facoltativo: un focus (+'+p+'% a una statistica) e un obiettivo', ccTourBtn:'Come si gioca', ccTourNext:'Avanti', ccTourDone:'Capito', ccTourSkip:'Salta',
   ccTourOvr:'Il tuo rating. Una carriera serve a farlo salire: allenati ogni giorno e gioca bene i tornei.',
   ccTourEnergy:'Energia. Allenamenti e tutto ciò che fai in un giorno la consumano. Un nuovo giorno la restituisce.',
   ccTourDay:'Oggi. Tocca una statistica per allenarla, oppure scegli sotto scrim, stream o riposo. Tutto costa energia. In «Altro» ci sono le mappe Creative e il lavoretto.',
   ccDayMore:'Altro', ccDayDid:'Oggi:', ccActGrpMaps:'Mappe Creative',
   ccTourSeason:'La tua stagione sul vero calendario FNCS. I giorni evidenziati sono tornei. «A week» e «A month» giocano i giorni per te.',
-  ccTourGo:'Quando sei pronto, questo pulsante ti porta al prossimo giorno di torneo. Lì premi Gioca.',
+  ccTourGo:'Quando sei pronto, questo pulsante ti porta al prossimo giorno di torneo, e i giorni nel mezzo vanno in allenamento da soli. Lì premi Gioca.',
   ccTourMate:'Stagione in duo: per i tornei a squadre serve un compagno. Trovalo qui.',
-  ccTourTabs:'Tutto il resto (club, negozio, media, armadietto) può aspettare. Riapri questo tour quando vuoi con «Come si gioca» in basso.'});
+  ccTourTabs:'Tutto il resto (club, negozio, media, armadietto) può aspettare. Inizia ora: tocca una statistica sotto Oggi per allenarti. Riapri questo tour con «Come si gioca» in basso.'});
 Object.assign(I18N.pt, {lfPlanH:'Plano da semana', lfPlanOff:p=>'opcional: um foco (+'+p+'% em um atributo) e uma meta', ccTourBtn:'Como jogar', ccTourNext:'Próximo', ccTourDone:'Entendi', ccTourSkip:'Pular',
   ccTourOvr:'Seu rating. A carreira é sobre subir ele: treinar todo dia e jogar bem os torneios.',
   ccTourEnergy:'Energia. Treinos e tudo que você faz no dia gastam energia. Um novo dia devolve.',
   ccTourDay:'Hoje. Toque em um atributo para treinar, ou escolha abaixo scrims, live ou descanso. Tudo gasta energia. Em "Mais" ficam os mapas Creative e o trabalho.',
   ccDayMore:'Mais', ccDayDid:'Hoje:', ccActGrpMaps:'Mapas Creative',
   ccTourSeason:'Sua temporada no calendário real da FNCS. Os dias destacados são torneios. "A week" e "A month" jogam os dias por você.',
-  ccTourGo:'Quando estiver pronto, este botão leva ao próximo dia de torneio. Lá você aperta Jogar.',
+  ccTourGo:'Quando estiver pronto, este botão leva ao próximo dia de torneio, e os dias no caminho viram treino sozinhos. Lá você aperta Jogar.',
   ccTourMate:'Temporada de duos: você precisa de uma dupla para torneios em equipe. Encontre aqui.',
-  ccTourTabs:'Todo o resto (clube, loja, mídia, armário) pode esperar. Abra este tour de novo quando quiser em "Como jogar" lá embaixo.'});
+  ccTourTabs:'Todo o resto (clube, loja, mídia, armário) pode esperar. Comece agora: toque num atributo em Hoje para treinar. Abra este tour de novo em "Como jogar" lá embaixo.'});
 /* Слухи, опросы, ветки (16.10, careerRumorTick / careerPollTick / ccPostComments). */
 Object.assign(I18N.en, {
   ccPostRumorPair:(a,b,v)=>['sources: @'+a+' and @'+b+' have been scrimming together 👀 duo next season?','hearing @'+a+' x @'+b+' is a thing for next season. thoughts?','👀 @'+a+' and @'+b+' in the same customs again. something is cooking'][v%3],
@@ -134104,6 +134113,7 @@ function careerDoAct(id){
       // attributes, and a stale one there is a first shift of thirty points that
       // clamps every high attribute at 99 and flattens the shape for good.
       pl.attrs.ovr=Math.round(raw);
+      if(ccTrainAct(act)) cr.trainN=(cr.trainN||0)+1;   // для шага «Потренируйся» (CC_STEPS)
       ccGoalCheck();
     }
   }
@@ -153319,6 +153329,8 @@ Object.assign(I18N.en, {dlLbl:'Contract type', dl_std:'Standard', dl_safe:'Guara
    отрисовке хаба вне вечера. Числа наград и штрафов подобраны, не замерены. */
 const CC_STEP_REP=1;
 const CC_STEPS=[
+  // Первым — тренировка: тур кончается словами «нажми параметр в Сегодня», шаг продолжает ту же мысль.
+  {id:'train', ok:cr=>(cr.trainN||0)>0},
   {id:'cup',  ok:(cr, log)=>log.length>0},
   {id:'kill', ok:(cr, log)=>log.some(r=>r && r.elims>0)},
   {id:'mate', ok:()=>careerMateRecords().length>0},
@@ -153503,7 +153515,7 @@ Object.assign(I18N.ru, {
   ffHaltBig:n=>'Сегодня '+n+'. Такой вечер перемотка сама не играет: сыграй его или нажми перемотку ещё раз.',
   ffHaltMate:n=>n+' недоволен. Поговори с ним или ищи замену.',
   stCap:'Первые шаги', stNext:'Дальше', stRew:n=>'Награда: +'+n+' к репутации.', stNews:t=>'Первые шаги: '+t,
-  st_cup:'сыграть первый турнир', st_kill:'сделать первый килл в турнире', st_mate:'найти напарника', st_home:'поставить свою точку на карте',
+  st_train:'потренироваться', stH_train:'В «Сегодня» нажми параметр: день тренировки поднимает рейтинг.', st_cup:'сыграть первый турнир', st_kill:'сделать первый килл в турнире', st_mate:'найти напарника', st_home:'поставить свою точку на карте',
   st_half:'финишировать в верхней половине', st_q25:'войти в лучшую четверть турнира', st_div:'подняться на дивизион выше',
   st_cash:'заработать первые призовые', st_q10:'войти в лучшие 10% турнира', st_club:'подписать контракт с клубом',
   stH_cup:'Ближайший турнир в календаре.', stH_kill:'В драку чаще ведёт стиль W-key.', stH_mate:'Центр, «Найти напарника».', stH_home:'Вкладка «Карьера», «Своя точка».',
@@ -153533,7 +153545,7 @@ Object.assign(I18N.en, {
   ffHaltBig:n=>'Today is '+n+'. Fast-forward does not play a night like this by itself: play it or press fast-forward again.',
   ffHaltMate:n=>n+' is unhappy. Talk to them or look for a replacement.',
   stCap:'First steps', stNext:'Next', stRew:n=>'Reward: +'+n+' reputation.', stNews:t=>'First steps: '+t,
-  st_cup:'play your first tournament', st_kill:'get your first tournament kill', st_mate:'find a teammate', st_home:'set your own drop spot',
+  st_train:'train once', stH_train:'Under Today, tap a stat: a day of training raises your rating.', st_cup:'play your first tournament', st_kill:'get your first tournament kill', st_mate:'find a teammate', st_home:'set your own drop spot',
   st_half:'finish in the top half', st_q25:'finish in the top quarter', st_div:'move up a division',
   st_cash:'earn your first prize money', st_q10:'finish in the top 10%', st_club:'sign with a club',
   stH_cup:'The next tournament is in the calendar.', stH_kill:'The W-key style takes more fights.', stH_mate:'Centre, "Find a teammate".', stH_home:'Career tab, "Your spot".',
@@ -163819,7 +163831,16 @@ function careerSkipTo(iso){
   const was=careerToday();
   if(!(iso>was)) return;
   try{
-    careerAdvanceTo(iso);
+    /* Дни до турнира тратятся на лучшую тренировку, как в перемотке на неделю или месяц (careerFfSpendDay).
+       Раньше «До турнира» перескакивал их пустыми, а тур карьеры вёл новичка именно к этой кнопке. */
+    let guard=0;
+    while(careerToday()<iso && guard++<400){
+      const d=careerToday();
+      careerFfSpendDay();
+      careerAdvanceTo(ccAddDays(d, 1));
+      if(careerToday()===d) break;
+    }
+    if(careerToday()<iso) careerAdvanceTo(iso);
     CC_DAY_ERR=null;
   }catch(e){
     CC_DAY_ERR={day:was, text:String((e && e.message) || e)};
@@ -180221,13 +180242,21 @@ function svWeek(){
   const w=Math.ceil(((t-new Date(Date.UTC(t.getUTCFullYear(), 0, 1)))/86400000+1)/7);
   return t.getUTCFullYear()+'-W'+(w<10 ? '0' : '')+w;
 }
+/* Новичок: на первом шаге в браузере нет ни одного ключа сайта (ни сейва, ни настроек). Его шаги уходят второй
+   строкой с приставкой n_, иначе воронка мешала новых со старыми: у старых «вечер 1» и «сезон 3» есть, а «создание»
+   не открывается никогда (с сейвом кнопка ведёт в хаб). */
+function svFresh(){
+  try{ for(let i=0; i<localStorage.length; i++){ const k=localStorage.key(i)||''; if(k!==SV_EV_KEY && /^(fncsdraft|fd_)/.test(k)) return false; } return true; }
+  catch(e){ return false; }
+}
 function svEv(name){
   try{
     if(!/^[a-z0-9_]{2,24}$/.test(name)) return false;
-    let seen={}; try{ seen=JSON.parse(localStorage.getItem(SV_EV_KEY)||'{}')||{}; }catch(e){ seen={}; }
+    let seen=null; try{ seen=JSON.parse(localStorage.getItem(SV_EV_KEY)||'null'); }catch(e){ seen=null; }
+    if(!seen || typeof seen!=='object') seen={_n:svFresh() ? 1 : 0};
     if(seen[name]) return false;
     seen[name]=1; try{ localStorage.setItem(SV_EV_KEY, JSON.stringify(seen)); }catch(e){}
-    if(svEvOn()) svPost('ev', name, svWeek());
+    if(svEvOn()){ svPost('ev', name, svWeek()); if(seen._n===1 && name.length<=22) svPost('ev', 'n_'+name, svWeek()); }
     return true;
   }catch(e){ return false; }
 }
@@ -180339,7 +180368,9 @@ function svFootDraw(){
 
 /* БЫСТРЫЙ СТАРТ. Для того, кто не знает сцену: ник и одна кнопка, страна по языку браузера, остальное по умолчанию. */
 function svQuickDraw(){
-  const tabs=document.querySelector('#screen-career-create .cc-tabs'); if(!tabs) return;
+  /* Над сеткой годов, а не под ней: на телефоне восемь плиток годов уводили быстрый старт за первый экран,
+     и кнопка «Начать» была на 3 300 px вниз страницы. */
+  const tabs=document.querySelector('#screen-career-create .cc-year-panel') || document.querySelector('#screen-career-create .cc-tabs'); if(!tabs) return;
   let box=document.getElementById('svQuick');
   if(!box){ box=document.createElement('div'); box.id='svQuick'; box.className='sv-quick'; tabs.parentNode.insertBefore(box, tabs); }
   const T=svT();
