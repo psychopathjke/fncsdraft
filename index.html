@@ -182401,7 +182401,7 @@ function mgrCreatorNet(){ return (MGR.creators||[]).reduce((s,n)=>{ const c=mgrC
 /* Рынок креаторов: крупные каналы стоят по контракту в клубах региона, их выкупают из трансферного бюджета;
    до 50K фолловеров все свободны. Клубы раз в месяц подписывают свободных, отпускают своих и шлют предложения
    за наших. Владелец лениво кладётся в MGR.crOwn ('' = свободен), дальше живёт там. */
-const MGR_CR_BUYOUT_M=6, MGR_CR_BID_P=0.1, MGR_CR_SIGN_P=0.04, MGR_CR_FREE_P=0.03;
+const MGR_CR_BUYOUT_M=6, MGR_CR_FREE_BID_M=2, MGR_CR_BID_P=0.1, MGR_CR_SIGN_P=0.04, MGR_CR_FREE_P=0.03;
 let MGR_CR_CLUBS=null;
 function mgrCrClubs(){
   const key=mgrDataYear()+'|'+MGR.region+'|'+MGR.club.name;
@@ -182428,16 +182428,18 @@ function mgrCreatorSign(name){
   if(bo){ MGR.club.cash-=bo; if(MGR.club.transfer!=null) MGR.club.transfer=Math.max(0, MGR.club.transfer-bo);
     mgrToast(mgrCrT().bought(name, from, mgrMoney(bo))); }
   MGR.crOwn=MGR.crOwn||{}; MGR.crOwn[name]=MGR.club.name;
+  MGR.crPaid=MGR.crPaid||{}; MGR.crPaid[name]=bo;   // цена предложений за него считается от уплаченного
   MGR.crBids=(MGR.crBids||[]).filter(b=>b.name!==name);
   MGR.creators.push(name); if(typeof mgrFeedPost==='function') mgrFeedPost('creator', {h:name}); mgrSave(); return true;
 }
 function mgrCreatorDrop(name){ MGR.creators=(MGR.creators||[]).filter(n=>n!==name); MGR.crOwn=MGR.crOwn||{}; MGR.crOwn[name]='';
+  if(MGR.crPaid) delete MGR.crPaid[name];
   MGR.crBids=(MGR.crBids||[]).filter(b=>b.name!==name); mgrSave(); }
 function mgrCreatorBidAnswer(i, yes){
   const b=(MGR.crBids||[])[i]; if(!b) return;
   MGR.crBids.splice(i, 1);
   if(yes && (MGR.creators||[]).indexOf(b.name)>=0){
-    MGR.creators=MGR.creators.filter(n=>n!==b.name); MGR.crOwn[b.name]=b.club;
+    MGR.creators=MGR.creators.filter(n=>n!==b.name); MGR.crOwn[b.name]=b.club; if(MGR.crPaid) delete MGR.crPaid[b.name];
     MGR.club.cash+=b.fee; mgrTransferAdd(b.fee); mgrToast(mgrCrT().sold(b.name, b.club, mgrMoney(b.fee)));
   }
   mgrSave();
@@ -182449,7 +182451,10 @@ function mgrCreatorsMarketMonth(monthKey){
   mgrCreatorList().forEach(c=>{
     if(mine.indexOf(c.name)>=0){
       if(mgrCreatorRating(c)>=60 && MGR.crBids.length<3 && rnd()<MGR_CR_BID_P){
-        const fee=Math.round(mgrCreatorFee(c)*MGR_CR_BUYOUT_M*(0.8+rnd()*0.5)/1000)*1000;
+        /* От уплаченного выкупа; подписанный свободным стоит две ставки: иначе бесплатная звезда продавалась
+           за ×6 ставки, в разы больше трансферного бюджета клуба. */
+        const paid=(MGR.crPaid||{})[c.name]||0, base=paid>0 ? paid : mgrCreatorFee(c)*MGR_CR_FREE_BID_M;
+        const fee=Math.round(base*(0.8+rnd()*0.5)/1000)*1000;
         MGR.crBids.push({name:c.name, club:clubs[Math.floor(rnd()*clubs.length)], fee, month:monthKey});
       }
       return;

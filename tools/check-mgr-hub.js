@@ -633,6 +633,11 @@ const SECTIONS=[
     check('рынок креаторов: выкуп списан', mgrCreatorSign(ob.name)===true && MGR.club.transfer===5000 && MGR.club.cash===cashB-bo && mgrCrOwner(ob)===MGR.club.name);
     MGR.crBids=[{name:ob.name, club:'TestClub', fee:12345, month:'x'}]; mgrCreatorBidAnswer(0, true);
     check('рынок креаторов: продажа', !(MGR.creators||[]).length && MGR.crOwn[ob.name]==='TestClub' && MGR.club.transfer===5000+12345);
+    // Свободную звезду нельзя перепродать за ×6 ставки: предложение от уплаченного, за бесплатного ≤2,6 ставки.
+    const fr=list.filter(c=>mgrCreatorRating(c)>=60 && !mgrCrOwner(c)).sort((a,b)=>b.followers-a.followers)[0];
+    if(fr){ check('рынок креаторов: свободный подписан даром', mgrCreatorSign(fr.name)===true && MGR.crPaid[fr.name]===0);
+      let mx=0; for(let i=0;i<60;i++){ mgrCreatorsMarketMonth('2030-'+i); (MGR.crBids||[]).forEach(b=>{ if(b.name===fr.name) mx=Math.max(mx, b.fee); }); }
+      check('рынок креаторов: за бесплатного не больше 2,6 ставки', mx>0 && mx<=mgrCreatorFee(fr)*2.6+1000, mx+' / ставка '+mgrCreatorFee(fr)); }
     MGR_SUB.club='train';
   `},
   {name:'лента', code:String.raw`
