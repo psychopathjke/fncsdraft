@@ -793,6 +793,17 @@ function careerMigrateMoney(){
    событие, переезд), и после любой выключенный поиск молчал навсегда: свободный агент с 99 без единого письма.
    Свободным агентом выключил сам (scoutOffFree) — держится. */
 function ccScoutOff(){ return !!(CAREER && CAREER.scoutOff && (CAREER.org || CAREER.scoutOffFree)); }
+/* Разовая поправка 30.11 после двух дыр экономики: оклад, выросший прибавками за полосу Д1, ставится на её верх,
+   аудитория, накрученная циклом «создать и отменить свой турнир», срезается до потолка Twitch. Баланс не трогаем:
+   честные деньги от накрученных не отделить. */
+function careerMigrateEcon(){
+  const cr=CAREER && CAREER.career, org=CAREER && CAREER.org;
+  if(!cr || cr.econFix>=1) return;
+  if(org && !org.own && (org.salary||0)>CC_ORG_WAGE_TOP) org.salary=CC_ORG_WAGE_TOP;
+  if((cr.reach||0)>CC_TW_CEIL) cr.reach=CC_TW_CEIL;
+  cr.econFix=1;
+  careerSave();
+}
 function careerMigrateOrg(){
   const org=CAREER && CAREER.org;
   if(!org || org.tier!=null) return;

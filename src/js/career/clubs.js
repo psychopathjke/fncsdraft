@@ -139,6 +139,7 @@ function careerOrgPool(){
 // говорит и подсказка в плитке, и правило ниже: разъехаться им нельзя.
 const CC_CLUBS_FROM=3;
 const CC_WAGE_CAP={5:0, 4:0, 3:100, 2:300};
+const CC_ORG_WAGE_TOP=15000;   // верх полосы Д1 (его слово 14.08); прибавки при продлении выше не ведут
 // Платят — значит не меньше $50 в месяц (его слово 9.10: Дивизион 3 предлагал $37 — «можно 50 я думаю»).
 const CC_WAGE_FLOOR=50;
 /* ovrOf names whose contract this is. Left out it is the player's own, which
@@ -1083,7 +1084,7 @@ function careerOrgSalary(tier, div, reach, ovrOf){
      mistake in the other direction: a cap nobody can see under is a club that
      stops mattering again at the top. */
   const club=0.6+clamp((tier-60)/36, 0, 1)*1.2;
-  return clamp(Math.round(base*form*club/10)*10, 500, 15000);
+  return clamp(Math.round(base*form*club/10)*10, 500, CC_ORG_WAGE_TOP);
 }
 
 // How close you have to be before a club looks at you. Six points under their

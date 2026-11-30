@@ -810,7 +810,7 @@ function careerEntry(direct){
      известное состояние команды, а 'state' от сервера приедет и перепишет его
      через ccApplyTeamState. См. ccMpBoot. */
   if(ccSlotParkedWait(()=>careerEntry(direct))) return;
-  if(careerExists()){ careerLoad(); careerMigrateClock(); careerMigrateMoney(); careerMigrateOrg(); careerMigrateOwnClub(); ccMpBoot(); openCareerHub(); return; }
+  if(careerExists()){ careerLoad(); careerMigrateClock(); careerMigrateMoney(); careerMigrateOrg(); careerMigrateOwnClub(); careerMigrateEcon(); ccMpBoot(); openCareerHub(); return; }
   // The slot the tile opens is empty, but another one may not be — that is what
   // switching careers looks like from here, so ask rather than start a third.
   let any=false;
@@ -1449,7 +1449,14 @@ function ccBoardRow(){
           spent:ccSpentBig(), income:ccIncomeAll(cr)};
 }
 // Весь доход карьеры: призы (со своими турнирами и бонусами за подпись), зарплата, подработка и кастомки — строки статистики.
-function ccIncomeAll(cr){ return Math.max(0, Math.round((cr.earnings||0)+Math.max(0, cr.wages||0)+(cr.side||0))); }
+/* Всё, что пришло в карман. Раньше сюда не входили эфир, спонсоры, код поддержки, мерч, YouTube, TikTok, уроки и 1v1,
+   а призы со своих турниров (свои же деньги по кругу) входили: на доске траты бывали больше всего дохода. */
+function ccIncomeAll(cr){
+  const n=v=>Math.max(0, Number(v)||0), o=k=>(cr[k] && typeof cr[k]==='object') ? cr[k] : {};
+  const sacOwn=(typeof CAREER!=='undefined' && CAREER && CAREER.sacOwn) || {};
+  return Math.round(n((cr.earnings||0)-ccEarnOwnOf(cr))+n(cr.wages)+n(cr.side)+n(cr.streamed)+n(cr.sponsored)+n(cr.sac)+
+    n(sacOwn.earned)+n(o('merch').earned)+n(o('yt').usd)+n(o('tt').usd)+n(o('lessons').usd)+n(o('wager').usd));
+}
 // После сохранения — отложенно, чтобы десять сохранений вечера дали одну отправку.
 function ccBoardSoon(){
   if(!ccBoardOn()) return;

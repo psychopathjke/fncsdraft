@@ -365,8 +365,10 @@ function ccOwnCreate(){
   cr.ownV=(cr.ownV||0)+1;
   CC_VICTORY_LIST=null; CC_YEAR_DAYS=null;
   // Анонс разлетается: охват от фонда, как у прежнего капа из магазина (CC_OWN_CUP_REACH).
-  careerReachAdd(Math.round(d.pool*CC_OWN_CUP_REACH));
-  careerRepAdd(1);
+  // Охват от фонда не выше самой большой кнопки: иначе аудитория росла от любой суммы без потолка.
+  const reachGot=careerReachAdd(Math.round(Math.min(d.pool, CC_OWN_POOLS[CC_OWN_POOLS.length-1])*CC_OWN_CUP_REACH));
+  const repGot=careerRepAdd(1);
+  made[made.length-1].reachGot=reachGot; made[made.length-1].repGot=repGot;
   careerNews('good', 'ownNewsAnnounce', [name, two ? ccDayLabel(d.day)+'–'+ccDayLabel(ccAddDays(d.day, 1)) : ccDayLabel(d.day), ccNum(d.pool)]);
   careerSave();
   ccOwnClose();
@@ -402,6 +404,9 @@ function ccOwnCancel(id){
   if(q && q.day<=careerToday()) return;
   if(q) q.off=true;
   c.off=true; cr.balance=(cr.balance||0)+c.pool; cr.hosted=Math.max(0, (cr.hosted||0)-c.pool);
+  // Отмена забирает и то, что дал анонс: создать и отменить больше не растит аудиторию даром.
+  if(c.reachGot) cr.reach=Math.max(0, (cr.reach||0)-c.reachGot);
+  if(c.repGot) cr.rep=(cr.rep||0)-c.repGot;
   cr.ownV=(cr.ownV||0)+1; CC_VICTORY_LIST=null; CC_YEAR_DAYS=null;
   careerSave(); careerRenderHub('calendar');
 }

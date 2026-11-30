@@ -1662,7 +1662,10 @@ function careerOrgSeasonEnd(){
   }
   const was=org.salary;
   const sal=org.salary, grain=sal>=2000 ? 50 : sal>=200 ? 10 : 1;
-  const raise=Math.max(sal+grain, Math.round(sal*(1+CC_ORG_GOAL_RAISE[(org.goal && org.goal.tier!=null) ? org.goal.tier : 1])/grain)*grain);
+  /* Прибавка не выводит оклад за полосу дивизиона ($15 000 в Д1, его слово 14.08): раньше +30% за сезон
+     складывались с процентами, и к 28-му сезону оклад доходил до десятков миллионов в месяц. Выше полосы не режем. */
+  const wDiv=CAREER.career.division, top=CC_WAGE_CAP[wDiv]!=null ? CC_WAGE_CAP[wDiv] : CC_ORG_WAGE_TOP;
+  const raise=Math.min(Math.max(sal, top), Math.max(sal+grain, Math.round(sal*(1+CC_ORG_GOAL_RAISE[(org.goal && org.goal.tier!=null) ? org.goal.tier : 1])/grain)*grain));
   const stay=function(){
     org.salary=raise;
     org.to=(CAREER.career.season||1)+1;   // продление — на следующий сезон (сезон ещё не сменился)

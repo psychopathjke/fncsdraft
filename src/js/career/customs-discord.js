@@ -1116,7 +1116,8 @@ function careerDoAct(id){
        standing before the stream, so the first payday is not the same day the
        first follower arrives. */
     // Деньги эфира — с множителем вида: общение платит лучше, марафон длиннее.
-    const own=Math.round(careerReach()/CC_STREAM_PER*(sk.cash||1));
+    // Аудитория в расчёте не выше потолка Twitch (CC_TW_CEIL, замер по Bugha): эфир не платит за читателей сверх него.
+    const own=Math.round(Math.min(careerReach(), CC_TW_CEIL)/CC_STREAM_PER*(sk.cash||1));
     // And the brand's slot, on the nights there is a stream to put it in.
     const sps=ccSponsorsAll();
     const ad=sps.reduce((sum,x)=>sum+(x.pay||0), 0);
