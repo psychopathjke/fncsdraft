@@ -3886,6 +3886,8 @@ const CC_CO_BY_KIND=[
    вопрос; остальное — разговорное «real», «fr», без поздравлений. */
 const CC_CO_TEXT=[
   [/(^|[^a-zа-яё])(lf[dts]|looking for|ищу|ищем|нужен (дуо|тиммейт|трио)|лс открыт|dms? open|need a (duo|trio|mate))/i, 'Lfd'],
+  /* «Бросить ли» (30.11, игрок из Notion: «should i quit» — и отвечают «no» или «wtv», а не утешают). */
+  [/(should i (quit|retire|stop)|do i quit|time to quit|бросить ли|мне бросать|может бросить|бросаю\?|quit\?)/i, 'Quit'],
   [/(выиграл|выиграли|победил|победа|we won|i won|won the|#1\b|топ[- ]?1\b|\bgg wp\b|🏆)/i, 'Win'],
   [/(тильт|tilt|плохо|ужасн|rough|awful|сгорел|бросаю|quit|😔|😞|💀)/i, 'Bad'],
   [/(форм|ready|готов|bootcamp|буткемп|grind|гринд|тренир|scrim|скрим|📈|cook|in form|locked in|настрой|голоден|hungry)/i, 'Ready'],
@@ -3971,7 +3973,7 @@ function ccPostComments(n, who, st){
               : mood==='Lfd' ? bankOf('ccCoProLfd') : (mood==='Ready'||mood==='Talk'||mood==='Ask') ? (bankOf('ccCoPro'+mood)||fanBank) : fanBank;
   // «🐐» от напарника под сорок третьим местом — нет; под серединой он пишет
   // то же, что под плохим вечером: «вернёмся», «в следующий раз».
-  const mateBank=bankOf(mood==='Duo' ? 'ccCoDuo' : (mood==='Bad'||mood==='Mid') ? 'ccCoMateDown'
+  const mateBank=bankOf(mood==='Duo' ? 'ccCoDuo' : (mood==='Bad'||mood==='Mid'||mood==='Quit') ? 'ccCoMateDown'
                  : (mood==='Ready'||mood==='Talk'||mood==='Ask') ? 'ccCoMate'+mood : 'ccCoMateUp');
   // Напарник пишет под вечером, а не под анонсом Epic или скрином таблицы.
   const resulty=good || mood==='Bad' || mood==='Mid' || mood==='News';

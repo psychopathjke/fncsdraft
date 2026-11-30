@@ -52,6 +52,10 @@ window.addEventListener("load", function(){ setTimeout(async function(){
     ccLife().tick='2019-07-10'; ccLifeTick();
     check('второй раз не пишется', live().length===1, String(live().length));
     check('ответы зрителей свои', ccCoMood(live()[0])==='Live');
+    // Свой пост словами (30.11): «lfd» — «vouch»/«v», «should i quit» — «no»/«wtv», а не утешение.
+    check('lfd словами — тема Lfd, в ответах vouch', ccCoTextMood('lfd for fncs, dms open')==='Lfd' && L().ccCoLfd.includes('vouch'));
+    check('«should i quit» — своя тема с no/wtv', ccCoTextMood('should i quit fortnite?')==='Quit' && ccCoTextMood('бросить ли мне')==='Quit'
+      && L().ccCoQuit.includes('wtv') && ccCoTextMood('qui veut jouer')!=='Quit', JSON.stringify(L().ccCoQuit));
     const html=String(ccPostHTML(live()[0]));
     check('пост от аккаунта сцены', /FNCompetitive/.test(html));
     seed(2027, '2026-06-01'); ccLifeTick(); CAREER.career.day='2026-06-10'; ccLifeTick();
