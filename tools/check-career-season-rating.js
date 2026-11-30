@@ -80,7 +80,7 @@ const BOOT = `
         });
         PLAYERS_BASE.forEach(c=>{
           if(ccCardYear(c)!==CC_NOW_YEAR || ccSeasonKey(c)!==k) return;
-          if(!/^r[1-4]$/.test(String(c.cardSet||''))) return;
+          if(!/^(r[1-4]|sr43)$/.test(String(c.cardSet||''))) return;
           const o=(c._eventOvr!=null ? c._eventOvr : (attrsFor(c)||{}).ovr);
           if(!(o>0)) return;
           const ev=String((c.gfEvent||c.event)||'');
@@ -90,8 +90,15 @@ const BOOT = `
         });
         let sum=0, w=0;
         seen.forEach(row=>{ sum+=row.score*row.weight; w+=row.weight; });
+        if(w>0) SW.set(k, {sum, w});
         return w>0 ? sum/w : null;
       };
+      /* В игре к своим вечерам добавляется вес несыгранного (CC_SEASON_PRIOR) по нижнему краю региона
+         (CC_SEASON_FLOOR_PCT): тот же якорь и здесь, иначе растяжка сверяется с другим верхом региона. */
+      const SW=new Map();
+      let floorEU=null;
+      const priorOf=k=>{ const p=SW.get(k); if(!p) return null;
+        return floorEU==null ? p.sum/p.w : (p.sum+floorEU*CC_SEASON_PRIOR)/(p.w+CC_SEASON_PRIOR); };
       check('the year has been read at all', season.size>500, String(season.size));
 
       // ---- веса: чем позже раунд, тем он дороже -------------------------
@@ -131,8 +138,10 @@ const BOOT = `
       /* Рейтинг — это взвешенное среднее, растянутое под потолок региона.
          Растяжка общая на весь регион, поэтому проверяется не число, а
          отношение: у всех оно одно. */
-      const hiRaw=(()=>{ let m=0; season.forEach((v,k)=>{ if(!isEu(k)) return;
-        const r=weighedOf(k); if(r!=null && r>m) m=r; }); return m; })();
+      const hiRaw=(()=>{ const means=[];
+        season.forEach((v,k)=>{ if(!isEu(k)) return; const r=weighedOf(k); if(r!=null) means.push(r); });
+        means.sort((a,b)=>a-b); floorEU=means.length ? means[Math.floor(means.length*CC_SEASON_FLOOR_PCT)] : null;
+        let m=0; season.forEach((v,k)=>{ if(!isEu(k)) return; const r=priorOf(k); if(r!=null && r>m) m=r; }); return m; })();
       const scale=REGION_TOP.EU/hiRaw;
       out.notes.stretch={topRaw:Math.round(hiRaw*10)/10, ceiling:REGION_TOP.EU,
                          scale:Math.round(scale*1000)/1000};
@@ -143,7 +152,7 @@ const BOOT = `
       const s1=W2.stage1.get(many);
       out.notes.busiest.stage1=Math.round(s1*10)/10;
       check('a busy year is its weighted average, stretched to the region',
-            Math.abs(s1-weighedOf(many)*scale)<=1,
+            Math.abs(s1-priorOf(many)*scale)<=1,
             JSON.stringify(out.notes.busiest));
       check('and the region tops out where the draft tops out',
             Math.abs(Math.round(hiRaw*scale)-REGION_TOP.EU)<=1,

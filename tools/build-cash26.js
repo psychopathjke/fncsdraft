@@ -19,7 +19,25 @@ RES.windows.filter(x => x.begin >= '2026' && ok(x)).forEach(x => {
     if (!(t[k] <= r.rank)) t[k] = r.rank;
   }));
 });
-const lit = '/* @@CASH26-FROM@@ tools/build-cash26.js */\nconst CASH26_RANK=' + JSON.stringify(out) + ';\n/* @@CASH26-TILL@@ */';
+// Недели FNCS Division 1 Practice сезона S42 (финал недели) и Last Chance перед Global Championship (S41): ник -> место.
+const rankMap = top => {
+  const m = {};
+  (top || []).forEach(r => (r.n || []).forEach(n => {
+    if (!n || /^[0-9a-f]{32}$/i.test(n)) return;
+    const k = String(n).toLowerCase().trim();
+    if (!(m[k] <= r.rank)) m[k] = r.rank;
+  }));
+  return m;
+};
+const div42 = {}, gclcq = {};
+RES.windows.forEach(x => {
+  const m = /^S42_FNCSDivisionalCup_Division1_Week(\d)Final_/.exec(x.w || '');
+  if (m && x.region) { (div42[x.region] = div42[x.region] || [])[+m[1] - 1] = rankMap(x.top); return; }
+  if (/^S41_FNCSLastChanceMajor_Final_/.test(x.w || '') && x.region) gclcq[x.region] = rankMap(x.top);
+});
+Object.keys(div42).forEach(r => { div42[r] = Array.from(div42[r], v => v || {}); });
+const lit = '/* @@CASH26-FROM@@ tools/build-cash26.js */\nconst CASH26_RANK=' + JSON.stringify(out) + ';\nconst DIV42_RANK='
+  + JSON.stringify(div42) + ';\nconst GCLCQ26_RANK=' + JSON.stringify(gclcq) + ';\n/* @@CASH26-TILL@@ */';
 const IDX = path.join(__dirname, '..', 'index.html');
 let src = fs.readFileSync(IDX, 'utf8');
 const a = src.indexOf('/* @@CASH26-FROM@@'), b = src.indexOf('/* @@CASH26-TILL@@ */');
