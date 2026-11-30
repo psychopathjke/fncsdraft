@@ -14,7 +14,7 @@ R.windows.forEach(w => (w.top || []).forEach(t => (t.ids || []).forEach((id, i) 
 const out = {}, stat = {};
 Object.values(A).forEach(w => {
   const y = String(w.d || '').slice(0, 4), reg = w.r === 'NAE' ? 'NAC' : w.r;
-  if (!y || !reg || !(w.t || []).length) return;
+  if (!y || y > '2025' || !reg || !(w.t || []).length) return; // 2026 — в книгах сезонов (build-cash26.js)
   const m = ((out[y] = out[y] || {})[reg] = out[y][reg] || {});
   const st = (stat[y] = stat[y] || { win: 0, ids: 0, known: 0 }); st.win++;
   w.t.forEach(([rank, ids]) => (ids || []).forEach(id => {
