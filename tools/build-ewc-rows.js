@@ -296,6 +296,9 @@ if (OUT){
     if (p.nat) nats[p.handle] = p.nat;
     if (p.org) orgs[p.handle] = p.org;
   }));
+  // Клуб из выгрузки Tracker, которого у игрока не было (1.12, его слово: «квизи не был в gentle mates»).
+  const NOT_ORG = { Queasy: 'Gentle Mates' };
+  Object.keys(NOT_ORG).forEach(h => { if (orgs[h] === NOT_ORG[h]) delete orgs[h]; });
   const body = 'const EWC_RAW={\n' + Object.keys(cups).sort().map(set => {
     dates[set] = {};
     const regs = REGIONS.filter(r => cups[set][r]);
