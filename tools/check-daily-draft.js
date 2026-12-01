@@ -36,14 +36,14 @@ const BOOT = `<script>
     dailyStart();
     if(!DAILY) out.fails.push("dailyStart не включил драфт дня");
     if(!document.getElementById("dailyBar")) out.fails.push("нет полосы драфта дня над паками");
-    // Финал FNCS дня: режим как у него, в паках только его участники, сольных финалов в списке нет.
+    // Сезон FNCS дня задаёт только режим; пул это все игроки года острова, все регионы (1.12, его слово). Сольных в списке нет.
     (function(){ var ev=dailyEvent(dailyDay());
       [2019,2020,2021,2022,2023,2024,2025,2026].forEach(function(y){ dailyEvents(y).forEach(function(e){ if(e.size<2 || e.size>4) out.fails.push("в списке дня финал не на 2-4 человека: "+e.ev); if(/solo/i.test(e.ev)) out.fails.push("в списке дня сольный финал: "+e.ev); }); });
       if(!ev) return;
       if(squadSize!==ev.size) out.fails.push("размер состава "+squadSize+", а у финала дня "+ev.size);
       if(DAILY.ev!==ev.ev) out.fails.push("финал дня не дошёл до драфта: "+DAILY.ev);
-      var bad=currentCandidates.filter(function(c){ return !ev.keys.has(hKey(c)); });
-      if(bad.length) out.fails.push("в паке игрок не из финала дня: "+bad.map(function(c){ return c.handle; }).join(","));
+      var regs={}; pool.forEach(function(p){ regs[p.region]=1; });
+      if(Object.keys(regs).length<5) out.fails.push("пул дня не из всех регионов: "+Object.keys(regs).join(","));
       var bar=document.getElementById("dailyBar").textContent; if(bar.indexOf(dailyEvName(ev.ev))<0) out.fails.push("полоса не называет финал дня"); if(bar.indexOf(String.fromCharCode(8212))>=0) out.fails.push("в полосе длинное тире");
     })();
     var a=[]; a.push(snap()); rerollAll(); a.push(snap());
@@ -55,12 +55,9 @@ const BOOT = `<script>
     if(a.join("\\n")===b.join("\\n")) out.fails.push("паки дня одинаковые между заходами — должны быть случайными");
     // С сезоном FNCS дня карточка берётся года острова, а у кого её нет, ближайшего года: чужой год допустим только так.
     var yr=dailyYear(dailyMap(dailyDay())), hasYr={}; freeModePool().forEach(function(p){ if(getPlayerYear(p)===yr) hasYr[hKey(p)]=1; });
-    var wrong=currentCandidates.filter(function(p){ return getPlayerYear(p)!==yr && (!DAILY.ev || hasYr[hKey(p)]); });
+    var wrong=currentCandidates.filter(function(p){ return getPlayerYear(p)!==yr; });
     if(wrong.length) out.fails.push("в паке карточка не "+yr+"-го года у игрока, у которого своя есть: "+wrong.map(function(p){ return p.handle+" "+getPlayerYear(p); }).join(", "));
-    (function(){ var de=DAILY.ev && dailyEvents(DAILY.year).find(function(x){ return x.ev===DAILY.ev; });
-      if(de && de.n<DAILY_POOL_MIN) out.fails.push("в пуле дня меньше "+DAILY_POOL_MIN+": "+de.n);
-      if(de && new Set(pool.map(hKey)).size<DAILY_POOL_MIN) out.fails.push("в самом драфте игроков меньше "+DAILY_POOL_MIN+": "+new Set(pool.map(hKey)).size);
-      [2019,2020,2021,2022,2023,2024,2025,2026].forEach(function(y){ dailyEvents(y).forEach(function(e){ if(e.n<DAILY_POOL_MIN) out.fails.push("сезон с пулом меньше сотни в ротации: "+e.ev+" "+e.n); }); }); })();
+    if(pool.some(function(p){ return getPlayerYear(p)!==yr; })) out.fails.push("в пуле дня карточки не "+yr+"-го года");
     if(preSelectedYears.join()!==String(yr)) out.fails.push("сезон дня не выбран: "+preSelectedYears.join());
     out.packs=a;
     // Обычный драфт — уже не драфт дня.

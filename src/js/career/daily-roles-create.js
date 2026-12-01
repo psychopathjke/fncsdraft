@@ -58,7 +58,7 @@ function dailyEvents(year){
     const fin=keys.size;
     // Финалистов меньше сотни: добор остальными участниками сезона, сначала с лучшими местами.
     if(keys.size<DAILY_POOL_MIN){ [...g.more.entries()].filter(x=>have.has(x[0]) && !keys.has(x[0])).sort((a,b)=>a[1]-b[1] || (a[0]<b[0] ? -1 : 1)).slice(0, DAILY_POOL_MIN-keys.size).forEach(x=>keys.add(x[0])); }
-    if(size>=2 && size<=4 && keys.size>=DAILY_POOL_MIN) out.push({ev:g.ev, size:size, n:keys.size, fin:fin, all:g.hs.size, keys:keys});
+    if(size>=2 && size<=4) out.push({ev:g.ev, size:size, n:keys.size, fin:fin, all:g.hs.size, keys:keys});
   });
   out.sort((a,b)=>a.ev<b.ev ? -1 : a.ev>b.ev ? 1 : 0);
   return DAILY_EVS[year]=out;
