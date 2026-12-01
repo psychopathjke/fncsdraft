@@ -51,7 +51,7 @@ const BOOT = `
 function dumpCards() {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fifa-measure-'));
   const tmp = path.join(tmpDir, 'index.html');
-  let html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  let html = fs.readFileSync(process.env.MEASURE_HTML || path.join(ROOT, 'index.html'), 'utf8');
   if (!/<base /.test(html)) html = html.replace('<head>', '<head><base href="file:///' + ROOT.replace(/\\/g, '/') + '/">');
   fs.writeFileSync(tmp, html + BOOT);
   const dom = execFileSync(CHROME, ['--headless=new', '--user-data-dir=' + path.join(tmpDir, 'ud'), '--disable-gpu', '--no-sandbox',
@@ -63,7 +63,7 @@ function dumpCards() {
   if (J.__error) throw new Error(J.__error);
   fs.rmSync(tmpDir, { recursive: true, force: true });
   // Саммит, EWC 2026 и Антверпен живут внутри замыканий — берутся из исходника.
-  const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const src = fs.readFileSync(process.env.MEASURE_HTML || path.join(ROOT, 'index.html'), 'utf8');
   const grab = name => { const i = src.indexOf('const ' + name + '='); if (i < 0) throw new Error('no ' + name);
     let j = src.indexOf('=', i) + 1, depth = 0, k = j, inStr = null;
     for (; k < src.length; k++) { const ch = src[k];
@@ -144,7 +144,7 @@ function build(J) {
   lanEvents.forEach(ev => ev.entries.forEach(e => e.keys.forEach(k => (lanAppear[k] = lanAppear[k] || []).push(ev.t))));
   // Чистый год человека и выравнивание прошлого сезона на шкалу года по месту в очереди (как alignPrev в yearRatingPass).
   const pure = {}, AL = {};
-  Object.values(P).forEach(p => { const by = {}; Object.values(p.sets).forEach(x => (by[YEAR(x.s)] = by[YEAR(x.s)] || []).push([x.full, x.parts ? 2.0 : stageW(x.s, x.stage)]));
+  Object.values(P).forEach(p => { const by = {}; Object.values(p.sets).forEach(x => (by[YEAR(x.s)] = by[YEAR(x.s)] || []).push([x.full, x.parts ? 2.0 : stageW(x.s, x.stage, x.r)]));
     pure[p.key] = {}; Object.keys(by).forEach(y => pure[p.key][y] = wmean(by[y])); });
   Object.entries(pure).forEach(([k, py]) => { const r = k.split('|')[0]; Object.keys(py).forEach(ys => { const y = +ys;
     for (const back of [1, 2]) if (py[y - back] != null) { const m = AL[r + '|' + y + '|' + back] = AL[r + '|' + y + '|' + back] || { a: [], b: [] }; m.a.push(py[y - back]); m.b.push(py[y]); break; } }); });
@@ -156,7 +156,15 @@ function build(J) {
 }
 
 // ---------------------------------------------------------------- 3. признаки и модель
-const stageW = (s, st) => st === 'G' ? (WC(s) ? 8.0 : 2.0) : st === 'P' ? (WC(s) ? 0.6 : 0.9) : (WC(s) ? 0.4 : 0.5);
+// PRIZE_GF (1.12): вес гранд-финала по фонду, как gfW в yearRatingPass: 2.0 × √(фонд / фонд GF Major 2026 региона).
+let PRIZE_GF = false, GF_POOL_M = null, WC_PAY_M = null;
+const POOL26 = { EU: 591500, NAC: 412000, NAW: 137000, BR: 137000, ASIA: 75000, ME: 75000, OCE: 75000 };
+const gfPrizeW = (s, r) => {
+  if (!GF_POOL_M) { const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    GF_POOL_M = JSON.parse(/const GF_POOL=({.*});/.exec(src)[1]); WC_PAY_M = JSON.parse(/const WC2019_PAY=({.*?]]});/.exec(src)[1].replace(/'/g, '"')); }
+  if (WC(s)) { let t = 0, prev = 0; (WC_PAY_M[s] || []).forEach(([k, u]) => { t += (k - prev) * u; prev = k; }); return t ? 2.0 * Math.sqrt(t / POOL26.EU) : 8.0; }
+  const p = (GF_POOL_M[s] || {})[r], ref = POOL26[r]; return p && ref ? 2.0 * Math.sqrt(p / ref) : 2.0; };
+const stageW = (s, st, r) => st === 'G' ? (PRIZE_GF ? gfPrizeW(s, r) : (WC(s) ? 8.0 : 2.0)) : st === 'P' ? (WC(s) ? 0.6 : 0.9) : (WC(s) ? 0.4 : 0.5);
 const wmean = a => { let s = 0, w = 0; a.forEach(([v, k]) => { if (v != null) { s += v * k; w += k; } }); return w ? s / w : null; };
 function setScoreBefore(x, t) {
   const T = SET_T[x.s];
@@ -174,11 +182,11 @@ function feats(D, key, t, ts) {
   f.inPre = own ? own.pre : null; f.inStats = own ? own.stats : null;
   f.yr = [];
   sets.forEach(x => { if (YEAR(x.s) !== Y || x.s === ts) return; const sc = setScoreBefore(x, t); if (!sc) return;
-    f.yr.push([sc.v, x.parts ? 2.0 : stageW(x.s, sc.final ? 'G' : (x.stage === 'G' ? 'P' : x.stage))]); });
+    f.yr.push([sc.v, x.parts ? 2.0 : stageW(x.s, sc.final ? 'G' : (x.stage === 'G' ? 'P' : x.stage), x.r)]); });
   const lat = sets.filter(x => YEAR(x.s) === Y && x.s !== ts && setScoreBefore(x, t)).sort((a, b) => SET_T[b.s] - SET_T[a.s])[0];
   f.latest = lat ? setScoreBefore(lat, t).v : null;
   f.prevYear = null;
-  for (const back of [1, 2]) { const v = wmean(sets.filter(x => YEAR(x.s) === Y - back).map(x => [x.full, x.parts ? 2.0 : stageW(x.s, x.stage)])); if (v != null) { f.prevYear = v; break; } }
+  for (const back of [1, 2]) { const v = wmean(sets.filter(x => YEAR(x.s) === Y - back).map(x => [x.full, x.parts ? 2.0 : stageW(x.s, x.stage, x.r)])); if (v != null) { f.prevYear = v; break; } }
   f.prevAl = f.prevYear != null ? D.align(key, Y) : null;
   f.expGF = sets.filter(x => x.gfRank && SET_T[x.s] < t - 0.001 && x.s !== ts).length;
   f.expLAN = (D.lanAppear[key] || []).filter(tt => tt < t - 0.001).length;
@@ -275,6 +283,18 @@ if (require.main === module) {
   line('  без статов', { ...FIFA, sm: 0 }, { cfg: FIFA, word: 'ФИФА' });
   line('  без года в 2025–2026', { ...FIFA, cur2526: true }, { cfg: FIFA, word: 'ФИФА' });
   line('  + неотбор в финал (лучший)', { ...FIFA, missLo: 50, missW: 0.5, missNoCard: true }, { cfg: FIFA, word: 'ФИФА' });
+  if (process.argv.includes('--prize')) {
+    // A: прежняя сборка (MEASURE_HTML_OLD) с весами 2.0/8.0; B: нынешняя с весами по фонду. Бутстрэп по годам.
+    const pyB = (() => { PRIZE_GF = true; const D2 = build(J), e2 = events(D2); const r = { all: perYear(e2, FIFA), gf: perYear(e2, FIFA, gf), lan: perYear(e2, FIFA, lan) }; PRIZE_GF = false; return r; })();
+    let pyA = { all: perYear(evs, FIFA), gf: perYear(evs, FIFA, gf), lan: perYear(evs, FIFA, lan) };
+    if (process.env.MEASURE_HTML_OLD) { process.env.MEASURE_HTML = process.env.MEASURE_HTML_OLD; const J0 = dumpCards(), D0 = build(J0), e0 = events(D0);
+      pyA = { all: perYear(e0, FIFA), gf: perYear(e0, FIFA, gf), lan: perYear(e0, FIFA, lan) }; delete process.env.MEASURE_HTML; }
+    const bt = (A, B) => { const ys = Object.keys(A).filter(y => B[y] != null); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; let b = 0;
+      for (let i = 0; i < 2000; i++) { const sm = ys.map(() => ys[Math.floor(rnd() * ys.length)]); if (meanOf(B, sm) > meanOf(A, sm)) b++; } return b / 2000; };
+    const show = (n, p) => console.log(n.padEnd(30), meanOf(p.all).toFixed(3), ' финалы', meanOf(p.gf).toFixed(3), ' ЛАНы', meanOf(p.lan).toFixed(3), ' |', Object.entries(p.all).map(([y, v]) => y.slice(2) + ':' + v.toFixed(3)).join(' '));
+    show('прежние веса', pyA); show('веса по фонду', pyB);
+    console.log('по фонду лучше в ' + Math.round(bt(pyA.all, pyB.all) * 100) + '% выборок лет (финалы ' + Math.round(bt(pyA.gf, pyB.gf) * 100) + '%, ЛАНы ' + Math.round(bt(pyA.lan, pyB.lan) * 100) + '%)');
+  }
   if (process.argv.includes('--grid')) {
     const base = { mode: 'fifa', onlyUp: true };
     for (const pw of [0.2, 0.3, 0.4, 0.5, 0.6]) line('прошлый сезон ' + pw, { ...base, pw }, { cfg: base, word: 'шаг до' });
