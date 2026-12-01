@@ -868,7 +868,7 @@ const CC_STAGE_WEIGHT=[
   [/Last Chance/i,           0.4],
   [/Play-?In/i,              0.5],
   // Финал FNCS Solo Reload (S43): FNCS, но онлайн и в Reload, между финалом Reload Elite и гранд-финалом Мейджора.
-  [/Solo Reload.*Finals/i,   1.0],
+  [/Solo Reload.*Finals/i,   1.31],   // фонд как у FNCS Solos, $253.5k: 2.0×√(253.5k/591.5k)
   [/Reload.*Finals/i,        0.6],
   [/Reload.*(Heat|Play-?In)/i, 0.3],
   [/Reload.*Open/i,          0.15]
