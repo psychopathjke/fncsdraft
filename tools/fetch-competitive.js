@@ -88,7 +88,11 @@ function payout(table, rank, pts) {
   }));
   const RF = path.join(M, 'comp-results.json');
   const old = fs.existsSync(RF) ? JSON.parse(fs.readFileSync(RF, 'utf8')) : {};
-  const have = new Map((old.windows || []).map(r => [r.w, r]));
+  // Таблица, снятая до начала игр: у всех 0 очков, порядок — посев, а не итог (финал Solo Reload EU: «1-е место» Kaan
+  // на деле 28-е). Такие окна перекачиваются, пока не придут очки.
+  const stale = r => !/^LQ_|_Official$|^MannekenPis/.test(r.w) && r.top && r.top.length > 1 && r.top.every(x => !(x.pts > 0));
+  (old.windows || []).filter(stale).forEach(r => console.log('  перекачать (0 очков у всех): ' + r.w));
+  const have = new Map((old.windows || []).filter(r => !stale(r)).map(r => [r.w, r]));
   const done = [...byW.values()].filter(e => payTable(e.w) && !have.has(e.w));
   console.log('призовых окон за ' + YEAR + ': ' + [...byW.values()].filter(e => payTable(e.w)).length + ', новых к скачиванию: ' + done.length);
   const results = [...have.values()];
