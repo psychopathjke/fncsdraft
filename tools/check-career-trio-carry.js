@@ -66,7 +66,8 @@ const BOOT = `
     /* Считаем ТОЛЬКО свои сто ключей: с 4 сентября стык года ещё и
        пересобирает сцену (careerTrioRaids) и пишет в ту же память третьих
        по всему миру. Проверка здесь про ПЕРЕНОС, а не про размер книги. */
-    const mine=o=>Object.keys(o||{}).filter(k=>k.charAt(0)==='a' && k.indexOf('+b')>0);
+    // Ровно свои ключи a<i>+b<i>: «на a и с +b» ловило и настоящие пары сцены (adrixx+bambi), которые пишет стык года.
+    const mine=o=>Object.keys(o||{}).filter(k=>/^a[0-9]+[+]b[0-9]+$/.test(k));
     const after=mine(cr.trios).length;
     out.notes.before=before; out.notes.after=after;
     check('память троек пережила сезон', after>0, after+' из '+before);

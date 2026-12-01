@@ -1534,6 +1534,8 @@ function svOnShow(id){
 
 /* ЧТО НОВОГО. Список правится вместе с выкладкой: верхняя запись самая свежая. */
 const SV_LOG=[
+  {id:'0112', d:'01.12', ru:['Рейтинги: призовые за год и кэш-капы входят в рейтинг каждого года', 'Вес турнира по призовому фонду, во всех годах и регионах', 'FNCS Solo Reload: настоящие итоги финала, в Европе выиграл charyy', 'Сезон One Piece: карточки у всех игроков 2026 года', 'Драфт дня: игроки всего года и всех регионов, режим от сезона дня', 'Посты: на lfd отвечают vouch, на should i quit отвечают wtv'],
+    en:['Ratings: yearly prize money and cash cups count in every year', 'Tournament weight follows its prize pool, in every year and region', 'FNCS Solo Reload: the real final results, charyy won in Europe', 'One Piece season: cards for every 2026 player', 'Daily draft: players of the whole year and every region, mode from the day', 'Posts: lfd gets vouch replies, should i quit gets wtv']},
   {id:'3011b', d:'30.11', ru:['Квиз клубов: клубы по годам без нынешнего клуба на старых карточках', 'Кто выиграл финал: итоги FNCS Solos в ASIA, ME и OCE по финальным очкам', 'Менеджер: состав без своих игроков распускается', 'Новый креатор: Kdog'],
     en:['Club quiz: clubs by year without the current club on old cards', 'Who won the final: FNCS Solos results in ASIA, ME and OCE by final points', 'Manager: a squad with none of your players is dissolved', 'New creator: Kdog']},
   {id:'3011', d:'30.11', ru:['Клубы 2026: карточки года в клубах после летних и осенних переходов', 'Карьера: рост по возрасту спокойнее, у верха рейтинга торможение', '«До турнира» тренирует по дороге, буткемп даёт форму на большом событии',
@@ -1568,7 +1570,7 @@ const SV_LOG=[
   {id:'3010', d:'30.10', ru:['Вкладка «Профиль» со статистикой карьер и ачивками', 'Свой турнир: дата, режим, фонд и приглашённые'], en:['A Profile tab with career stats and achievements', 'Your own tournament: date, mode, prize pool and invites']}
 ];
 const SV_NEWS_KEY='fncsdraft_news_seen';
-const SV_REV='30.11g';   // метка выкладки: меняется, когда файл надо отдать под новым адресом
+const SV_REV='01.12';   // метка выкладки: меняется, когда файл надо отдать под новым адресом
 function svNewsUnseen(){ try{ return localStorage.getItem(SV_NEWS_KEY)!==SV_LOG[0].id; }catch(e){ return false; } }
 function svModal(html, cls){
   svModalClose();
