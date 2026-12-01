@@ -86747,9 +86747,13 @@ const SR43_DATE='22 ноя 2026';
   Object.keys(SR43_SOLOS).forEach(reg=>{
     const rows=SR43_SOLOS[reg]||[];
     const top=REGION_TOP[reg]||85, field=Math.max(rows.length, 2);
+    /* Число по призу, как строка призовых в рейтинге года: эталон — приз за победу (в EU $60k, столько же на игрока,
+       сколько победа в FNCS Solos и в гранд-финале Major); в 10 раз меньше денег — на 12 ниже. Без приза — по месту. */
+    const ref=Math.max(0, ...rows.map(r=>r[3]||0));
     rows.forEach(([nm, code, rank, usd])=>{
       const handle=spell.get(reg+'|'+String(nm).toLowerCase()) || (nm.charAt(0)+nm.slice(1).toLowerCase());
-      const base=Math.round(clamp(top-(rank-1)/(field-1)*(top-62), 30, 99));
+      const base=Math.round(clamp(usd>0 && ref>0 ? top-12*Math.log10(ref/usd)
+        : top-(rank-1)/(field-1)*(top-62), 30, 99));
       pushCard({
         handle, nat:code ? (CC_RU[code]||null) : null, natSource:'epic',
         region:reg, event:'FNCS 2026 Solo Reload — Finals ('+T1_REGION_NAME[reg]+')', date:SR43_DATE,
