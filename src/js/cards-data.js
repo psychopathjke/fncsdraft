@@ -56096,6 +56096,9 @@ var RATING_FLOOR={};
   let fromLiqui=0;
   PLAYERS_BASE.forEach(q=>{
     if(q.org) return;
+    /* Нынешний клуб не ставится на карточку прошлого года (1.12, игрок: у Kurama Gentle Mates на карточках 2022-го,
+       клуба тогда ещё не было): правило выше — карточка своего года без клуба на дату турнира остаётся без клуба. */
+    if(/^[hijkeft][1-4]$/.test(String(q.cardSet||''))) return;
     const club=LIQUI_CLUB[q.handle] || (q.liquiName && LIQUI_CLUB[q.liquiName]);
     // Нынешний клуб, а не клуб на дату турнира: квиз клубов такие не берёт.
     if(club){ q.org=club; if(q._yearCard) q._orgNow=true; fromLiqui++; }
@@ -56182,6 +56185,13 @@ var RATING_FLOOR={};
   {
     // Карточки 2026-го: Мейджоры, Solos, а ещё Reload Elite Series (r1–r4), недели дивизиона и Саммит по названию события.
     const is26=q=>q.cardSet==='m1' || q.cardSet==='m2' || q.cardSet==='s42' || q.cardSet==='sr43' || /2026|Reload Elite Series/.test(String(q.event||''));
+    /* Переходы считаются с июля (после ростеров Мейджора 2), поэтому нынешний клуб — только на карточках после июля
+       (1.12: Sky и Scroll в Gentle Mates на Мейджоре 1, а были в All Gamers). Весенняя карточка без клуба берёт клуб,
+       из которого игрок ушёл после июля: тогда он ещё был там (Kurama — Gentle Mates на Саммите). */
+    const MON26=['янв','фев','мар','апр','ма','июн','июл','авг','сен','окт','ноя','дек'];
+    const late26=q=>{ if(q.cardSet==='s42' || q.cardSet==='sr43') return true; if(q.cardSet==='m1' || q.cardSet==='m2') return false;
+      const d=String(q.date||'').toLowerCase(), iso=d.match(/2026-([0-9][0-9])/); if(iso) return +iso[1]>=7;
+      const w=d.match(/[а-яё]+/g); if(!w) return true; const m=MON26.findIndex(x=>w[w.length-1].indexOf(x)===0); return m<0 || m>=6; };
     const regs=new Map(), known=new Map();
     PLAYERS_BASE.forEach(q=>{ if(q.org) known.set(_orgNorm(q.org), q.org); if(!is26(q)) return;
       const n=_orgNorm(q.handle); let s=regs.get(n); if(!s){ s=new Set(); regs.set(n, s); } s.add(q.region||''); });
@@ -56199,6 +56209,7 @@ var RATING_FLOOR={};
         if(!fromHit && !natHit) return;
       }
       const to=e[0], club=to ? (CLUB_ALIAS[to] || known.get(_orgNorm(to)) || to) : null;
+      if(!late26(q)){ const from=(e[2]||[])[0]; if(!q.org && from){ q.org=CLUB_ALIAS[from] || known.get(_orgNorm(from)) || from; moved++; } return; }
       if(q.org!==club){ q.org=club; moved++; }
     });
     /* Поверх переходов: список игрока из ТГ (30.11), свежее Liquipedia. Сначала уходы (только из того клуба,
@@ -56217,9 +56228,10 @@ var RATING_FLOOR={};
     };
     const lc=s=>String(s||'').toLowerCase().trim();
     Object.keys(ORG_FIX_2026.out).forEach(club=>{ const hs=new Set(ORG_FIX_2026.out[club].map(lc));
-      PLAYERS_BASE.forEach(q=>{ if(is26(q) && hs.has(lc(q.handle)) && q.org===club){ q.org=null; moved++; } }); });
+      PLAYERS_BASE.forEach(q=>{ if(!is26(q) || !hs.has(lc(q.handle))) return;
+        if(late26(q)){ if(q.org===club){ q.org=null; moved++; } } else if(!q.org){ q.org=club; moved++; } }); });
     Object.keys(ORG_FIX_2026.in).forEach(club=>{ const hs=new Set(ORG_FIX_2026.in[club].map(lc));
-      PLAYERS_BASE.forEach(q=>{ if(is26(q) && hs.has(lc(q.handle)) && q.org!==club){ q.org=club; moved++; } }); });
+      PLAYERS_BASE.forEach(q=>{ if(is26(q) && late26(q) && hs.has(lc(q.handle)) && q.org!==club){ q.org=club; moved++; } }); });
     if(typeof console!=='undefined' && console.debug) console.debug('2026 clubs now:', moved);
   }
 

@@ -1034,7 +1034,11 @@
     var pw = winner.power || 1, pl = loser.power || 1;
     var even = 2 * Math.min(pw, pl) / (pw + pl);
     var zw = MEMBER_LOSS_ZONE[Math.min(MEMBER_LOSS_ZONE.length - 1, Math.max(0, currentZoneRef() || 0))];
-    var pDie = Math.min(0.95, MEMBER_LOSS * zw * even), pKnock = Math.min(0.97, pDie / (1 - RES_FREE));
+    /* Отряд больше дуо: каждый лишний живой тиммейт — ещё одна возможность пасть в выигранной драке
+       (1.12, игрок: «когда умирают тиммейты, умираю и я»; в скваде всё выглядело как смерть всем отрядом).
+       Дуо как было (калибровка по реплеям дуо); трио и сквад — ОЦЕНКА, реплеев сквадов нет. */
+    var p1 = MEMBER_LOSS * zw * even, extra = Math.max(0, aliveOf(winner) - 2);
+    var pDie = Math.min(0.95, 1 - Math.pow(1 - Math.min(0.95, p1), 1 + extra)), pKnock = Math.min(0.97, pDie / (1 - RES_FREE));
     var roll = rng();
     if(roll >= pKnock) return;
     var left = []; for(var i=0;i<winner.mAlive.length;i++) if(winner.mAlive[i]) left.push(i);
