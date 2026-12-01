@@ -55068,6 +55068,23 @@ const S43_SEASON={"OCE":{"zeka shes 10. ok":{"n":"zeka shes 10. ok","al":["zek",
       if(q && q.cardSet==='sr43' && q.handle===handle){ q.rating=v; q.rarity=rarityForRating(v); q._targetOvr=v; q._eventOvr=v; }
     });
   });
+  /* Карточка S43 у всех, кто играл сезоны 2026 (его «у всех с прошлых сезонов должны быть карточки»): кто в S43 ничего
+     не сыграл, получает карточку с рейтингом последнего сезона (_carry, число ставит yearRatingPass после расчёта). */
+  const has43=new Set(), last=new Map(), ORD={m1:1, m2:2, s42:3};
+  PLAYERS_BASE.forEach(q=>{ if(!q || q.tier!=='cardmode' || !q.handle) return; const k=q.region+'|'+q.handle.toLowerCase();
+    if(q.cardSet==='sr43') has43.add(k);
+    else if(ORD[q.cardSet]){ const c=last.get(k); if(!c || ORD[q.cardSet]>ORD[c.cardSet] || (q.cardSet===c.cardSet && q.rating>c.rating)) last.set(k, q); } });
+  // Все ники аккаунта, сыгравшего S43 (ZLinkRain = Zlink): иначе его старая карточка под другим ником получила бы повтор.
+  Object.keys(S43_SEASON).forEach(reg=>Object.entries(S43_SEASON[reg]).forEach(([k, x])=>[k].concat(x.al||[]).forEach(z=>has43.add(reg+'|'+z))));
+  last.forEach((src, k)=>{ if(has43.has(k)) return;
+    pushCard({
+      handle:src.handle, nat:src.nat||null, natSource:src.natSource||null,
+      region:src.region, event:'Season 43: no events played ('+(T1_REGION_NAME[src.region]||src.region)+')', date:SR43_DATE,
+      placement:null, note:'', tier:'cardmode', cardSet:'sr43', rarity:src.rarity, rating:src.rating, org:src.org||null
+    });
+    const q=PLAYERS_BASE[PLAYERS_BASE.length-1];
+    if(q && q.cardSet==='sr43' && q.handle===src.handle){ q._carry=true; q._from=src; q.rating=src.rating; q._targetOvr=src.rating; q._eventOvr=src._eventOvr; }
+  });
 })();
 
 // The circuit ran in seven regions, so a cup is a set of regional cups the way
@@ -66848,7 +66865,7 @@ const GF_POOL={"h3":{"EU":1200000,"NAC":750000,"NAW":300000,"BR":300000,"ASIA":1
     const stageW=q=>{ if(ledgerSet(q.cardSet)) return 2.0; const st=stageOf(q); return st==='G' ? gfW(q)
       : st==='P' ? (isWC(q.cardSet) ? 0.6 : 0.9) : (isWC(q.cardSet) ? 0.4 : 0.5); };
     const list=PLAYERS_BASE.filter(q=>q.tier==='cardmode' && SET_T[q.cardSet]!=null && q._eventOvr!=null
-      && !(q.rating>100) && !(q._eventOvr>100));
+      && !(q.rating>100) && !(q._eventOvr>100) && !q._carry);
     const P={};
     list.forEach(q=>{
       const k=keyOf(q), y=yearOfSet(q.cardSet);
@@ -66977,6 +66994,9 @@ const EARN_Y={"2019":[["Bugha",3081292],["psalm",1827000],["aqua",1821492],["nyh
         q.rating=fin; q._targetOvr=fin; q.rarity=rarityForRating(fin); q._attrs=null;
       });
     });
+    // Карточка S43 без турниров — рейтинг последнего сезона того же человека, как у неигравшего в ФИФЕ.
+    PLAYERS_BASE.forEach(q=>{ if(!q._carry || !q._from) return; const r=q._from.rating;
+      q.rating=r; q._targetOvr=r; q._eventOvr=q._from._eventOvr; q.rarity=rarityForRating(r); q._attrs=null; q._yr=q._from._yr; });
     /* КАРТОЧКИ ФОРМЫ, как TOTW/TOTS в ФИФЕ: лучшие выступления в гранд-финалах FNCS, на ЛАНах и в финалах
        World Cup — отдельная карточка того же человека с прибавкой. Личной игры на событии в выгрузках нет
        (Tracker отдаёт командные строки), поэтому выступление — место команды и её килы:

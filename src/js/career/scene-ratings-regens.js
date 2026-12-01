@@ -1030,6 +1030,7 @@ function ccSeasonOvrCalc(RS){
   PLAYERS_BASE.forEach(c=>{
     if(ccCardYear(c)!==ccNowYear()) return;
     if(LEDGER && !/^(r[1-4]|sr43)$/.test(String(c.cardSet||''))) return;
+    if(c._carry) return;   // карточка S43 без турниров: повтор прошлого сезона, не событие
     /* Число этого вечера, а не карточки: attrsFor читает q.rating, а в него
        подмешаны три лучшие карточки человека за все годы. Правка: «не надо прошлые карточки притягивать к рейтингу, только
        2026 год». _eventOvr — то же число до подмеса, см. блок careerOf. */
