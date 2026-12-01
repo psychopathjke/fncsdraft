@@ -1534,6 +1534,8 @@ function svOnShow(id){
 
 /* ЧТО НОВОГО. Список правится вместе с выкладкой: верхняя запись самая свежая. */
 const SV_LOG=[
+  {id:'0112b', d:'01.12', ru:['Трио и сквады: игроки чаще гибнут по одному, а не всем отрядом', 'Клубы 2026: весной клуб, где игрок был тогда, осенние переходы только на осенних карточках', 'Квиз клубов: Kurama в Gentle Mates в 2026, Queasy там не был'],
+    en:['Trios and squads: players fall one by one more often, not the whole squad at once', '2026 clubs: spring cards keep the club of that time, autumn moves only on autumn cards', 'Club quiz: Kurama in Gentle Mates in 2026, Queasy was never there']},
   {id:'0112', d:'01.12', ru:['Рейтинги: призовые за год и кэш-капы входят в рейтинг каждого года', 'Вес турнира по призовому фонду, во всех годах и регионах', 'FNCS Solo Reload: настоящие итоги финала, в Европе выиграл charyy', 'Сезон One Piece: карточки у всех игроков 2026 года', 'Драфт дня: игроки всего года и всех регионов, режим от сезона дня', 'Посты: на lfd отвечают vouch, на should i quit отвечают wtv'],
     en:['Ratings: yearly prize money and cash cups count in every year', 'Tournament weight follows its prize pool, in every year and region', 'FNCS Solo Reload: the real final results, charyy won in Europe', 'One Piece season: cards for every 2026 player', 'Daily draft: players of the whole year and every region, mode from the day', 'Posts: lfd gets vouch replies, should i quit gets wtv']},
   {id:'3011b', d:'30.11', ru:['Квиз клубов: клубы по годам без нынешнего клуба на старых карточках', 'Кто выиграл финал: итоги FNCS Solos в ASIA, ME и OCE по финальным очкам', 'Менеджер: состав без своих игроков распускается', 'Новый креатор: Kdog'],
@@ -1570,7 +1572,7 @@ const SV_LOG=[
   {id:'3010', d:'30.10', ru:['Вкладка «Профиль» со статистикой карьер и ачивками', 'Свой турнир: дата, режим, фонд и приглашённые'], en:['A Profile tab with career stats and achievements', 'Your own tournament: date, mode, prize pool and invites']}
 ];
 const SV_NEWS_KEY='fncsdraft_news_seen';
-const SV_REV='01.12';   // метка выкладки: меняется, когда файл надо отдать под новым адресом
+const SV_REV='01.12b';   // метка выкладки: меняется, когда файл надо отдать под новым адресом
 function svNewsUnseen(){ try{ return localStorage.getItem(SV_NEWS_KEY)!==SV_LOG[0].id; }catch(e){ return false; } }
 function svModal(html, cls){
   svModalClose();
