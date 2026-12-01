@@ -142149,6 +142149,41 @@ function ccOrphanPairs(pool, taken, rnd, spare, seats){
    Reload топ-20 74 / 82, хиты, финал Мейджора и Глобалы 75.6 / 93, один и тот же бросок.
    0 не передаём: строго сильнейшие одни и те же каждый раз, войти нельзя (по той же причине CC_TRIO_TOP бросает
    монету). */
+/* Сквад = две записанные пары, соседние по силе в своём регионе.
+   Раньше к паре добирали двоих свободных, а сильные все стоят в парах: в 2019 у 27 сквадов из 64
+   добранный был на 10+ ниже пары (Crue 92 & Pez1x 88 + 75, 72). Пары сводятся по сезонному пулу,
+   поэтому состав держится весь сезон; если пары-соседа нет в комнате, работает старый добор. */
+function ccSquadPairs(){
+  const pl=careerPools();
+  const key=d=>d.cards.map(c=>hKey(c)).sort().join('+');
+  const reg=d=>String(d.cards[0].region || d.cards[0].cardRegion || 'EU');
+  const by={};
+  ((pl && pl.duos)||[]).forEach(d=>{ if(d && d.cards && d.cards.length===2) (by[reg(d)]=by[reg(d)]||[]).push(d); });
+  const m=new Map();
+  Object.keys(by).forEach(r=>{
+    const l=by[r].slice().sort((a,b)=>(ccDuoOvr(b)-ccDuoOvr(a)) || (key(a)<key(b) ? -1 : 1));
+    for(let i=0;i+1<l.length;i+=2){ m.set(key(l[i]), key(l[i+1])); m.set(key(l[i+1]), key(l[i])); }
+  });
+  return m;
+}
+function ccSquadMerge(allDuos, need){
+  const m=ccSquadPairs();
+  const key=d=>d.cards.map(c=>hKey(c)).sort().join('+');
+  const at=new Map();
+  allDuos.forEach(d=>{ if(d && d.cards && d.cards.length===2) at.set(key(d), d); });
+  const used=new Set(), out=[];
+  allDuos.forEach(d=>{
+    if(out.length>=need || !d || !d.cards) return;
+    if(d.cards.length!==2){ out.push(d); return; }
+    const k=key(d);
+    if(used.has(k)) return;
+    used.add(k);
+    const pk=m.get(k), p=(pk && !used.has(pk)) ? at.get(pk) : null;
+    if(p){ used.add(pk); out.push({cards:d.cards.concat(p.cards)}); }
+    else out.push(d);
+  });
+  return out;
+}
 function ccDuoOvr(d){
   const cs=(d && d.cards) || [];
   let s=0, n=0;
@@ -142391,7 +142426,7 @@ function careerCupFieldRaw(cr, mine, size, salt, open, sharp){
       // Из чего сложен сид (careerSeed): разошёлся s — видно, что именно.
       '.c'+cr.season+'w'+((cr.seedWeek!=null) ? cr.seedWeek : careerWeek())+'d'+cr.division+'.e'+String(ccHashStr(String((typeof CC_MP_SEED!=='undefined' && CC_MP_SEED)||''))).slice(0,6)+
       (ccRaceLock() ? '.L' : '')+'.z'+careerSquadSize()+(CC_MP_FMT_WHY ? ':'+CC_MP_FMT_WHY : ''); }catch(e){ CC_MP_FIELD_FP='fp-err'; }
-  const cores=(per>2) ? allDuos.slice(0, need) : allDuos;
+  const cores=(per===4) ? ccSquadMerge(allDuos, need) : (per>2) ? allDuos.slice(0, need) : allDuos;
   const extras=[];
   /* Хвост очереди больше не разбираем на третьих. С тех пор как careerPools кладёт
      в players весь ростер свободными агентами (565 на ~100 мест), третьих хватает,
@@ -142534,7 +142569,7 @@ function careerCupFieldRaw(cr, mine, size, salt, open, sharp){
      сильного свободного никто и не претендует. */
   if(per>2){
     cores.slice()
-      .filter(d=>!reserved.has(coreKey(d.cards)) &&
+      .filter(d=>d.cards.length<per && !reserved.has(coreKey(d.cards)) &&
                  /* Память, которую нельзя прочитать (третий встал в записанную
                     пару года), памятью не считается — такая пара выбирает
                     заново, по силе. Признак сезонный, а не недельный: см.
