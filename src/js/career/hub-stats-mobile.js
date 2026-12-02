@@ -283,6 +283,8 @@ function ccVodAnswer(k){
 }
 function careerPrAdd(ranked, meta){
   if(!ranked || ranked.length<2) return;
+  // Вечер дотикал после удаления карьеры (журнал 02.12, iPhone на экране создания): записывать некуда.
+  if(typeof CAREER==='undefined' || !CAREER || !CAREER.career) return;
   // Счёт с соперником сезона - по первой таблице дня (ccRivalAfterTable).
   try{ ccRivalAfterTable(ranked); }catch(e){}
   try{

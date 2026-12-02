@@ -614,11 +614,22 @@ function ccLanSceneDuo(duo){
   if(!Array.isArray(duo) || duo.length!==2 || typeof CAREER==='undefined' || !CAREER || !CAREER.career) return duo;
   let duos=[];
   try{ duos=(careerPools()||{}).duos||[]; }catch(e){ return duo; }
+  /* Свои люди парой на сцене не считаются. Сцена помнит G13ras+charyy и тогда, когда charyy
+     у игрока в напарниках: строка финала Копенгагена «G13ras + кто-то» пересобиралась
+     из записи в «G13ras + charyy», и charyy выигрывал Глобалы дважды (кнопка бага 02.12). */
+  const own=new Set();
+  try{
+    ccM23Mine().concat(typeof ccRaceAllCards==='function' ? (ccRaceAllCards()||[]) : [])
+      .forEach(c=>{ if(c && c.handle) own.add(hKey(c)); });
+  }catch(e){}
   const mateOf=h=>{
     const k=hKey(h);
     for(let i=0;i<duos.length;i++){
       const cs=(duos[i].cards||[]).filter(Boolean);
-      if(cs.length===2 && cs.some(c=>hKey(c)===k)) return cs.find(c=>hKey(c)!==k) || null;
+      if(cs.length===2 && cs.some(c=>hKey(c)===k)){
+        const m=cs.find(c=>hKey(c)!==k) || null;
+        return m && own.has(hKey(m)) ? null : m;
+      }
     }
     return null;
   };
