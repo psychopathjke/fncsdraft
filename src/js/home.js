@@ -999,11 +999,24 @@ function qzWhen(d){
 // Клубы игрока в порядке первого появления на карточках, с годом. Берутся те, у кого их три и больше.
 function qzClubPool(){
   if(qzClubPool.c) return qzClubPool.c;
-  const by=new Map();
+  const cards=new Map();
   // Нынешний клуб на старой карточке (_orgNow) пропускается: иначе у ajerss выходил Gen.G в 2019-м.
   PLAYERS_BASE.forEach(p=>{ if(!p || !p.handle || !p.org || p._orgNow) return; const t=qzWhen(p.date); if(!t) return;
-    const k=hKey(p); let m=by.get(k); if(!m) by.set(k, m={}); if(!m[p.org] || t<m[p.org]) m[p.org]=t; });
-  return qzClubPool.c=gpPool().map(r=>{ const m=by.get(r.k); if(!m) return null;
+    const k=hKey(p); let a=cards.get(k); if(!a) cards.set(k, a=[]); a.push({p, t}); });
+  /* Тёзки (баг с кнопки 01.12: «Both Chap's (American and Swiss) clubs were combined»): под ником Chap три человека, из
+     США, Швейцарии и Бразилии, и цепочка склеивала клубы всех. Берутся карточки страны строки (r.c), карточки без страны -
+     если их регион тот же, что у карточек этой страны. Страны на карточках разные, а своей нет - игрок в вопрос не идёт. */
+  const natOf=p=>{ const n=p.nat||''; return n && typeof FLAG_CODE!=='undefined' ? String(FLAG_CODE[n]||'').toLowerCase() : ''; };
+  const mine=(r, list)=>{
+    const codes=new Set(list.map(x=>natOf(x.p)).filter(Boolean));
+    if(codes.size<=1) return list;
+    const c=String(r.c||'').toLowerCase(), own=list.filter(x=>natOf(x.p)===c);
+    if(!c || !own.length) return null;
+    const regs=new Set(own.map(x=>x.p.region));
+    return list.filter(x=>natOf(x.p)===c || (!natOf(x.p) && regs.has(x.p.region)));
+  };
+  return qzClubPool.c=gpPool().map(r=>{ const list=cards.get(r.k), use=list && mine(r, list); if(!use) return null;
+    const m={}; use.forEach(({p, t})=>{ if(!m[p.org] || t<m[p.org]) m[p.org]=t; });
     const chain=Object.keys(m).map(o=>({o, t:m[o], y:Math.floor(m[o]/100)})).sort((a,b)=>a.t-b.t || (a.o<b.o ? -1 : 1));
     return chain.length>=3 ? {r, chain} : null; }).filter(Boolean);
 }

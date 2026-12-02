@@ -99,7 +99,7 @@ function ccBackSnap(force){
   if(!force && last && Math.abs(ccDaysBetween(last.day, day))<CC_BACK_GAP && last.season===cr.season) return false;
   const pl=CAREER.player||{}, row={day:day, season:cr.season, ovr:Math.round(pl.ovrExact!=null ? pl.ovrExact : (pl.ovr||0)), earn:Math.round(cr.earnings||0), div:cr.division||null, at:Date.now()};
   const key=ccBackKey()+'_'+day;
-  const raw=JSON.stringify(CAREER), season=cr.season;
+  const raw=ccCareerJson(), season=cr.season;
   CC_BACK_LAST=ccCloudPack(raw).then(z=>ccIdbPut(key, z)).then(()=>{
     const now=ccBackList().filter(x=>x.day!==day); now.push(row); now.sort((a,b)=>a.at-b.at);
     // Остаются недели этого сезона и последние CC_BACK_KEEP; остальное и всё сверх CC_BACK_MAX уходит, старое первым.
@@ -447,7 +447,7 @@ function ccUndoSnap(){
      удалялся первым, когда не хватало места на сейв (ccSaveMakeRoom), и откат
      был в одной карьере и пропадал в другой. */
   if(typeof indexedDB!=='undefined'){
-    const data=JSON.stringify(CAREER);
+    const data=ccCareerJson();
     // Метка сразу: чтение снимка (ccIdbGet) встаёт в очередь базы после этой записи.
     try{ localStorage.setItem(key, JSON.stringify({day:day, idb:1, data:'idb'})); }catch(e){ return; }
     ccIdbPut(key, data).catch(()=>{ try{ localStorage.removeItem(key); }catch(e){} });
@@ -455,7 +455,7 @@ function ccUndoSnap(){
   }
   // Сжатие в воркере, как у сейва (ccLzPut): снимок снят сейчас, на диск ляжет, когда досчитается.
   try{ localStorage.removeItem(key);
-       ccLzPut(key, JSON.stringify(CAREER), z=>{ try{ localStorage.setItem(key, JSON.stringify({day:day, data:CC_SAVE_LZ+z})); }catch(e){ try{ localStorage.removeItem(key); }catch(e2){} } });
+       ccLzPut(key, ccCareerJson(), z=>{ try{ localStorage.setItem(key, JSON.stringify({day:day, data:CC_SAVE_LZ+z})); }catch(e){ try{ localStorage.removeItem(key); }catch(e2){} } });
        if(CC_LZ_Q[key]) CC_LZ_Q[key].day=day; }
   catch(e){ try{ localStorage.removeItem(key); }catch(e2){} }
 }

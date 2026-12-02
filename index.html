@@ -128876,6 +128876,25 @@ try{
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') out(); });
 }catch(e){}
 const CC_FF_SAVE_DAYS=7;
+/* Сейв пишет НАСТОЯЩИЙ состав, а не состав вечера (баги с кнопки 29.11–02.12: «Сезон в дуо, а вас трое», «can't change trio»).
+   Кап другого формата (ccEventRosterBegin) и выезд с позванными (ccAwayPlay) на вечер подменяют CAREER.partners; сейв
+   посреди вечера писал подмену, и вкладка, закрытая до конца вечера, оставляла в составе стэнд-инов. */
+function ccRealPartners(){
+  const sw=typeof CC_FMT_SWAP_LIVE!=='undefined' ? CC_FMT_SWAP_LIVE : null;
+  if(typeof CC_AWAY_KEEP!=='undefined' && CC_AWAY_KEEP) return CC_AWAY_KEEP;
+  if(sw && !sw.mp && !sw.done && Array.isArray(sw.prev)) return {partners:sw.prev};
+  return null;
+}
+function ccCareerJson(){
+  const real=ccRealPartners();
+  if(!real || !CAREER) return JSON.stringify(CAREER);
+  const cur=CAREER.partners, curR=CAREER.rosters, hasR=real.fmt && CAREER.rosters;
+  let r0;
+  CAREER.partners=real.partners;
+  if(hasR){ r0=CAREER.rosters[real.fmt]; if(real.roster===undefined) delete CAREER.rosters[real.fmt]; else CAREER.rosters[real.fmt]=real.roster; }
+  try{ return JSON.stringify(CAREER); }
+  finally{ CAREER.partners=cur; if(hasR){ if(r0===undefined) delete curR[real.fmt]; else curR[real.fmt]=r0; } }
+}
 function careerSave(){
   if(!CAREER) return;
   if(CAREER._mgr){ if(typeof mgrSave==='function') mgrSave(); return; }   // теневая карьера Fortnite Manager
@@ -128924,7 +128943,7 @@ function careerSave(){
   let lz=false, room=0, idb=false;
   for(let step=0; step<=CC_SAVE_TRIM.length; step++){
     try{
-      const json=JSON.stringify(CAREER);
+      const json=ccCareerJson();
       // Слот уже в IndexedDB (ccIdbSaveOwn) — туда же, без сжатия и без проб localStorage.
       if(CC_IDB_ON[key]){ ccLzDrop(key); if(!ccIdbSaveOwn(key, json, CAREER)){ const q=new Error('quota'); q.name='QuotaExceededError'; throw q; } }
       else {
@@ -142841,6 +142860,10 @@ function careerMigratePartners(){
      are on disk — his squad of himself, Scroll and Sky came back as himself,
      Sky and Sky. The first chair is the one kept, because that is the one they
      were sitting in when the second was opened. */
+  /* Стэнд-ин (ccEventRosterBegin, флаг standin) живёт один вечер. В сохранённом составе он остался от сейва посреди
+     вечера (до ccCareerJson): «Сезон в дуо, а вас трое» и закрытые турниры. Убирается при загрузке. */
+  if((CAREER.partners||[]).some(p=>p && p.standin)){ CAREER.partners=CAREER.partners.filter(p=>p && !p.standin); careerSave(); }
+  if(CAREER.rosters) Object.keys(CAREER.rosters).forEach(f=>{ const r=CAREER.rosters[f]; if(Array.isArray(r) && r.some(p=>p && p.standin)) CAREER.rosters[f]=r.filter(p=>p && !p.standin); });
   const seen=new Set(), out=[];
   (CAREER.partners||[]).filter(Boolean).forEach(p=>{
     const k=ccMateKeyOf(p);
@@ -153605,7 +153628,9 @@ const CC_STEPS=[
   {id:'home', ok:cr=>[cr.spots, cr.soloSpots].some(o=>o && Object.keys(o).some(k=>o[k]!=null && o[k]!==''))},
   {id:'half', ok:(cr, log)=>log.some(r=>r && r.of>1 && r.place<=r.of/2)},
   {id:'q25',  ok:(cr, log)=>log.some(r=>r && r.of>3 && r.place<=r.of/4)},
-  {id:'div',  ok:cr=>cr.steps && cr.steps.div0!=null && cr.division<cr.steps.div0},
+  // Подниматься некуда (год без дивизионов, как 2024, или старт в Д1) - шаг засчитан: иначе на нём вставали все следующие
+  // (баг с кнопки 02.12: «cannot move up a division to complete the steps to get on a roster»).
+  {id:'div',  ok:cr=>ccNoDivisions() || (cr.steps && cr.steps.div0!=null && (cr.division<cr.steps.div0 || cr.steps.div0<=1))},
   {id:'cash', ok:cr=>(cr.earnings||0)>0},
   {id:'q10',  ok:(cr, log)=>log.some(r=>r && r.of>9 && r.place<=r.of/10)},
   {id:'club', ok:()=>!!(CAREER.org && CAREER.org.name)}
@@ -162402,7 +162427,7 @@ function ccBackSnap(force){
   if(!force && last && Math.abs(ccDaysBetween(last.day, day))<CC_BACK_GAP && last.season===cr.season) return false;
   const pl=CAREER.player||{}, row={day:day, season:cr.season, ovr:Math.round(pl.ovrExact!=null ? pl.ovrExact : (pl.ovr||0)), earn:Math.round(cr.earnings||0), div:cr.division||null, at:Date.now()};
   const key=ccBackKey()+'_'+day;
-  const raw=JSON.stringify(CAREER), season=cr.season;
+  const raw=ccCareerJson(), season=cr.season;
   CC_BACK_LAST=ccCloudPack(raw).then(z=>ccIdbPut(key, z)).then(()=>{
     const now=ccBackList().filter(x=>x.day!==day); now.push(row); now.sort((a,b)=>a.at-b.at);
     // Остаются недели этого сезона и последние CC_BACK_KEEP; остальное и всё сверх CC_BACK_MAX уходит, старое первым.
@@ -162750,7 +162775,7 @@ function ccUndoSnap(){
      удалялся первым, когда не хватало места на сейв (ccSaveMakeRoom), и откат
      был в одной карьере и пропадал в другой. */
   if(typeof indexedDB!=='undefined'){
-    const data=JSON.stringify(CAREER);
+    const data=ccCareerJson();
     // Метка сразу: чтение снимка (ccIdbGet) встаёт в очередь базы после этой записи.
     try{ localStorage.setItem(key, JSON.stringify({day:day, idb:1, data:'idb'})); }catch(e){ return; }
     ccIdbPut(key, data).catch(()=>{ try{ localStorage.removeItem(key); }catch(e){} });
@@ -162758,7 +162783,7 @@ function ccUndoSnap(){
   }
   // Сжатие в воркере, как у сейва (ccLzPut): снимок снят сейчас, на диск ляжет, когда досчитается.
   try{ localStorage.removeItem(key);
-       ccLzPut(key, JSON.stringify(CAREER), z=>{ try{ localStorage.setItem(key, JSON.stringify({day:day, data:CC_SAVE_LZ+z})); }catch(e){ try{ localStorage.removeItem(key); }catch(e2){} } });
+       ccLzPut(key, ccCareerJson(), z=>{ try{ localStorage.setItem(key, JSON.stringify({day:day, data:CC_SAVE_LZ+z})); }catch(e){ try{ localStorage.removeItem(key); }catch(e2){} } });
        if(CC_LZ_Q[key]) CC_LZ_Q[key].day=day; }
   catch(e){ try{ localStorage.removeItem(key); }catch(e2){} }
 }
@@ -168969,6 +168994,7 @@ function ccAwayMateFor(reg, day){
   if(!a || a.reg!==reg || !a.rec) return null;
   return (a.day===day || (a.week && a.week===careerMonday(day))) ? a : null;
 }
+let CC_AWAY_KEEP=null;   // {partners, fmt, roster} - свой состав на время выезда с позванными (см. ccCareerJson)
 async function ccAwayPlay(reg, day){
   day=day||careerToday();
   if(CAREER_RUN || ccAwayWhy(reg, day)) return;
@@ -168994,12 +169020,12 @@ async function ccAwayPlay(reg, day){
     if(amRecs.length){
       const keys=new Set(amRecs.map(x=>hKey(x.card.handle||'')));
       const notIn=r=>{ const c=r && ccMateCardOf(r); return !c || !keys.has(hKey(c.handle||'')); };
-      awayKeepPartners=CAREER.partners;
+      awayKeepPartners=CAREER.partners; CC_AWAY_KEEP={partners:awayKeepPartners};
       CAREER.partners=amRecs.concat((awayKeepPartners||[]).filter(Boolean).filter(notIn)).slice(0, Math.max(1, careerMateSeats()));
       // Кап другого формата, чем сезон, берёт состав формата (ccFmtRoster), а не кресла сезона.
       const f=ev ? ccPickFormat(ev) : 0;
       if(f && f!==1 && f!==careerSquadSize()){
-        CAREER.rosters=CAREER.rosters||{}; awayFmt=f; awayKeepRoster=CAREER.rosters[f];
+        CAREER.rosters=CAREER.rosters||{}; awayFmt=f; awayKeepRoster=CAREER.rosters[f]; CC_AWAY_KEEP.fmt=f; CC_AWAY_KEEP.roster=awayKeepRoster;
         CAREER.rosters[f]=amRecs.concat((awayKeepRoster||[]).filter(notIn)).slice(0, f-1);
       }
     }
@@ -169018,6 +169044,7 @@ async function ccAwayPlay(reg, day){
     await careerPlayRun(next);
   } finally {
     CC_REGION_AS=was; CC_AWAY=null;
+    CC_AWAY_KEEP=null;
     if(awayFmt){ if(awayKeepRoster===undefined) delete CAREER.rosters[awayFmt]; else CAREER.rosters[awayFmt]=awayKeepRoster; }
     if(awayKeepPartners!==undefined){ CAREER.partners=awayKeepPartners; awayKeepPartners=undefined; if(cr.awayMate && !cr.awayMate.week) delete cr.awayMate; careerSave(); }
     if(day!==today) cr.day=today;
@@ -180069,11 +180096,24 @@ function qzWhen(d){
 // Клубы игрока в порядке первого появления на карточках, с годом. Берутся те, у кого их три и больше.
 function qzClubPool(){
   if(qzClubPool.c) return qzClubPool.c;
-  const by=new Map();
+  const cards=new Map();
   // Нынешний клуб на старой карточке (_orgNow) пропускается: иначе у ajerss выходил Gen.G в 2019-м.
   PLAYERS_BASE.forEach(p=>{ if(!p || !p.handle || !p.org || p._orgNow) return; const t=qzWhen(p.date); if(!t) return;
-    const k=hKey(p); let m=by.get(k); if(!m) by.set(k, m={}); if(!m[p.org] || t<m[p.org]) m[p.org]=t; });
-  return qzClubPool.c=gpPool().map(r=>{ const m=by.get(r.k); if(!m) return null;
+    const k=hKey(p); let a=cards.get(k); if(!a) cards.set(k, a=[]); a.push({p, t}); });
+  /* Тёзки (баг с кнопки 01.12: «Both Chap's (American and Swiss) clubs were combined»): под ником Chap три человека, из
+     США, Швейцарии и Бразилии, и цепочка склеивала клубы всех. Берутся карточки страны строки (r.c), карточки без страны -
+     если их регион тот же, что у карточек этой страны. Страны на карточках разные, а своей нет - игрок в вопрос не идёт. */
+  const natOf=p=>{ const n=p.nat||''; return n && typeof FLAG_CODE!=='undefined' ? String(FLAG_CODE[n]||'').toLowerCase() : ''; };
+  const mine=(r, list)=>{
+    const codes=new Set(list.map(x=>natOf(x.p)).filter(Boolean));
+    if(codes.size<=1) return list;
+    const c=String(r.c||'').toLowerCase(), own=list.filter(x=>natOf(x.p)===c);
+    if(!c || !own.length) return null;
+    const regs=new Set(own.map(x=>x.p.region));
+    return list.filter(x=>natOf(x.p)===c || (!natOf(x.p) && regs.has(x.p.region)));
+  };
+  return qzClubPool.c=gpPool().map(r=>{ const list=cards.get(r.k), use=list && mine(r, list); if(!use) return null;
+    const m={}; use.forEach(({p, t})=>{ if(!m[p.org] || t<m[p.org]) m[p.org]=t; });
     const chain=Object.keys(m).map(o=>({o, t:m[o], y:Math.floor(m[o]/100)})).sort((a,b)=>a.t-b.t || (a.o<b.o ? -1 : 1));
     return chain.length>=3 ? {r, chain} : null; }).filter(Boolean);
 }

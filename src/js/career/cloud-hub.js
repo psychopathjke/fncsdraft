@@ -302,6 +302,25 @@ try{
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') out(); });
 }catch(e){}
 const CC_FF_SAVE_DAYS=7;
+/* Сейв пишет НАСТОЯЩИЙ состав, а не состав вечера (баги с кнопки 29.11–02.12: «Сезон в дуо, а вас трое», «can't change trio»).
+   Кап другого формата (ccEventRosterBegin) и выезд с позванными (ccAwayPlay) на вечер подменяют CAREER.partners; сейв
+   посреди вечера писал подмену, и вкладка, закрытая до конца вечера, оставляла в составе стэнд-инов. */
+function ccRealPartners(){
+  const sw=typeof CC_FMT_SWAP_LIVE!=='undefined' ? CC_FMT_SWAP_LIVE : null;
+  if(typeof CC_AWAY_KEEP!=='undefined' && CC_AWAY_KEEP) return CC_AWAY_KEEP;
+  if(sw && !sw.mp && !sw.done && Array.isArray(sw.prev)) return {partners:sw.prev};
+  return null;
+}
+function ccCareerJson(){
+  const real=ccRealPartners();
+  if(!real || !CAREER) return JSON.stringify(CAREER);
+  const cur=CAREER.partners, curR=CAREER.rosters, hasR=real.fmt && CAREER.rosters;
+  let r0;
+  CAREER.partners=real.partners;
+  if(hasR){ r0=CAREER.rosters[real.fmt]; if(real.roster===undefined) delete CAREER.rosters[real.fmt]; else CAREER.rosters[real.fmt]=real.roster; }
+  try{ return JSON.stringify(CAREER); }
+  finally{ CAREER.partners=cur; if(hasR){ if(r0===undefined) delete curR[real.fmt]; else curR[real.fmt]=r0; } }
+}
 function careerSave(){
   if(!CAREER) return;
   if(CAREER._mgr){ if(typeof mgrSave==='function') mgrSave(); return; }   // теневая карьера Fortnite Manager
@@ -350,7 +369,7 @@ function careerSave(){
   let lz=false, room=0, idb=false;
   for(let step=0; step<=CC_SAVE_TRIM.length; step++){
     try{
-      const json=JSON.stringify(CAREER);
+      const json=ccCareerJson();
       // Слот уже в IndexedDB (ccIdbSaveOwn) — туда же, без сжатия и без проб localStorage.
       if(CC_IDB_ON[key]){ ccLzDrop(key); if(!ccIdbSaveOwn(key, json, CAREER)){ const q=new Error('quota'); q.name='QuotaExceededError'; throw q; } }
       else {

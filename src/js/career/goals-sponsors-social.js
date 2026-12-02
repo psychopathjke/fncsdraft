@@ -7135,7 +7135,9 @@ const CC_STEPS=[
   {id:'home', ok:cr=>[cr.spots, cr.soloSpots].some(o=>o && Object.keys(o).some(k=>o[k]!=null && o[k]!==''))},
   {id:'half', ok:(cr, log)=>log.some(r=>r && r.of>1 && r.place<=r.of/2)},
   {id:'q25',  ok:(cr, log)=>log.some(r=>r && r.of>3 && r.place<=r.of/4)},
-  {id:'div',  ok:cr=>cr.steps && cr.steps.div0!=null && cr.division<cr.steps.div0},
+  // Подниматься некуда (год без дивизионов, как 2024, или старт в Д1) - шаг засчитан: иначе на нём вставали все следующие
+  // (баг с кнопки 02.12: «cannot move up a division to complete the steps to get on a roster»).
+  {id:'div',  ok:cr=>ccNoDivisions() || (cr.steps && cr.steps.div0!=null && (cr.division<cr.steps.div0 || cr.steps.div0<=1))},
   {id:'cash', ok:cr=>(cr.earnings||0)>0},
   {id:'q10',  ok:(cr, log)=>log.some(r=>r && r.of>9 && r.place<=r.of/10)},
   {id:'club', ok:()=>!!(CAREER.org && CAREER.org.name)}

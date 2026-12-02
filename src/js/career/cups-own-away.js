@@ -719,6 +719,7 @@ function ccAwayMateFor(reg, day){
   if(!a || a.reg!==reg || !a.rec) return null;
   return (a.day===day || (a.week && a.week===careerMonday(day))) ? a : null;
 }
+let CC_AWAY_KEEP=null;   // {partners, fmt, roster} - свой состав на время выезда с позванными (см. ccCareerJson)
 async function ccAwayPlay(reg, day){
   day=day||careerToday();
   if(CAREER_RUN || ccAwayWhy(reg, day)) return;
@@ -744,12 +745,12 @@ async function ccAwayPlay(reg, day){
     if(amRecs.length){
       const keys=new Set(amRecs.map(x=>hKey(x.card.handle||'')));
       const notIn=r=>{ const c=r && ccMateCardOf(r); return !c || !keys.has(hKey(c.handle||'')); };
-      awayKeepPartners=CAREER.partners;
+      awayKeepPartners=CAREER.partners; CC_AWAY_KEEP={partners:awayKeepPartners};
       CAREER.partners=amRecs.concat((awayKeepPartners||[]).filter(Boolean).filter(notIn)).slice(0, Math.max(1, careerMateSeats()));
       // Кап другого формата, чем сезон, берёт состав формата (ccFmtRoster), а не кресла сезона.
       const f=ev ? ccPickFormat(ev) : 0;
       if(f && f!==1 && f!==careerSquadSize()){
-        CAREER.rosters=CAREER.rosters||{}; awayFmt=f; awayKeepRoster=CAREER.rosters[f];
+        CAREER.rosters=CAREER.rosters||{}; awayFmt=f; awayKeepRoster=CAREER.rosters[f]; CC_AWAY_KEEP.fmt=f; CC_AWAY_KEEP.roster=awayKeepRoster;
         CAREER.rosters[f]=amRecs.concat((awayKeepRoster||[]).filter(notIn)).slice(0, f-1);
       }
     }
@@ -768,6 +769,7 @@ async function ccAwayPlay(reg, day){
     await careerPlayRun(next);
   } finally {
     CC_REGION_AS=was; CC_AWAY=null;
+    CC_AWAY_KEEP=null;
     if(awayFmt){ if(awayKeepRoster===undefined) delete CAREER.rosters[awayFmt]; else CAREER.rosters[awayFmt]=awayKeepRoster; }
     if(awayKeepPartners!==undefined){ CAREER.partners=awayKeepPartners; awayKeepPartners=undefined; if(cr.awayMate && !cr.awayMate.week) delete cr.awayMate; careerSave(); }
     if(day!==today) cr.day=today;

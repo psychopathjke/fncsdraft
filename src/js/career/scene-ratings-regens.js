@@ -2534,6 +2534,10 @@ function careerMigratePartners(){
      are on disk — his squad of himself, Scroll and Sky came back as himself,
      Sky and Sky. The first chair is the one kept, because that is the one they
      were sitting in when the second was opened. */
+  /* Стэнд-ин (ccEventRosterBegin, флаг standin) живёт один вечер. В сохранённом составе он остался от сейва посреди
+     вечера (до ccCareerJson): «Сезон в дуо, а вас трое» и закрытые турниры. Убирается при загрузке. */
+  if((CAREER.partners||[]).some(p=>p && p.standin)){ CAREER.partners=CAREER.partners.filter(p=>p && !p.standin); careerSave(); }
+  if(CAREER.rosters) Object.keys(CAREER.rosters).forEach(f=>{ const r=CAREER.rosters[f]; if(Array.isArray(r) && r.some(p=>p && p.standin)) CAREER.rosters[f]=r.filter(p=>p && !p.standin); });
   const seen=new Set(), out=[];
   (CAREER.partners||[]).filter(Boolean).forEach(p=>{
     const k=ccMateKeyOf(p);
