@@ -1547,6 +1547,8 @@ function svOnShow(id){
 
 /* ЧТО НОВОГО. Список правится вместе с выкладкой: верхняя запись самая свежая. */
 const SV_LOG=[
+  {id:'0212b', d:'02.12', ru:['Состав: после закрытой посреди вечера вкладки в дуо больше не появляется третий, сломанные сейвы чинятся сами', 'Первые шаги: шаг про дивизион засчитан, если подниматься некуда', 'Угадай по клубам: тёзки больше не склеиваются, у Chap из США и из Швейцарии свои клубы'],
+    en:['Roster: closing the tab mid evening no longer leaves a third player in a duo, broken saves fix themselves', 'First steps: the division step counts when there is nowhere to climb', 'Guess by clubs: namesakes are no longer merged, the American and Swiss Chap keep their own clubs']},
   {id:'0212', d:'02.12', ru:['Выезд в другой регион: на командный кап можно позвать нескольких игроков, сколько мест в составе', 'Global Championship 2025 в Лионе: места с Мейджоров по квотам Epic, Европа с Major 3 везёт четыре трио'],
     en:['Away cups: invite several players for a team cup, as many as the roster has seats', '2025 Global Championship in Lyon: Major seats follow Epic quotas, Europe sends four trios from Major 3']},
   {id:'0112c', d:'01.12', ru:['Сквады: команда собирается из двух дуо близкой силы, топ-пары больше не играют со слабыми'],
@@ -1589,7 +1591,7 @@ const SV_LOG=[
   {id:'3010', d:'30.10', ru:['Вкладка «Профиль» со статистикой карьер и ачивками', 'Свой турнир: дата, режим, фонд и приглашённые'], en:['A Profile tab with career stats and achievements', 'Your own tournament: date, mode, prize pool and invites']}
 ];
 const SV_NEWS_KEY='fncsdraft_news_seen';
-const SV_REV='02.12';   // метка выкладки: меняется, когда файл надо отдать под новым адресом
+const SV_REV='02.12b';   // метка выкладки: меняется, когда файл надо отдать под новым адресом
 function svNewsUnseen(){ try{ return localStorage.getItem(SV_NEWS_KEY)!==SV_LOG[0].id; }catch(e){ return false; } }
 function svModal(html, cls){
   svModalClose();
