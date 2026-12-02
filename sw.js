@@ -35,8 +35,8 @@
  * в собранной папке — хеш app.js и настоящие адреса. Файл в репозитории
  * специально нерабочий как воркер — его никто и не регистрирует с file://.
  */
-const V = "6f9df6b0";
-const CORE = ["./","./zone-sim.js?v=3b86ce5c","./zone-replay.js?v=338b1b3f","./mp.js?v=da3f46f8","./lines-more.js?v=5aebca09","./cards-pre.js?v=a34fc608","./app.js?v=6f9df6b0","./fonts/fira-xc-700-cyrillic-ext.woff2","./fonts/fira-xc-700-cyrillic.woff2","./fonts/fira-xc-700-latin-ext.woff2","./fonts/fira-xc-700-latin.woff2","./fonts/fira-xc-900-cyrillic-ext.woff2","./fonts/fira-xc-900-cyrillic.woff2","./fonts/fira-xc-900-latin-ext.woff2","./fonts/fira-xc-900-latin.woff2","./fonts/oswald-cyrillic-ext.woff2","./fonts/oswald-cyrillic.woff2","./fonts/oswald-latin-ext.woff2","./fonts/oswald-latin.woff2"];
+const V = "9d69a7c9";
+const CORE = ["./","./zone-sim.js?v=3b86ce5c","./zone-replay.js?v=338b1b3f","./mp.js?v=da3f46f8","./lines-more.js?v=5aebca09","./cards-pre.js?v=a34fc608","./app.js?v=9d69a7c9","./fonts/fira-xc-700-cyrillic-ext.woff2","./fonts/fira-xc-700-cyrillic.woff2","./fonts/fira-xc-700-latin-ext.woff2","./fonts/fira-xc-700-latin.woff2","./fonts/fira-xc-900-cyrillic-ext.woff2","./fonts/fira-xc-900-cyrillic.woff2","./fonts/fira-xc-900-latin-ext.woff2","./fonts/fira-xc-900-latin.woff2","./fonts/oswald-cyrillic-ext.woff2","./fonts/oswald-cyrillic.woff2","./fonts/oswald-latin-ext.woff2","./fonts/oswald-latin.woff2"];
 
 const DOC = 'fncsdraft-doc-' + V;      // оболочка: одна на сборку
 const APP = 'fncsdraft-app-' + V;      // скрипты с ?v=: одни на сборку
