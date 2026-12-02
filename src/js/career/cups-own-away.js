@@ -657,7 +657,7 @@ function ccAwayRowHTML(day, late, strip){
     // Значок турнира, как в календаре и истории (его «иконки в стиле турнира», Notion 22.11): ccLogArt по дню, виду и дивизиону.
     let art=''; try{ art=ccLogArt({day:day, kind:kind, div:evDiv||1})||''; }catch(e){}
     // Напарник из игроков этого региона (ccPplOpen): кто позван, или кнопка позвать. Только там, где нужен напарник.
-    const amR=ccAwayMateFor(r, day), amH=amR && amR.rec && amR.rec.card ? ccHandle(amR.rec.card.handle||'') : '';
+    const amR=ccAwayMateFor(r, day), amH=ccAwayMateRecs(amR).map(x=>ccHandle(x.card.handle||'')).join(', ');
     const awMate=(typeof ccAwayMateKind==='function' && ccAwayMateKind(r, day) && (!closed || why==='mate') && typeof ccPplOpen==='function')
       ? '<button class="cc-aw-mate" type="button" onclick="ccPplOpen(\'away\',\''+r+'\',\''+day+'\')">'+esc(amH ? T.pplAwayWith(amH) : T.pplAwayPick(regionName(r)))+'</button>' : '';
     const ic=art ? '<span class="cc-aw-ic"><img src="'+esc(art)+'" alt="" loading="lazy" onerror="if(this.parentNode)this.parentNode.remove()"></span>' : '';
@@ -689,8 +689,31 @@ function ccAwayAfterAppend(box){
 function ccAwayLateHTML(){
   try{ if(ccVictoryLocked()) return ''; const d=ccAwayCarryDay(); return d ? ccAwayRowHTML(d, true) : ''; }catch(e){ return ''; }
 }
-// Позванный на выезд из Discord: {reg, day, rec} в cr.awayMate, только на этот регион и день.
-// Пара на неделю (week): вторая сессия Д1, финал недели и Performance того региона - с тем же человеком.
+// Позванные на выезд: {reg, day, week, rec, recs} в cr.awayMate, только на этот регион и день.
+// Пара на неделю (week): вторая сессия Д1, финал недели и Performance того региона - с теми же людьми.
+// recs - все позванные (на сквад-кап зовут троих, игрок 01.12: «нельзя несколько игроков позвать»); rec - первый, для старых сейвов.
+function ccAwayMateRecs(a){ return a ? (a.recs || [a.rec]).filter(x=>x && x.card) : []; }
+// Сколько кресел у вечера в этом регионе: командный кап своего формата, иначе состав сезона.
+function ccAwaySeats(reg, day){
+  day=day||careerToday();
+  if(ccAwayKind(reg, day)==='victory'){ const e=ccAwayEv(reg, day), f=e ? ccPickFormat(e) : 0; if(f) return Math.max(0, f-1); }
+  return careerMateSeats();
+}
+// Позвать ещё одного на выезд: тот же регион и день - добавляется к уже позванным, полный состав - заменяет последнего.
+function ccAwayMateAdd(reg, day, rec){
+  const cr=CAREER.career; if(!rec || !rec.card) return;
+  const cur=ccAwayMateFor(reg, day), seats=Math.max(1, ccAwaySeats(reg, day)), k=hKey(rec.card.handle||'');
+  let recs=ccAwayMateRecs(cur).filter(x=>hKey(x.card.handle||'')!==k);
+  if(recs.length>=seats) recs=recs.slice(0, seats-1);
+  recs.push(rec);
+  cr.awayMate={reg:reg, day:day, week:careerMonday(day), rec:recs[0], recs:recs};
+}
+function ccAwayMateDrop(reg, day, handle){
+  const cr=CAREER.career, cur=ccAwayMateFor(reg, day); if(!cur) return;
+  const recs=ccAwayMateRecs(cur).filter(x=>hKey(x.card.handle||'')!==hKey(handle||''));
+  if(!recs.length){ delete cr.awayMate; return; }
+  cur.recs=recs; cur.rec=recs[0];
+}
 function ccAwayMateFor(reg, day){
   const cr=CAREER && CAREER.career, a=cr && cr.awayMate; day=day||careerToday();
   if(!a || a.reg!==reg || !a.rec) return null;
@@ -702,7 +725,7 @@ async function ccAwayPlay(reg, day){
   const cr=CAREER.career, today=careerToday(), home=ccCareerRegion(), ms=ccMyAwayMs(reg);
   const kind=ccAwayKind(reg, day), ev=kind==='victory' ? ccAwayEv(reg, day) : null, slot=ccAwaySlot(reg, day);
   const n0=(cr.log||[]).length, was=CC_REGION_AS;
-  let paid=false, awayKeepPartners=undefined;
+  let paid=false, awayKeepPartners=undefined, awayKeepRoster=undefined, awayFmt=0;
   CC_AWAY={reg, ms, pen:ccAwayPen(ms)}; CC_REGION_AS=reg;
   // Ночной выезд (вчерашний кап) играется в свой день: вечер читает дату карьеры, потом она возвращается.
   if(day!==today) cr.day=day;
@@ -716,9 +739,24 @@ async function ccAwayPlay(reg, day){
              : kind==='cup' ? {type:'cup', day, title:L().ccCupLive, label:L().ccCupLive}
              : kind==='final' ? {type:'final', day, title:L().calWeeklyFinal, label:L().calWeeklyFinal}
                   : {type:'eval', day, title:L().calPerfEval, label:L().calPerfEval};
+    // Позванные на выезд садятся в кресла этого вечера (все, кого позвали, а не один); свой состав возвращается в finally.
+    const am=ccAwayMateFor(reg, day), amRecs=ccAwayMateRecs(am);
+    if(amRecs.length){
+      const keys=new Set(amRecs.map(x=>hKey(x.card.handle||'')));
+      const notIn=r=>{ const c=r && ccMateCardOf(r); return !c || !keys.has(hKey(c.handle||'')); };
+      awayKeepPartners=CAREER.partners;
+      CAREER.partners=amRecs.concat((awayKeepPartners||[]).filter(Boolean).filter(notIn)).slice(0, Math.max(1, careerMateSeats()));
+      // Кап другого формата, чем сезон, берёт состав формата (ccFmtRoster), а не кресла сезона.
+      const f=ev ? ccPickFormat(ev) : 0;
+      if(f && f!==1 && f!==careerSquadSize()){
+        CAREER.rosters=CAREER.rosters||{}; awayFmt=f; awayKeepRoster=CAREER.rosters[f];
+        CAREER.rosters[f]=amRecs.concat((awayKeepRoster||[]).filter(notIn)).slice(0, f-1);
+      }
+    }
     if(ev){
       const f0=ccPickFormat(ev);
-      if(await ccEventRosterPick(ev, f0)==='find'){ ccDuoFindOpen(null, f0); return; }
+      // Позвали на все кресла - окно «с кем идёшь» не спрашивает.
+      if(!(amRecs.length && f0>1 && amRecs.length>=f0-1) && await ccEventRosterPick(ev, f0)==='find'){ ccDuoFindOpen(null, f0); return; }
     }
     // Плата — когда вечер точно начинается: «позвать людей» выше энергию не тратит.
     careerSpend(CC_AWAY_ENERGY); paid=true;
@@ -727,13 +765,10 @@ async function ccAwayPlay(reg, day){
     careerSave();
     useLandingSet((function(){ try{ const s=careerNightSet(next); return (s && ZONE_SETS[s]) ? s : careerBrSet(); }catch(e){ return careerBrSet(); } })());
     CC_MP_NIGHT=(ev ? 'victory:'+ev.id : kind)+':'+reg;
-    // Позванный из Discord на этот выезд (его «на другой регион див кап сыграть» с кем-то) садится в первое кресло на
-    // вечер; свой состав возвращается в finally ниже.
-    const am=ccAwayMateFor(reg, day);
-    if(am){ awayKeepPartners=CAREER.partners; CAREER.partners=[am.rec].concat((awayKeepPartners||[]).filter(Boolean).slice(1)).slice(0, Math.max(1, careerMateSeats())); }
     await careerPlayRun(next);
   } finally {
     CC_REGION_AS=was; CC_AWAY=null;
+    if(awayFmt){ if(awayKeepRoster===undefined) delete CAREER.rosters[awayFmt]; else CAREER.rosters[awayFmt]=awayKeepRoster; }
     if(awayKeepPartners!==undefined){ CAREER.partners=awayKeepPartners; awayKeepPartners=undefined; if(cr.awayMate && !cr.awayMate.week) delete cr.awayMate; careerSave(); }
     if(day!==today) cr.day=today;
     cr.division=homeDiv;

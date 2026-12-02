@@ -921,7 +921,7 @@ function ccMajorSeatNote(ev){
      мест на ЛАН не давал. Раньше сюда шли строки 2026-го — Саммит и его квоты (аудит 29.09). */
   if(typeof ccIs2025==='function' && ccIs2025()){
     if(ccMajorIsShowdown(ev.n)) return '';
-    return L().ccMajSeatGc25(ccGcSlots(({1:GC2025_M1_SEATS, 2:GC2025_M2_SEATS, 3:GC2025_M3_SEATS})[ev.n]||GC2025_M3_SEATS));
+    return L().ccMajSeatGc25(ccGc25Slots(({1:GC2025_M1_SEATS, 2:GC2025_M2_SEATS, 3:GC2025_M3_SEATS})[ev.n]||GC2025_M3_SEATS));
   }
   if(ev.n===1) return L().ccMajSeatSummit(ccTeams(CC_SUMMIT_EU_MAIN), ccTeams(CC_SUMMIT_EU_SCQ));
   if(ev.n===2) return L().ccMajSeatGc(ccGcSlots(MAJOR2_GC_SLOTS));
@@ -1613,6 +1613,11 @@ function ccGcSlots(table){
   const r=careerPrizeRegion();
   return ccTeams(table[r]!=null ? table[r] : (table.EU||0));
 }
+// Квоты Лиона 2025 уже в трио (9+13+11 = 33 места зала), второй раз через ccTeams их не пересчитывать.
+function ccGc25Slots(table){
+  const r=careerPrizeRegion();
+  return table[r]!=null ? table[r] : (table.EU||0);
+}
 function ccGlobalsSeat(){
   /* 2025: в Лион везут финалы трёх Мейджоров, по квоте региона на каждый
      (GC2025_M1/M2/M3_SEATS — Epic'овы), и никакого последнего шанса. */
@@ -1623,7 +1628,7 @@ function ccGlobalsSeat(){
     const hit=log.find(r=>{
       if(r.kind!=='major' || r.stage!=='final' || !r.place) return false;
       const ev=careerMajorOn(r.day);
-      return !!ev && !ccMajorIsShowdown(ev.n) && ccGcRolledSeat(2025, ev.n, r.place, i=>ccGcSlots(tables[i]||GC2025_M3_SEATS));
+      return !!ev && !ccMajorIsShowdown(ev.n) && ccGcRolledSeat(2025, ev.n, r.place, i=>ccGc25Slots(tables[i]||GC2025_M3_SEATS));
     });
     return hit ? {via:'major2', place:hit.place, note:L().ccGlobSeatMajor25} : null;
   }
@@ -1817,7 +1822,7 @@ function ccGcKeepFinal(year, n, rows){
 // Квота «моего» финала для сравнения с дисквалификацией и без: тем же путём, что и ccGlobalsSeat.
 function ccLanDqSeatYou(year, n){
   if(year===2026) return n===2 ? ccGcRolledSeat2026(Infinity) : null;
-  if(year===2025) return ccGcRolledSeat(2025, n, Infinity, i=>ccGcSlots(({1:GC2025_M1_SEATS, 2:GC2025_M2_SEATS, 3:GC2025_M3_SEATS})[i]||GC2025_M3_SEATS));
+  if(year===2025) return ccGcRolledSeat(2025, n, Infinity, i=>ccGc25Slots(({1:GC2025_M1_SEATS, 2:GC2025_M2_SEATS, 3:GC2025_M3_SEATS})[i]||GC2025_M3_SEATS));
   if(year===2024) return ccGcRolledSeat(2024, n, Infinity, ccGc24Seats);
   if(year===2023 && n<=3) return ccGcRolledSeat(2023, n, Infinity, i=>ccGc23Seats('m'+i));
   return null;

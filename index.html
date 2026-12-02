@@ -135592,7 +135592,7 @@ function ccCrewAway(k, reg){
   const st=ccCrewStatus(m); if(!ccCrewInvited(m) && (st==='off' || ccCrewAskedToday(m))) return;
   const T=L(), c=ccCrew(), cr=CAREER.career;
   if(!ccCrewAsk(m)){ careerSave(); careerRenderHub('discord'); return; }
-  cr.awayMate={reg:reg, day:careerToday(), week:careerMonday(careerToday()), rec:ccCrewRec(m)};
+  ccAwayMateAdd(reg, careerToday(), ccCrewRec(m));
   const why=ccAwayWhy(reg);
   c.last={day:careerToday(), text:why ? T.crAwayLater(ccHandle(m.handle), regionName(reg)) : T.crAwayGo(ccHandle(m.handle), regionName(reg))};
   careerSave(); careerRenderHub('discord');
@@ -135838,7 +135838,8 @@ function ccPplOpen(kind, reg, day){
     m.innerHTML='<div class="cc-devm-in ch-tile" role="dialog" aria-modal="true"></div>'; (document.getElementById('screen-career-hub')||document.body).appendChild(m); }
   m.style.display='flex'; ccPplSync();
 }
-function ccPplClose(){ CC_PPL=null; const m=document.getElementById('ccPplModal'); if(m) m.style.display='none'; }
+function ccPplClose(){ const dirty=CC_PPL && CC_PPL.dirty; CC_PPL=null; const m=document.getElementById('ccPplModal'); if(m) m.style.display='none'; if(dirty) careerRenderHub(CH_TAB||'centre'); }
+function ccPplDrop(handle){ const p=CC_PPL; if(!p || p.kind!=='away') return; ccAwayMateDrop(p.reg, p.day, handle); p.dirty=true; careerSave(); ccPplSync(); }
 function ccPplReg(r){ if(!CC_PPL) return; CC_PPL.reg=r; CC_PPL.msg=''; ccPplSync(); }
 function ccPplQ(v){ if(!CC_PPL) return; CC_PPL.q=String(v||''); ccPplSync(true); }
 function ccPplSync(keepInput){
@@ -135850,7 +135851,8 @@ function ccPplSync(keepInput){
 function ccPplHTML(){
   const T=L(), p=CC_PPL, away=p.kind==='away';
   const regs=away ? [] : ((typeof ccYearRegions==='function' ? ccYearRegions() : CC_REGIONS)||CC_REGIONS);
-  return '<div class="cc-devm-head"><h4>'+esc(away ? T.pplAwayT(regionName(p.reg)) : T.pplTrainT)+'</h4>'+
+  const seats=away ? ccAwaySeats(p.reg, p.day) : 0, have=away ? ccAwayMateRecs(ccAwayMateFor(p.reg, p.day)).length : 0;
+  return '<div class="cc-devm-head"><h4>'+esc(away ? T.pplAwayT(regionName(p.reg))+(seats>1 ? ' · '+have+'/'+seats : '') : T.pplTrainT)+'</h4>'+
       '<button class="cc-devm-x" type="button" aria-label="'+esc(T.close||'Close')+'" onclick="ccPplClose()">×</button></div>'+
     '<div class="ch-hint">'+esc(away ? T.pplAwayHint : T.pplTrainHint)+'</div>'+
     (regs.length ? '<div class="cc-dev-tiers">'+regs.map(r=>'<button class="cc-chip'+(r===p.reg ? ' on' : '')+'" onclick="ccPplReg(\''+r+'\')">'+esc(regionName(r))+'</button>').join('')+'</div>' : '')+
@@ -135863,12 +135865,12 @@ function ccPplRowsHTML(){
   const list=ccPplPool(p.reg).filter(w=>!q || String(w.handle).toLowerCase().indexOf(q)>=0)
     .sort((a,b)=>Math.abs(a.ovr-me)-Math.abs(b.ovr-me) || b.ovr-a.ovr).slice(0, 80);
   if(!list.length) return '<p class="ch-hint">'+esc(T.pplNone)+'</p>';
-  const cur=p.kind==='away' ? ((CAREER.career.awayMate||{}).rec||{}).card : (ccTrWith()||{}).card;
+  const curKeys=p.kind==='away' ? ccAwayMateRecs(ccAwayMateFor(p.reg, p.day)).map(x=>hKey(x.card.handle||'')) : [hKey(((ccTrWith()||{}).card||{}).handle||'')].filter(Boolean);
   return list.map(w=>{
     let f=''; try{ f=photoURL(w.card)||''; }catch(e){}
     let nat=''; try{ nat=ccDuoNatCode(w)||''; }catch(e){}
-    const k=hKey(w.handle), said=no.indexOf(k)>=0, on=cur && hKey(cur.handle||'')===k;
-    const btn=on ? '<span class="cc-owned">'+esc(T.pplOn)+'</span>'
+    const k=hKey(w.handle), said=no.indexOf(k)>=0, on=curKeys.indexOf(k)>=0;
+    const btn=on ? '<span class="cc-owned">'+esc(T.pplOn)+'</span>'+(p.kind==='away' ? '<button class="cc-devm-x" type="button" aria-label="'+esc(T.close||'Close')+'" onclick="ccPplDrop(\''+jsq(w.handle)+'\')">×</button>' : '')
       : said ? '<span class="cc-ppl-no">'+esc(T.pplSaidNo)+'</span>'
       : '<button class="ch-sign" type="button" onclick="ccPplAsk(\''+jsq(w.handle)+'\')">'+esc(T.pplAsk)+'</button>';
     return '<div class="cc-ppl-r">'+(f ? '<img class="cc-ppl-av" src="'+esc(f)+'" alt="" loading="lazy" onerror="this.remove()">' : '<span class="cc-ppl-av"></span>')+
@@ -135884,9 +135886,11 @@ function ccPplAsk(handle){
   if(ccPplNo().who.indexOf(k)>=0) return;
   if(!ccPplYes(w)){ ccPplNo().who.push(k); p.msg=T.pplNoMsg(ccHandle(w.handle)); careerSave(); ccPplSync(); return; }
   if(p.kind==='away'){
-    cr.awayMate={reg:p.reg, day:p.day, week:careerMonday(p.day), rec:{card:{...w.card}, patience:CAREER_PATIENCE_START, since:careerToday()}};
-    careerSave(); ccPplClose(); careerRenderHub(CH_TAB||'centre');
-    careerNews('good', 'pplNewsAway', [ccHandle(w.handle), regionName(p.reg)]);
+    ccAwayMateAdd(p.reg, p.day, {card:{...w.card}, patience:CAREER_PATIENCE_START, since:careerToday()});
+    careerSave(); careerNews('good', 'pplNewsAway', [ccHandle(w.handle), regionName(p.reg)]);
+    // Командный кап: окно открыто, пока не заняты все кресла (сквад - трое).
+    if(ccAwayMateRecs(ccAwayMateFor(p.reg, p.day)).length>=ccAwaySeats(p.reg, p.day)){ ccPplClose(); careerRenderHub(CH_TAB||'centre'); }
+    else { p.dirty=true; ccPplSync(); }
     return;
   }
   cr.trWith={handle:w.handle, ovr:Math.round(w.ovr), card:{...w.card}, reg:p.reg};
@@ -135949,7 +135953,7 @@ function ccCrewAwOfferAnswer(yes){
   x.o.done=yes ? 'yes' : 'no';
   if(!yes){ ccCrewRelAdd(x.m, -1); careerSave(); careerRenderHub(CH_TAB||'discord'); return; }
   ccCrewRelAdd(x.m, 3);
-  cr.awayMate={reg:x.o.reg, day:today, week:careerMonday(today), rec:ccCrewRec(x.m)};
+  ccAwayMateAdd(x.o.reg, today, ccCrewRec(x.m));
   const why=ccAwayWhy(x.o.reg);
   c.last={day:today, text:why ? T.crAwWeek(ccHandle(x.m.handle), regionName(x.o.reg)) : T.crAwayGo(ccHandle(x.m.handle), regionName(x.o.reg))};
   careerSave(); careerRenderHub(CH_TAB||'discord');
@@ -168903,7 +168907,7 @@ function ccAwayRowHTML(day, late, strip){
     // Значок турнира, как в календаре и истории (его «иконки в стиле турнира», Notion 22.11): ccLogArt по дню, виду и дивизиону.
     let art=''; try{ art=ccLogArt({day:day, kind:kind, div:evDiv||1})||''; }catch(e){}
     // Напарник из игроков этого региона (ccPplOpen): кто позван, или кнопка позвать. Только там, где нужен напарник.
-    const amR=ccAwayMateFor(r, day), amH=amR && amR.rec && amR.rec.card ? ccHandle(amR.rec.card.handle||'') : '';
+    const amR=ccAwayMateFor(r, day), amH=ccAwayMateRecs(amR).map(x=>ccHandle(x.card.handle||'')).join(', ');
     const awMate=(typeof ccAwayMateKind==='function' && ccAwayMateKind(r, day) && (!closed || why==='mate') && typeof ccPplOpen==='function')
       ? '<button class="cc-aw-mate" type="button" onclick="ccPplOpen(\'away\',\''+r+'\',\''+day+'\')">'+esc(amH ? T.pplAwayWith(amH) : T.pplAwayPick(regionName(r)))+'</button>' : '';
     const ic=art ? '<span class="cc-aw-ic"><img src="'+esc(art)+'" alt="" loading="lazy" onerror="if(this.parentNode)this.parentNode.remove()"></span>' : '';
@@ -168935,8 +168939,31 @@ function ccAwayAfterAppend(box){
 function ccAwayLateHTML(){
   try{ if(ccVictoryLocked()) return ''; const d=ccAwayCarryDay(); return d ? ccAwayRowHTML(d, true) : ''; }catch(e){ return ''; }
 }
-// Позванный на выезд из Discord: {reg, day, rec} в cr.awayMate, только на этот регион и день.
-// Пара на неделю (week): вторая сессия Д1, финал недели и Performance того региона - с тем же человеком.
+// Позванные на выезд: {reg, day, week, rec, recs} в cr.awayMate, только на этот регион и день.
+// Пара на неделю (week): вторая сессия Д1, финал недели и Performance того региона - с теми же людьми.
+// recs - все позванные (на сквад-кап зовут троих, игрок 01.12: «нельзя несколько игроков позвать»); rec - первый, для старых сейвов.
+function ccAwayMateRecs(a){ return a ? (a.recs || [a.rec]).filter(x=>x && x.card) : []; }
+// Сколько кресел у вечера в этом регионе: командный кап своего формата, иначе состав сезона.
+function ccAwaySeats(reg, day){
+  day=day||careerToday();
+  if(ccAwayKind(reg, day)==='victory'){ const e=ccAwayEv(reg, day), f=e ? ccPickFormat(e) : 0; if(f) return Math.max(0, f-1); }
+  return careerMateSeats();
+}
+// Позвать ещё одного на выезд: тот же регион и день - добавляется к уже позванным, полный состав - заменяет последнего.
+function ccAwayMateAdd(reg, day, rec){
+  const cr=CAREER.career; if(!rec || !rec.card) return;
+  const cur=ccAwayMateFor(reg, day), seats=Math.max(1, ccAwaySeats(reg, day)), k=hKey(rec.card.handle||'');
+  let recs=ccAwayMateRecs(cur).filter(x=>hKey(x.card.handle||'')!==k);
+  if(recs.length>=seats) recs=recs.slice(0, seats-1);
+  recs.push(rec);
+  cr.awayMate={reg:reg, day:day, week:careerMonday(day), rec:recs[0], recs:recs};
+}
+function ccAwayMateDrop(reg, day, handle){
+  const cr=CAREER.career, cur=ccAwayMateFor(reg, day); if(!cur) return;
+  const recs=ccAwayMateRecs(cur).filter(x=>hKey(x.card.handle||'')!==hKey(handle||''));
+  if(!recs.length){ delete cr.awayMate; return; }
+  cur.recs=recs; cur.rec=recs[0];
+}
 function ccAwayMateFor(reg, day){
   const cr=CAREER && CAREER.career, a=cr && cr.awayMate; day=day||careerToday();
   if(!a || a.reg!==reg || !a.rec) return null;
@@ -168948,7 +168975,7 @@ async function ccAwayPlay(reg, day){
   const cr=CAREER.career, today=careerToday(), home=ccCareerRegion(), ms=ccMyAwayMs(reg);
   const kind=ccAwayKind(reg, day), ev=kind==='victory' ? ccAwayEv(reg, day) : null, slot=ccAwaySlot(reg, day);
   const n0=(cr.log||[]).length, was=CC_REGION_AS;
-  let paid=false, awayKeepPartners=undefined;
+  let paid=false, awayKeepPartners=undefined, awayKeepRoster=undefined, awayFmt=0;
   CC_AWAY={reg, ms, pen:ccAwayPen(ms)}; CC_REGION_AS=reg;
   // Ночной выезд (вчерашний кап) играется в свой день: вечер читает дату карьеры, потом она возвращается.
   if(day!==today) cr.day=day;
@@ -168962,9 +168989,24 @@ async function ccAwayPlay(reg, day){
              : kind==='cup' ? {type:'cup', day, title:L().ccCupLive, label:L().ccCupLive}
              : kind==='final' ? {type:'final', day, title:L().calWeeklyFinal, label:L().calWeeklyFinal}
                   : {type:'eval', day, title:L().calPerfEval, label:L().calPerfEval};
+    // Позванные на выезд садятся в кресла этого вечера (все, кого позвали, а не один); свой состав возвращается в finally.
+    const am=ccAwayMateFor(reg, day), amRecs=ccAwayMateRecs(am);
+    if(amRecs.length){
+      const keys=new Set(amRecs.map(x=>hKey(x.card.handle||'')));
+      const notIn=r=>{ const c=r && ccMateCardOf(r); return !c || !keys.has(hKey(c.handle||'')); };
+      awayKeepPartners=CAREER.partners;
+      CAREER.partners=amRecs.concat((awayKeepPartners||[]).filter(Boolean).filter(notIn)).slice(0, Math.max(1, careerMateSeats()));
+      // Кап другого формата, чем сезон, берёт состав формата (ccFmtRoster), а не кресла сезона.
+      const f=ev ? ccPickFormat(ev) : 0;
+      if(f && f!==1 && f!==careerSquadSize()){
+        CAREER.rosters=CAREER.rosters||{}; awayFmt=f; awayKeepRoster=CAREER.rosters[f];
+        CAREER.rosters[f]=amRecs.concat((awayKeepRoster||[]).filter(notIn)).slice(0, f-1);
+      }
+    }
     if(ev){
       const f0=ccPickFormat(ev);
-      if(await ccEventRosterPick(ev, f0)==='find'){ ccDuoFindOpen(null, f0); return; }
+      // Позвали на все кресла - окно «с кем идёшь» не спрашивает.
+      if(!(amRecs.length && f0>1 && amRecs.length>=f0-1) && await ccEventRosterPick(ev, f0)==='find'){ ccDuoFindOpen(null, f0); return; }
     }
     // Плата — когда вечер точно начинается: «позвать людей» выше энергию не тратит.
     careerSpend(CC_AWAY_ENERGY); paid=true;
@@ -168973,13 +169015,10 @@ async function ccAwayPlay(reg, day){
     careerSave();
     useLandingSet((function(){ try{ const s=careerNightSet(next); return (s && ZONE_SETS[s]) ? s : careerBrSet(); }catch(e){ return careerBrSet(); } })());
     CC_MP_NIGHT=(ev ? 'victory:'+ev.id : kind)+':'+reg;
-    // Позванный из Discord на этот выезд (его «на другой регион див кап сыграть» с кем-то) садится в первое кресло на
-    // вечер; свой состав возвращается в finally ниже.
-    const am=ccAwayMateFor(reg, day);
-    if(am){ awayKeepPartners=CAREER.partners; CAREER.partners=[am.rec].concat((awayKeepPartners||[]).filter(Boolean).slice(1)).slice(0, Math.max(1, careerMateSeats())); }
     await careerPlayRun(next);
   } finally {
     CC_REGION_AS=was; CC_AWAY=null;
+    if(awayFmt){ if(awayKeepRoster===undefined) delete CAREER.rosters[awayFmt]; else CAREER.rosters[awayFmt]=awayKeepRoster; }
     if(awayKeepPartners!==undefined){ CAREER.partners=awayKeepPartners; awayKeepPartners=undefined; if(cr.awayMate && !cr.awayMate.week) delete cr.awayMate; careerSave(); }
     if(day!==today) cr.day=today;
     cr.division=homeDiv;
@@ -170628,7 +170667,7 @@ function ccMajorSeatNote(ev){
      мест на ЛАН не давал. Раньше сюда шли строки 2026-го — Саммит и его квоты (аудит 29.09). */
   if(typeof ccIs2025==='function' && ccIs2025()){
     if(ccMajorIsShowdown(ev.n)) return '';
-    return L().ccMajSeatGc25(ccGcSlots(({1:GC2025_M1_SEATS, 2:GC2025_M2_SEATS, 3:GC2025_M3_SEATS})[ev.n]||GC2025_M3_SEATS));
+    return L().ccMajSeatGc25(ccGc25Slots(({1:GC2025_M1_SEATS, 2:GC2025_M2_SEATS, 3:GC2025_M3_SEATS})[ev.n]||GC2025_M3_SEATS));
   }
   if(ev.n===1) return L().ccMajSeatSummit(ccTeams(CC_SUMMIT_EU_MAIN), ccTeams(CC_SUMMIT_EU_SCQ));
   if(ev.n===2) return L().ccMajSeatGc(ccGcSlots(MAJOR2_GC_SLOTS));
@@ -171320,6 +171359,11 @@ function ccGcSlots(table){
   const r=careerPrizeRegion();
   return ccTeams(table[r]!=null ? table[r] : (table.EU||0));
 }
+// Квоты Лиона 2025 уже в трио (9+13+11 = 33 места зала), второй раз через ccTeams их не пересчитывать.
+function ccGc25Slots(table){
+  const r=careerPrizeRegion();
+  return table[r]!=null ? table[r] : (table.EU||0);
+}
 function ccGlobalsSeat(){
   /* 2025: в Лион везут финалы трёх Мейджоров, по квоте региона на каждый
      (GC2025_M1/M2/M3_SEATS — Epic'овы), и никакого последнего шанса. */
@@ -171330,7 +171374,7 @@ function ccGlobalsSeat(){
     const hit=log.find(r=>{
       if(r.kind!=='major' || r.stage!=='final' || !r.place) return false;
       const ev=careerMajorOn(r.day);
-      return !!ev && !ccMajorIsShowdown(ev.n) && ccGcRolledSeat(2025, ev.n, r.place, i=>ccGcSlots(tables[i]||GC2025_M3_SEATS));
+      return !!ev && !ccMajorIsShowdown(ev.n) && ccGcRolledSeat(2025, ev.n, r.place, i=>ccGc25Slots(tables[i]||GC2025_M3_SEATS));
     });
     return hit ? {via:'major2', place:hit.place, note:L().ccGlobSeatMajor25} : null;
   }
@@ -171524,7 +171568,7 @@ function ccGcKeepFinal(year, n, rows){
 // Квота «моего» финала для сравнения с дисквалификацией и без: тем же путём, что и ccGlobalsSeat.
 function ccLanDqSeatYou(year, n){
   if(year===2026) return n===2 ? ccGcRolledSeat2026(Infinity) : null;
-  if(year===2025) return ccGcRolledSeat(2025, n, Infinity, i=>ccGcSlots(({1:GC2025_M1_SEATS, 2:GC2025_M2_SEATS, 3:GC2025_M3_SEATS})[i]||GC2025_M3_SEATS));
+  if(year===2025) return ccGcRolledSeat(2025, n, Infinity, i=>ccGc25Slots(({1:GC2025_M1_SEATS, 2:GC2025_M2_SEATS, 3:GC2025_M3_SEATS})[i]||GC2025_M3_SEATS));
   if(year===2024) return ccGcRolledSeat(2024, n, Infinity, ccGc24Seats);
   if(year===2023 && n<=3) return ccGcRolledSeat(2023, n, Infinity, i=>ccGc23Seats('m'+i));
   return null;

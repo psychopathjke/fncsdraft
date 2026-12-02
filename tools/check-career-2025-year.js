@@ -94,7 +94,7 @@ const BOOT = `
     check('после Лиона год над', s.day>='2025-09-06', s.day);
     // Карточка финала Мейджора 2025 пишет Лион, а не Саммит 2026-го (аудит 29.09).
     const nM1=ccMajorSeatNote(careerMajorOn('2025-02-15'));
-    check('финал Мейджора 1 2025 — места в Лион', nM1===L().ccMajSeatGc25(ccGcSlots(GC2025_M1_SEATS)), nM1);
+    check('финал Мейджора 1 2025 — места в Лион', nM1===L().ccMajSeatGc25(ccGc25Slots(GC2025_M1_SEATS)), nM1);
   }catch(e){ out.err=String(e && e.stack || e); }
   document.getElementById('__out').textContent='PB'+'EGIN'+encodeURIComponent(JSON.stringify(out))+'PE'+'ND';
 })();

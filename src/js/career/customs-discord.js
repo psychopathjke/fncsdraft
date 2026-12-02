@@ -2314,7 +2314,7 @@ function ccCrewAway(k, reg){
   const st=ccCrewStatus(m); if(!ccCrewInvited(m) && (st==='off' || ccCrewAskedToday(m))) return;
   const T=L(), c=ccCrew(), cr=CAREER.career;
   if(!ccCrewAsk(m)){ careerSave(); careerRenderHub('discord'); return; }
-  cr.awayMate={reg:reg, day:careerToday(), week:careerMonday(careerToday()), rec:ccCrewRec(m)};
+  ccAwayMateAdd(reg, careerToday(), ccCrewRec(m));
   const why=ccAwayWhy(reg);
   c.last={day:careerToday(), text:why ? T.crAwayLater(ccHandle(m.handle), regionName(reg)) : T.crAwayGo(ccHandle(m.handle), regionName(reg))};
   careerSave(); careerRenderHub('discord');
@@ -2560,7 +2560,8 @@ function ccPplOpen(kind, reg, day){
     m.innerHTML='<div class="cc-devm-in ch-tile" role="dialog" aria-modal="true"></div>'; (document.getElementById('screen-career-hub')||document.body).appendChild(m); }
   m.style.display='flex'; ccPplSync();
 }
-function ccPplClose(){ CC_PPL=null; const m=document.getElementById('ccPplModal'); if(m) m.style.display='none'; }
+function ccPplClose(){ const dirty=CC_PPL && CC_PPL.dirty; CC_PPL=null; const m=document.getElementById('ccPplModal'); if(m) m.style.display='none'; if(dirty) careerRenderHub(CH_TAB||'centre'); }
+function ccPplDrop(handle){ const p=CC_PPL; if(!p || p.kind!=='away') return; ccAwayMateDrop(p.reg, p.day, handle); p.dirty=true; careerSave(); ccPplSync(); }
 function ccPplReg(r){ if(!CC_PPL) return; CC_PPL.reg=r; CC_PPL.msg=''; ccPplSync(); }
 function ccPplQ(v){ if(!CC_PPL) return; CC_PPL.q=String(v||''); ccPplSync(true); }
 function ccPplSync(keepInput){
@@ -2572,7 +2573,8 @@ function ccPplSync(keepInput){
 function ccPplHTML(){
   const T=L(), p=CC_PPL, away=p.kind==='away';
   const regs=away ? [] : ((typeof ccYearRegions==='function' ? ccYearRegions() : CC_REGIONS)||CC_REGIONS);
-  return '<div class="cc-devm-head"><h4>'+esc(away ? T.pplAwayT(regionName(p.reg)) : T.pplTrainT)+'</h4>'+
+  const seats=away ? ccAwaySeats(p.reg, p.day) : 0, have=away ? ccAwayMateRecs(ccAwayMateFor(p.reg, p.day)).length : 0;
+  return '<div class="cc-devm-head"><h4>'+esc(away ? T.pplAwayT(regionName(p.reg))+(seats>1 ? ' · '+have+'/'+seats : '') : T.pplTrainT)+'</h4>'+
       '<button class="cc-devm-x" type="button" aria-label="'+esc(T.close||'Close')+'" onclick="ccPplClose()">×</button></div>'+
     '<div class="ch-hint">'+esc(away ? T.pplAwayHint : T.pplTrainHint)+'</div>'+
     (regs.length ? '<div class="cc-dev-tiers">'+regs.map(r=>'<button class="cc-chip'+(r===p.reg ? ' on' : '')+'" onclick="ccPplReg(\''+r+'\')">'+esc(regionName(r))+'</button>').join('')+'</div>' : '')+
@@ -2585,12 +2587,12 @@ function ccPplRowsHTML(){
   const list=ccPplPool(p.reg).filter(w=>!q || String(w.handle).toLowerCase().indexOf(q)>=0)
     .sort((a,b)=>Math.abs(a.ovr-me)-Math.abs(b.ovr-me) || b.ovr-a.ovr).slice(0, 80);
   if(!list.length) return '<p class="ch-hint">'+esc(T.pplNone)+'</p>';
-  const cur=p.kind==='away' ? ((CAREER.career.awayMate||{}).rec||{}).card : (ccTrWith()||{}).card;
+  const curKeys=p.kind==='away' ? ccAwayMateRecs(ccAwayMateFor(p.reg, p.day)).map(x=>hKey(x.card.handle||'')) : [hKey(((ccTrWith()||{}).card||{}).handle||'')].filter(Boolean);
   return list.map(w=>{
     let f=''; try{ f=photoURL(w.card)||''; }catch(e){}
     let nat=''; try{ nat=ccDuoNatCode(w)||''; }catch(e){}
-    const k=hKey(w.handle), said=no.indexOf(k)>=0, on=cur && hKey(cur.handle||'')===k;
-    const btn=on ? '<span class="cc-owned">'+esc(T.pplOn)+'</span>'
+    const k=hKey(w.handle), said=no.indexOf(k)>=0, on=curKeys.indexOf(k)>=0;
+    const btn=on ? '<span class="cc-owned">'+esc(T.pplOn)+'</span>'+(p.kind==='away' ? '<button class="cc-devm-x" type="button" aria-label="'+esc(T.close||'Close')+'" onclick="ccPplDrop(\''+jsq(w.handle)+'\')">×</button>' : '')
       : said ? '<span class="cc-ppl-no">'+esc(T.pplSaidNo)+'</span>'
       : '<button class="ch-sign" type="button" onclick="ccPplAsk(\''+jsq(w.handle)+'\')">'+esc(T.pplAsk)+'</button>';
     return '<div class="cc-ppl-r">'+(f ? '<img class="cc-ppl-av" src="'+esc(f)+'" alt="" loading="lazy" onerror="this.remove()">' : '<span class="cc-ppl-av"></span>')+
@@ -2606,9 +2608,11 @@ function ccPplAsk(handle){
   if(ccPplNo().who.indexOf(k)>=0) return;
   if(!ccPplYes(w)){ ccPplNo().who.push(k); p.msg=T.pplNoMsg(ccHandle(w.handle)); careerSave(); ccPplSync(); return; }
   if(p.kind==='away'){
-    cr.awayMate={reg:p.reg, day:p.day, week:careerMonday(p.day), rec:{card:{...w.card}, patience:CAREER_PATIENCE_START, since:careerToday()}};
-    careerSave(); ccPplClose(); careerRenderHub(CH_TAB||'centre');
-    careerNews('good', 'pplNewsAway', [ccHandle(w.handle), regionName(p.reg)]);
+    ccAwayMateAdd(p.reg, p.day, {card:{...w.card}, patience:CAREER_PATIENCE_START, since:careerToday()});
+    careerSave(); careerNews('good', 'pplNewsAway', [ccHandle(w.handle), regionName(p.reg)]);
+    // Командный кап: окно открыто, пока не заняты все кресла (сквад - трое).
+    if(ccAwayMateRecs(ccAwayMateFor(p.reg, p.day)).length>=ccAwaySeats(p.reg, p.day)){ ccPplClose(); careerRenderHub(CH_TAB||'centre'); }
+    else { p.dirty=true; ccPplSync(); }
     return;
   }
   cr.trWith={handle:w.handle, ovr:Math.round(w.ovr), card:{...w.card}, reg:p.reg};
@@ -2671,7 +2675,7 @@ function ccCrewAwOfferAnswer(yes){
   x.o.done=yes ? 'yes' : 'no';
   if(!yes){ ccCrewRelAdd(x.m, -1); careerSave(); careerRenderHub(CH_TAB||'discord'); return; }
   ccCrewRelAdd(x.m, 3);
-  cr.awayMate={reg:x.o.reg, day:today, week:careerMonday(today), rec:ccCrewRec(x.m)};
+  ccAwayMateAdd(x.o.reg, today, ccCrewRec(x.m));
   const why=ccAwayWhy(x.o.reg);
   c.last={day:today, text:why ? T.crAwWeek(ccHandle(x.m.handle), regionName(x.o.reg)) : T.crAwayGo(ccHandle(x.m.handle), regionName(x.o.reg))};
   careerSave(); careerRenderHub(CH_TAB||'discord');

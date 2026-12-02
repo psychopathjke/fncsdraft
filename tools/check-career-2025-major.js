@@ -211,7 +211,7 @@ const BOOT = `
        а сезон трио — ccGcSlots переводит их в ccTeams(2) = 1. Проба сходилась
        на всех местах, кроме ровно второго, и падала в тот прогон, где симуляция
        ставила второе: «place 2 seat null». */
-    const gcCut=ccGcSlots(GC2025_M1_SEATS);
+    const gcCut=ccGc25Slots(GC2025_M1_SEATS);
     out.notes.gcCut=gcCut;
     check('место в Лион — по квоте региона с финала Мейджора 1',
           (rf.place<=gcCut)===!!ccGlobalsSeat(),
