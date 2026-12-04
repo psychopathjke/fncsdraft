@@ -6217,13 +6217,15 @@ const MGR_ME_BGS=[{id:'pro', rep:10}, {id:'analyst', sk:'tactic'}, {id:'agent', 
 let MGR_NEW_ME={name:'', nat:'', bg:''};
 function mgrTMe(){
   const ru=(typeof LANG!=='undefined' && LANG==='ru');
-  return ru ? {h:'Профиль менеджера', name:'Имя', nameHint:'Как тебя зовут на сцене', nat:'Страна', natNone:'Не указана', natFind:'Найти страну', mapLabel:'Карта мира: нажми на страну',
+  return ru ? {h:'Профиль менеджера', name:'Имя', nameHint:'Как тебя зовут на сцене', nat:'Страна', natNone:'Не указана', natFind:'Найти страну', mapLabel:'Карта мира: нажми на страну', mapTip:'Нажми на страну на карте: покажем ближайший сервер, пинг и про-игроков оттуда.',
+      server:'Ближайший сервер', ms:'мс', pros:'Про-игроков в игре', best:'Лучшие', pingNote:'Пинг примерный: по расстоянию до серверов Fortnite, не замер.',
       reg:{all:'Весь мир', eu:'Европа', na:'Сев. Америка', sa:'Юж. Америка', as:'Азия', me:'Ближний Восток', oc:'Океания'}, bg:'Прошлое', bgNone:'Без бонуса',
       bgs:{pro:'Бывший про-игрок', analyst:'Аналитик', agent:'Агент', coach:'Тренер академии', psych:'Психолог команды'},
       step:'Новый менеджер', stepHint:'Сначала ты сам: имя, страна и прошлое. Потом выбор клуба. Письма будут обращаться к тебе по имени.', next:'Далее: выбор клуба', edit:'Изменить', needName:'Впиши имя менеджера',
       welcome:(n, c)=>n+', добро пожаловать в '+c+'. Совет на тебя рассчитывает.',
       bgN:{pro:'+10 репутации: тебя знают', analyst:'Тактика 1 уровня', agent:'Переговоры 1 уровня', coach:'Работа с молодыми 1 уровня', psych:'Мотивация 1 уровня'}}
-    : {h:'Manager profile', name:'Name', nameHint:'Your name on the scene', nat:'Country', natNone:'Not set', natFind:'Find a country', mapLabel:'World map: tap a country',
+    : {h:'Manager profile', name:'Name', nameHint:'Your name on the scene', nat:'Country', natNone:'Not set', natFind:'Find a country', mapLabel:'World map: tap a country', mapTip:'Tap a country on the map to see the closest server, ping and pros from there.',
+      server:'Closest server', ms:'ms', pros:'Pros in the game', best:'Best', pingNote:'Ping is an estimate from the distance to Fortnite servers, not a measurement.',
       reg:{all:'World', eu:'Europe', na:'North America', sa:'South America', as:'Asia', me:'Middle East', oc:'Oceania'}, bg:'Background', bgNone:'No bonus',
       bgs:{pro:'Former pro', analyst:'Analyst', agent:'Agent', coach:'Academy coach', psych:'Team psychologist'},
       step:'New manager', stepHint:'You first: name, country and background. Then pick a club. Messages will address you by name.', next:'Next: pick a club', edit:'Edit', needName:'Enter the manager name',
@@ -6250,7 +6252,7 @@ let MGW_VB=null, MGW_LOADING=false;
 function mgrWorldLoad(){
   if(window.CC_WORLD || MGW_LOADING) return;
   MGW_LOADING=true;
-  const s=document.createElement('script'); s.src='world-map.js?v=1';
+  const s=document.createElement('script'); s.src='world-map.js?v=2';
   // После загрузки — новые страны и в поиске: шаг перерисовывается, если поле имени не в фокусе.
   s.onload=()=>{ MGW_LOADING=false; mgrWorldNames(); const a=document.activeElement; if(document.getElementById('mgwSvg') && !(a && a.tagName==='INPUT')) mgrOpenNew(); else mgrWorldDraw(); };
   s.onerror=()=>{ MGW_LOADING=false; };
@@ -6260,7 +6262,7 @@ function mgrWorldHTML(){
   const T=mgrTMe(), R=T.reg;
   return '<div class="mgw"><div class="mgw-bar">'+Object.keys(MGW_REG).map(k=>'<button type="button" data-r="'+k+'" onclick="mgrWorldReg(this.dataset.r)">'+esc(R[k])+'</button>').join('')+'</div>'+
     '<div class="mgw-box"><svg id="mgwSvg" class="mgw-svg" role="group" aria-label="'+esc(T.mapLabel)+'"></svg>'+
-    '<div class="mgw-zoom"><button type="button" aria-label="+" onclick="mgrWorldZoom(0.6)">+</button><button type="button" aria-label="−" onclick="mgrWorldZoom(1.6)">−</button></div></div></div>';
+    '<div class="mgw-zoom"><button type="button" aria-label="+" onclick="mgrWorldZoom(0.6)">+</button><button type="button" aria-label="−" onclick="mgrWorldZoom(1.6)">−</button></div></div><div id="mgwInfo">'+mgrWorldInfoHTML()+'</div></div>';
 }
 // Страны карты, которых нет среди игроков (Гренландия, Мали, Косово…): название из Intl, как у остальных — русское
 // с английским в NAT_EN, чтобы флаг и подпись работали везде, где показывается страна менеджера.
@@ -6291,6 +6293,7 @@ function mgrWorldDraw(){
   svg.setAttribute('viewBox', (MGW_VB||MGW_REG.all).join(' '));
   svg.innerHTML='<defs>'+defs+'</defs>'+body+top;
   if(!svg._mgw){ svg._mgw=1; mgrWorldBind(svg); }
+  mgrWorldInfo();
 }
 function mgrWorldSet(vb){
   const W=1000, H=560, aw=Math.max(40, Math.min(W, vb[2])), ah=aw*H/W;
@@ -6300,6 +6303,35 @@ function mgrWorldSet(vb){
 }
 function mgrWorldReg(k){ mgrWorldSet(MGW_REG[k]||MGW_REG.all); }
 function mgrWorldZoom(f){ const v=MGW_VB||MGW_REG.all; mgrWorldSet([v[0]+v[2]*(1-f)/2, v[1]+v[3]*(1-f)/2, v[2]*f, v[3]*f]); }
+/* КАРТОЧКА СТРАНЫ под картой: ближайший сервер и примерный пинг до каждого (по расстоянию: свет в оптике
+   ~200 км/мс туда-обратно, маршрут длиннее прямой в ~1.5 раза, плюс ~8 мс на сеть дома — оценка, не замер),
+   и сколько про-игроков страны в игре, лучшие по рейтингу. */
+const MGW_SERVERS=[{k:'EU', at:[8.7, 50.1]}, {k:'NAC', at:[-83, 40]}, {k:'NAW', at:[-121, 45.6]}, {k:'BR', at:[-46.6, -23.5]},
+  {k:'ASIA', at:[139.7, 35.7]}, {k:'ME', at:[50.5, 26.1]}, {k:'OCE', at:[151.2, -33.9]}];
+function mgrWorldPing(a, b){
+  const R=6371, rad=Math.PI/180, dLa=(b[1]-a[1])*rad, dLo=(b[0]-a[0])*rad;
+  const h=Math.sin(dLa/2)**2+Math.cos(a[1]*rad)*Math.cos(b[1]*rad)*Math.sin(dLo/2)**2;
+  const km=2*R*Math.asin(Math.min(1, Math.sqrt(h)));
+  return Math.round(km/100*1.5+8);
+}
+function mgrWorldInfoHTML(){
+  const nat=MGR_NEW_ME.nat, k=FLAG_CODE[nat], T=mgrTMe();
+  const c=k && window.CC_WORLD && window.CC_WORLD.c.find(x=>x[0]===k);
+  if(!nat || !c || !c[7]) return '<p class="mg-hint mgw-tip">'+esc(T.mapTip)+'</p>';
+  const pings=MGW_SERVERS.map(s=>({k:s.k, ms:mgrWorldPing(c[7], s.at)})).sort((a, b)=>a.ms-b.ms);
+  // Про-игроки страны: лучшая карточка каждого ника по всем годам и регионам.
+  const best=new Map();
+  try{ (typeof allCardsPool==='function' ? allCardsPool() : []).forEach(p=>{ if(!p || p.nat!==nat) return; const h=String(p.handle).toLowerCase(), b=best.get(h); if(!b || (p.rating||0)>(b.rating||0)) best.set(h, p); }); }catch(e){}
+  const pros=[...best.values()].sort((a, b)=>(b.rating||0)-(a.rating||0));
+  const lv=ms=>ms<=40 ? 'ok' : ms<=90 ? 'mid' : 'bad';
+  return '<div class="mgw-info"><div class="mgw-info-h">'+flagImg(nat, 18)+'<b>'+esc(typeof natDisplay==='function' ? natDisplay(nat) : nat)+'</b></div>'+
+    '<div class="mgw-info-row"><em>'+esc(T.server)+'</em><span>'+esc(pings[0].k)+' · ≈'+pings[0].ms+' '+esc(T.ms)+'</span></div>'+
+    '<div class="mgw-pings">'+pings.map(p=>'<span class="mgw-p '+lv(p.ms)+'"><b>'+esc(p.k)+'</b>≈'+p.ms+'</span>').join('')+'</div>'+
+    '<div class="mgw-info-row"><em>'+esc(T.pros)+'</em><span>'+pros.length+'</span></div>'+
+    (pros.length ? '<div class="mgw-info-row"><em>'+esc(T.best)+'</em><span>'+pros.slice(0, 3).map(p=>esc(p.handle)+' <small>'+Math.round(p.rating||0)+'</small>').join(' · ')+'</span></div>' : '')+
+    '<p class="mg-hint">'+esc(T.pingNote)+'</p></div>';
+}
+function mgrWorldInfo(){ const el=document.getElementById('mgwInfo'); if(el) el.innerHTML=mgrWorldInfoHTML(); }
 // Приблизить к выбранной стране (из поиска) — мелкую не потерять на карте мира.
 function mgrWorldFocus(code){
   const c=window.CC_WORLD && window.CC_WORLD.c.find(x=>x[0]===code); if(!c) return;
