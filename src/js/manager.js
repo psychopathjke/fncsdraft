@@ -6254,7 +6254,7 @@ let MGW_VB=null, MGW_LOADING=false;
 function mgrWorldLoad(){
   if(window.CC_WORLD || MGW_LOADING) return;
   MGW_LOADING=true;
-  const s=document.createElement('script'); s.src='world-map.js?v=2';
+  const s=document.createElement('script'); s.src='world-map.js?v=3';
   // После загрузки — новые страны и в поиске: шаг перерисовывается, если поле имени не в фокусе.
   s.onload=()=>{ MGW_LOADING=false; mgrWorldNames(); const a=document.activeElement; if(document.getElementById('mgwSvg') && !(a && a.tagName==='INPUT')) mgrOpenNew(); else mgrWorldDraw(); };
   s.onerror=()=>{ MGW_LOADING=false; };
@@ -6286,11 +6286,18 @@ function mgrWorldDraw(){
   const W=window.CC_WORLD, sel=FLAG_CODE[MGR_NEW_ME.nat]||'', NS='http://www.w3.org/2000/svg';
   const byCode=(typeof CC_NAT_BY_CODE!=='undefined') ? CC_NAT_BY_CODE : {};
   let defs='', body='', top='';
+  // Каждый кусок страны (материк, острова, заморские земли) — со своей рамкой флага ([8] в world-map.js).
   W.c.forEach(c=>{
-    const k=c[0], nat=byCode[k], f=c[6] ? 'flags/w320/' : 'flags/w40/';
-    defs+='<pattern id="mgwf-'+k+'" patternUnits="userSpaceOnUse" x="'+c[1]+'" y="'+c[2]+'" width="'+c[3]+'" height="'+c[4]+'"><rect width="'+c[3]+'" height="'+c[4]+'" fill="#c9d3e3"/><image href="'+f+k+'.png" x="0" y="0" width="'+c[3]+'" height="'+c[4]+'" preserveAspectRatio="xMidYMid slice"/></pattern>';
-    const p='<path d="'+c[5]+'" fill="url(#mgwf-'+k+')" class="mgw-c'+(nat ? '' : ' off')+(k===sel ? ' on' : '')+'"'+(nat ? ' data-k="'+k+'"' : '')+'><title>'+esc(nat ? (typeof natDisplay==='function' ? natDisplay(nat) : nat) : k.toUpperCase())+'</title></path>';
-    if(k===sel) top=p; else body+=p;
+    const k=c[0], nat=byCode[k], img='flags/w320/'+k+'.png';
+    const nm=esc(nat ? (typeof natDisplay==='function' ? natDisplay(nat) : nat) : k.toUpperCase());
+    const parts=[[c[1], c[2], c[3], c[4], c[5]]].concat(c[8]||[]);
+    let ps='';
+    parts.forEach((q, i)=>{
+      const id='mgwf-'+k+'-'+i;
+      defs+='<pattern id="'+id+'" patternUnits="userSpaceOnUse" x="'+q[0]+'" y="'+q[1]+'" width="'+q[2]+'" height="'+q[3]+'"><rect width="'+q[2]+'" height="'+q[3]+'" fill="#c9d3e3"/><image href="'+img+'" x="0" y="0" width="'+q[2]+'" height="'+q[3]+'" preserveAspectRatio="none"/></pattern>';   // флаг целиком на кусок, как на картах-флагах
+      ps+='<path d="'+q[4]+'" fill="url(#'+id+')" class="mgw-c'+(nat ? '' : ' off')+(k===sel ? ' on' : '')+'"'+(nat ? ' data-k="'+k+'"' : '')+'><title>'+nm+'</title></path>';
+    });
+    if(k===sel) top=ps; else body+=ps;
   });
   svg.setAttribute('viewBox', (MGW_VB||MGW_REG.all).join(' '));
   svg.innerHTML='<defs>'+defs+'</defs>'+body+top;
