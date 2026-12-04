@@ -3346,12 +3346,12 @@ function photoURLReal(p){
   return f ? PHOTO_DIR+f : null;
 }
 
-function portraitHTML(p, h, skin){
+function portraitHTML(p, h, skin, fill){
   /* Фото нет (у игроков квалификаторов их нет нигде) — стандартный персонаж Fortnite: один из
      восьми «Рекрутов», закреплённый за ником, чтобы у человека всегда было одно лицо. */
   const real=photoURLReal(p);
   const url=real || ccRecruitURL(p);
-  const box=`width:${Math.round(h*0.92)}px;height:${h}px;position:relative;overflow:hidden;
+  const box=`width:${fill?'100%':Math.round(h*0.92)+'px'};height:${h}px;position:relative;overflow:hidden;
     border-radius:10px;
     box-shadow:0 3px 10px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.14);`;
   // The monogram is always drawn underneath. If the photos folder is missing or a
@@ -3498,40 +3498,36 @@ function futCardHTML(p, opts){
   <div class="fut-card" style="background:${skin.bg};color:#fff;${opts.peek?'cursor:zoom-in;':''}
     padding:${wide?'16px 17px 14px':'13px 13px 11px'};
     box-shadow:0 0 0 1px rgba(255,255,255,.42) inset, 0 8px 22px rgba(0,0,0,.55), 0 0 30px -8px ${skin.glow}, 0 0 0 2.5px ${skin.glow};"${peekAttr}>
-    <div style="display:flex;gap:${wide?12:9}px;align-items:flex-start;">
-      <div style="text-align:center;min-width:${wide?54:46}px;">
-        <div class="fut-ovr" style="font-size:${wide?40:33}px;color:#fff;" title="${esc(L().cardOvrFull)}">${shownOvr}</div>${ovrSplit}
+    <div style="display:flex;gap:${wide?12:9}px;align-items:stretch;">
+      <div class="fut-left" style="min-width:${wide?58:48}px;">
+        <div class="fut-ovr" style="font-size:${wide?42:34}px;color:#fff;" title="${esc(L().cardOvrFull)}">${shownOvr}</div>${ovrSplit}
         <div class="fut-role" style="font-size:${wide?10:9}px;">${L()[a.roleKey]}</div>
-        <div style="margin-top:6px;height:${wide?18:15}px;">${flag}</div>
-        <div class="fut-meta" style="font-size:${wide?9:8}px;margin-top:4px;">${regionName(p.region)}</div>
-        <div style="margin-top:${wide?7:6}px;height:${wide?30:24}px;display:flex;
-          align-items:center;justify-content:center;">${clubCrestHTML(p.org, wide)}</div>
+        <div class="fut-lsep"></div>
+        <div style="height:${wide?18:15}px;">${flag}</div>
+        <div class="fut-meta" style="font-size:${wide?9:8}px;margin-top:3px;">${regionName(p.region)}</div>
+        <div class="fut-lsep"></div>
+        <div style="min-height:${wide?30:24}px;display:flex;align-items:center;justify-content:center;">${(()=>{
+          /* Клуб под флагом, как на референсе 4.12: герб, если есть, иначе имя клуба плашкой, без клуба F/A. */
+          const crest=clubCrestHTML(p.org, wide);
+          if(crest) return crest;
+          const fa=!p.org;
+          return `<span class="fut-club" style="font-size:${wide?9:8}px;max-width:${wide?64:54}px;
+            background:rgba(255,255,255,${fa?'.10':'.18'});color:${fa?'rgba(255,255,255,.62)':'#fff'};">${fa?'F/A':esc(p.org)}</span>`;
+        })()}</div>
       </div>
-      <div style="flex:1;min-width:0;display:flex;justify-content:flex-end;">
-        ${portraitHTML(p, portraitH, skin)}
+      <div style="flex:1;min-width:0;">
+        ${portraitHTML(p, wide?176:140, skin, true)}
       </div>
     </div>
-    <div class="fut-name" style="font-size:${wide?20:15}px;margin-top:${wide?10:8}px;text-align:center;
-      height:${wide?46:34}px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+    <div class="fut-name" style="font-size:${wide?24:17}px;margin-top:${wide?10:8}px;text-align:center;
+      height:${wide?30:22}px;display:flex;align-items:center;justify-content:center;overflow:hidden;
       line-height:1.05;">${esc(p.handle)}</div>
-    <div style="text-align:center;margin-top:5px;display:flex;gap:5px;justify-content:center;
-      align-items:center;height:${wide?18:16}px;overflow:hidden;">
-      ${(()=>{
-        // A player with no club is a free agent, so the pill still shows rather
-        // than leaving a gap next to the rarity tag. Dimmer than a real club,
-        // so a card with an org still reads as the stronger one at a glance.
-        const fa=!p.org;
-        return `<span style="display:inline-block;font-size:${wide?9:8}px;font-weight:900;
-        letter-spacing:.1em;padding:2px 7px;background:rgba(255,255,255,${fa?'.10':'.18'});
-        color:${fa?'rgba(255,255,255,.62)':'#fff'};
-        max-width:${wide?200:104}px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-        clip-path:polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);">${fa?'F/A':p.org}</span>`;
-      })()}
+    <div style="text-align:center;margin-top:3px;height:${wide?16:14}px;overflow:hidden;">
       <span style="display:inline-block;font-size:${wide?9:8}px;font-weight:900;
         letter-spacing:.12em;padding:2px 7px;background:rgba(0,0,0,.45);color:${skin.glow};
         clip-path:polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%);">${tag}</span>
     </div>
-    <div class="fut-div" style="margin:${wide?'12px 0 11px':'10px 0 9px'};"></div>
+    <div class="fut-div" style="margin:${wide?'10px 0 10px':'8px 0 8px'};"></div>
     <div class="fut-attrs" style="column-gap:${wide?20:12}px;">${attrRows}</div>${pingRow}${ageRow}
     ${true ? '' /* строки турнира на карточке нет */ : `<div class="fut-foot" style="font-size:${wide?9:8}px;margin-top:${wide?11:9}px;
       height:${wide?36:32}px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;
@@ -6329,11 +6325,20 @@ function renderSynergySvg(syn){
     const p=drafted[i];
     const color = p ? RARITY_COLOR[shownRarity(p)].replace('var(','').replace(')','') : '--line';
     const fill = p ? `var(${color})` : 'var(--line)';
-    nodes += `<circle cx="${pos[i].x}" cy="${pos[i].y}" r="22" fill="var(--panel2)" stroke="${fill}" stroke-width="2"/>`;
-    const label = p ? (p.handle.length>8?p.handle.slice(0,7)+'…':p.handle) : '?';
-    nodes += `<text x="${pos[i].x}" y="${pos[i].y+4}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${label}</text>`;
+    /* В кружке фото игрока, ник целиком под ним, флаг на краю кружка (Notion 4.12: ник не влезал в кружок). */
+    const x=pos[i].x, y=pos[i].y;
+    nodes += `<circle cx="${x}" cy="${y}" r="22" fill="var(--panel2)"/>`;
+    if(p){
+      nodes += `<clipPath id="synClip${i}"><circle cx="${x}" cy="${y}" r="21"/></clipPath>`;
+      nodes += `<image href="${esc(photoURL(p)||'')}" x="${x-21}" y="${y-21}" width="42" height="42" preserveAspectRatio="xMidYMin slice" clip-path="url(#synClip${i})"/>`;
+      const label = p.handle.length>12 ? p.handle.slice(0,11)+'…' : p.handle;
+      nodes += `<text x="${x}" y="${y+35}" text-anchor="middle" font-size="10" font-weight="800" fill="var(--ink)" stroke="var(--panel)" stroke-width="3" paint-order="stroke">${esc(label)}</text>`;
+    } else {
+      nodes += `<text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-dim)">?</text>`;
+    }
+    nodes += `<circle cx="${x}" cy="${y}" r="22" fill="none" stroke="${fill}" stroke-width="2"/>`;
     if(p && p.nat && FLAG_CODE[p.nat]){
-      nodes += `<image href="flags/w40/${FLAG_CODE[p.nat]}.png" x="${pos[i].x-11}" y="${pos[i].y-38}" width="22" height="16" style="border-radius:2px;"/>`;
+      nodes += `<image href="flags/w40/${FLAG_CODE[p.nat]}.png" x="${x+8}" y="${y-24}" width="18" height="13"/>`;
     }
   }
   svg.innerHTML = lines + nodes;

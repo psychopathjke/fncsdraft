@@ -913,6 +913,11 @@
   .fut-attrs{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,auto);grid-auto-flow:column;row-gap:3px;padding:0 4px;}
   .fut-attr{display:flex;align-items:baseline;justify-content:center;gap:6px;}
   .fut-attr .val{font-style:italic;min-width:1.6em;}
+  .fut-attrs{position:relative;}
+  .fut-attrs::after{content:'';position:absolute;left:50%;top:3px;bottom:3px;width:1px;background:rgba(255,255,255,.32);}
+  .fut-left{display:flex;flex-direction:column;align-items:center;text-align:center;}
+  .fut-lsep{width:70%;height:1px;background:rgba(255,255,255,.35);margin:6px 0;}
+  .fut-club{display:inline-block;font-weight:900;letter-spacing:.08em;padding:2px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;clip-path:polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);}
   .fut-attr .lab{font-weight:900;font-style:italic;letter-spacing:.04em;opacity:.92;
     text-shadow:0 1px 2px rgba(0,0,0,.5);}
   .fut-attr .val{font-weight:900;text-align:right;font-variant-numeric:tabular-nums;
