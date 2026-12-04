@@ -104999,6 +104999,9 @@ function startDraft(size, major){
   renderSlots();
   nextRound();
   show('screen-draft');
+  // В драфте дня пул из всех регионов, выбирать нечего: ряд регионов прячется (Notion 4.12).
+  const rf=document.getElementById('regionFilter');
+  if(rf) rf.style.display=(typeof DAILY!=='undefined' && DAILY) ? 'none' : '';
   dailyBanner();
 }
 
