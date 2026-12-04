@@ -93,9 +93,13 @@ const BOOT = `
                            patience:rec.patience};
         /* Обе половины на месте. Двинуть себя и услышать «нет» значило бы
            оставить команду без зовущего — то есть сломать состав отказом. */
-        check('a no moves nobody, me included',
-              ccRoleNow()==='roleIGL' && roleOf(careerPartnerCard())===before.role,
+        /* Отказ не двигает его. Себя пересаживаешь сам, если состав это допускает
+           (баг 04.12 «cant switch to frag role»: раньше кнопка давала тот же отказ по кругу). */
+        check('a no never moves him', roleOf(careerPartnerCard())===before.role,
               JSON.stringify(out.notes.refused));
+        // Назад в ИГЛы и без недели ожидания: дальше проверяется согласие с того же места.
+        if(ccRoleNow()!=='roleIGL') ccRoleSwitch('roleIGL');
+        if(CAREER.career) CAREER.career.roleDay=null;
         rec.patience=Math.min(100, odds.need+10);
       }
 

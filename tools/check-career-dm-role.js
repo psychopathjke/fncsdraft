@@ -115,12 +115,14 @@ const BOOT = `
       careerDmRoleTheirs(t3.id);
       out.notes.afterNo={seated:!!careerPartnerCard(), mine:ccRoleNow(),
                          stillAsking:t3.roleFix};
-      check('a no seats nobody and moves nobody',
-            !careerPartnerCard() && ccRoleNow()==='roleIGL' && t3.roleFix==='roleFRG',
+      /* Отказ закрывает разговор (баг 04.12: кнопка давала тот же отказ по кругу). */
+      check('a no seats nobody and moves nobody, and the talk is over',
+            !careerPartnerCard() && ccRoleNow()==='roleIGL' && t3.roleFix==null && t3.state==='declined',
             JSON.stringify(out.notes.afterNo));
 
       // Согласие: форма в сторону просьбы.
       card._attrs={...a, aim:99, clu:99, end:40, sur:40, _floored:false};
+      t3.state='offer'; careerDmAccept(t3.id);
       const yes=careerDmRoleOdds(t3);
       check('a shape that fits it agrees', yes.yes===true,
             JSON.stringify({need:yes.need, want:yes.want}));

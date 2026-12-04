@@ -91,8 +91,10 @@ window.addEventListener("load", function(){ setTimeout(async function(){
       Object.keys(localStorage).filter(k=>/^fncsdraft_manager/.test(k)).forEach(k=>localStorage.removeItem(k));
       mgrStart(); await wait(300);
       if(!document.querySelector('.mg-newopts')){ try{ mgrOpenNew(); }catch(e){} await wait(200); }
+      // Первый шаг новой игры теперь профиль менеджера, сложность и клубы на втором.
+      MGR_NEW_ME.done=true;
       MGR_NEW_DIFF=id; mgrOpenNew(); await wait(200);
-      const row=[...document.querySelectorAll('.mg-newopts .mg-mrow')][0];
+      const row=[...document.querySelectorAll('.mg-newopts:not(.mgn-me) .mg-mrow')][0];
       const o={id, rowBtns:row ? row.querySelectorAll('.mg-seg button').length : 0, on:row && (row.querySelector('button.on')||{}).textContent, note:row && row.querySelector('.mg-seg+small') && row.querySelector('.mg-seg+small').textContent};
       mgrTake(0); await wait(300);
       o.diff=MGR.diff; o.club=MGR.club.name; o.cash=MGR.club.cash; o.transfer=MGR.club.transfer; o.sp=mgrSponsorBase();
