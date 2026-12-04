@@ -9563,6 +9563,10 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .home-hist #achievementBadge{font-family:var(--font-display);font-size:18px;color:#ffdd00;font-weight:700;white-space:nowrap;}
   @media(max-width:900px){ .home-live{grid-template-columns:1fr;} }
   /* Драфт дня: слева номер, остров и кнопка, справа верх таблицы дня. */
+  .home-island{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:center;}
+  .home-island .isl-art{width:100%;height:auto;border-radius:12px;display:block;}
+  .home-island .hero-mode-tag{margin-bottom:6px;display:inline-block;}
+  @media(max-width:760px){.home-island{grid-template-columns:1fr;}}
   .home-daily{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;
     border-color:rgba(255,221,0,.45) !important;box-shadow:inset 0 0 0 1px rgba(255,221,0,.12);}
   .home-daily[hidden]{display:none;}
