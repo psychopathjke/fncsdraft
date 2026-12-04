@@ -7307,7 +7307,7 @@ function ccNbTick(){
 
 Object.assign(I18N.ru, {
   ccSimKey:'Ключевые игры', ccSimKeyHint:'Руками играются первая игра и две последние. Остальные идут сами тем же броском, что у всей комнаты, и без показа.',
-  ffHaltT:'Перемотка остановлена: нужно твоё решение', ffHaltGo:'Открыть',
+  ffHaltMore:n=>'Дальше: ещё '+n+' дн.', ffHaltT:'Перемотка остановлена: нужно твоё решение', ffHaltGo:'Открыть',
   ffHaltClub:n=>'Клуб '+n+' прислал предложение.', ffHaltAgent:n=>'Агент '+n+' предлагает работать вместе.', ffHaltSponsor:n=>'Новый спонсор: '+n+'.',
   bkGone:'Снимка этого дня больше нет: он пропал до починки. Новые снимки сохраняются.', bkBtn:'Назад во времени', bkHint:'Вернуть карьеру на любую неделю этого сезона', bkH:'Назад во времени', bkClose:'Закрыть',
   bkNote:'Можно вернуться на любую неделю этого сезона: снимок делается раз в неделю и перед каждой перемоткой. Всё, что было после выбранного дня, пропадёт.',
@@ -7337,7 +7337,7 @@ Object.assign(I18N.ru, {
   lfWhyHiatus:'Пауза на контент: турниры идут без тебя'});
 Object.assign(I18N.en, {
   ccSimKey:'Key games', ccSimKeyHint:'You play the first game and the last two by hand. The rest run on the same roll as the whole lobby and are not shown.',
-  ffHaltT:'Fast-forward stopped: your call is needed', ffHaltGo:'Open',
+  ffHaltMore:n=>'Keep going: '+n+' more day'+(n===1?'':'s'), ffHaltT:'Fast-forward stopped: your call is needed', ffHaltGo:'Open',
   ffHaltClub:n=>n+' sent you an offer.', ffHaltAgent:n=>'Agent '+n+' wants to work with you.', ffHaltSponsor:n=>'New sponsor: '+n+'.',
   bkGone:'The snapshot of this day is gone (lost before a fix). New snapshots are kept.', bkBtn:'Back in time', bkHint:'Return the career to any week of this season', bkH:'Back in time', bkClose:'Close',
   bkNote:'You can go back to any week of this season: a snapshot is taken once a week and before every fast-forward. Everything after the chosen day is lost.',

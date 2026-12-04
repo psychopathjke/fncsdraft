@@ -359,13 +359,13 @@ function pickHeal(o){
 }
 
 
-/* Пак локации (4.12): последний раунд драфта, пять точек острова этого турнира. Взятая точка
+/* Пак локации (4.12): последний раунд драфта, четыре точки острова этого турнира. Взятая точка
    сразу стоит меткой на карте высадок перед игрой, там видно, кто ещё туда летит; сменить можно там же. */
 let draftedSpot=null, currentSpotOptions=[], spotRoundOpen=false, spotRoundSkipped=false;
 function generateSpotPack(){
   const idx=ALL_LANDING_ZONES.map((z,i)=>i);
   for(let i=idx.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; }
-  return idx.slice(0,5).sort((x,y)=>(ALL_LANDING_ZONES[y].points||0)-(ALL_LANDING_ZONES[x].points||0))
+  return idx.slice(0,4).sort((x,y)=>(ALL_LANDING_ZONES[y].points||0)-(ALL_LANDING_ZONES[x].points||0))
     .map(i=>({set:ACTIVE_LANDING_SET, i, x:ALL_LANDING_ZONES[i].x, y:ALL_LANDING_ZONES[i].y}));
 }
 // По координатам, а не по номеру: этап пересобирает сетку острова (обрезка под размер лобби), номера сдвигаются.
@@ -6403,7 +6403,8 @@ function vertexPositions(n){
   // Вершины ниже края: на них стоят мини-карточки высотой ~80, верхняя не должна вылезать.
   // Дуо — две карточки рядом по горизонтали, трио — треугольник, сквад — квадрат.
   if(n===2) return [{x:62, y:65}, {x:198, y:65}];
-  const cx=130, cy=n>3 ? 110 : 130, R=n>3 ? 74 : 88;
+  // Полкарточки (~48px, в узкой колонке ~54 единицы схемы) должны влезать от вершины до края: трио 60..200 из 260, сквад 59..201.
+  const cx=130, cy=n>3 ? 130 : 153, R=n>3 ? 100 : 93;
   const pos=[];
   for(let i=0;i<n;i++){
     const angle = -Math.PI/2 + i*(2*Math.PI/n) + (n>3 ? Math.PI/n : 0);
@@ -6416,9 +6417,9 @@ function vertexPositions(n){
    страна или язык, красная — оба взяты, а связи нет. */
 const SYN_LINK_STRONG='#3ddc84', SYN_LINK_WEAK='#f5a623', SYN_LINK_NONE='#ff5a6e';
 
-const synBoxH=n=>n===2 ? 130 : 220;   // высота схемы: дуо в одну строку
+const synBoxH=n=>n===2 ? 130 : 260;   // высота схемы: дуо в одну строку
 function synMiniCardHTML(p, x, y, H){
-  const left=(x/260*100).toFixed(2), top=(y/(H||220)*100).toFixed(2);
+  const left=(x/260*100).toFixed(2), top=(y/(H||260)*100).toFixed(2);
   if(!p) return `<div class="syn-mini empty" style="left:${left}%;top:${top}%;">?</div>`;
   const skin=CARD_SKIN[shownRarity(p)]||CARD_SKIN.common;
   const a=attrsFor(p);

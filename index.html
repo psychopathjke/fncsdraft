@@ -1694,14 +1694,14 @@
   .csq-syn-h em{font-style:normal;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.04em;font-weight:800;}
   .csq-syn-h b{color:var(--accent);font-weight:900;}
   .syn-cards{position:absolute;inset:8px;pointer-events:none;}
-  .syn-mini{position:absolute;width:68px;transform:translate(-50%,-50%);border-radius:7px;padding:3px 4px 4px;color:#fff;text-align:center;overflow:hidden;}
+  .syn-mini{position:absolute;width:68px;transform:translate(-50%,-50%);border-radius:7px;padding:5px 5px 4px;color:#fff;text-align:center;overflow:hidden;}
   .spot-art{position:relative;width:100%;overflow:hidden;border-radius:10px;background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);}
   .spot-art img{position:absolute;max-width:none;display:block;}
   .spot-box{position:absolute;border:2px solid #ffe14d;background:rgba(255,225,77,.16);box-shadow:0 0 0 1px rgba(0,0,0,.6);border-radius:2px;}
   .syn-mini.empty{width:44px;height:58px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);border:1.5px dashed rgba(255,255,255,.28);font-weight:800;color:rgba(255,255,255,.5);}
-  .syn-mini-top{display:flex;align-items:center;justify-content:space-between;height:13px;}
-  .syn-mini-ovr{font-style:italic;font-weight:900;font-size:14px;line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.5);}
-  .syn-mini-flag{width:15px;height:10px;object-fit:cover;border-radius:1px;}
+  .syn-mini-top{display:flex;align-items:center;justify-content:space-between;height:16px;gap:4px;}
+  .syn-mini-ovr{font-style:italic;font-weight:900;font-size:14px;line-height:16px;padding-right:2px;text-shadow:0 1px 2px rgba(0,0,0,.5);}
+  .syn-mini-flag{width:15px;height:10px;object-fit:cover;border-radius:1px;display:block;}
   .syn-mini-ph{height:44px;margin:2px 0 2px;border-radius:4px;overflow:hidden;background:rgba(0,0,0,.25);}
   .syn-mini-ph img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;}
   .syn-mini-nick{font-weight:900;font-size:10px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.5);}
@@ -11364,6 +11364,7 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   .cc-ffo-halt b{flex:1 1 100%;font-size:12px;font-weight:900;color:#ffdd00;}
   .cc-ffo-halt span{flex:1 1 160px;font-size:13px;line-height:1.4;color:#e6ecff;}
   .cc-ffo-halt button{min-height:40px;padding:6px 16px;border-radius:999px;border:0;background:#ffdd00;color:#111;font:inherit;font-weight:800;cursor:pointer;}
+  .cc-ffo-halt button.cc-ffo-more{background:transparent;color:#ffdd00;border:1px solid rgba(255,221,0,.6);}
   .nb-steps{display:flex;flex-direction:column;gap:4px;}
   .nb-steps b{font-size:13px;color:#fff;white-space:normal;}
   .nb-steps small{font-size:12px;line-height:1.4;color:#a9bbe3;}
@@ -101156,13 +101157,13 @@ function pickHeal(o){
 }
 
 
-/* Пак локации (4.12): последний раунд драфта, пять точек острова этого турнира. Взятая точка
+/* Пак локации (4.12): последний раунд драфта, четыре точки острова этого турнира. Взятая точка
    сразу стоит меткой на карте высадок перед игрой, там видно, кто ещё туда летит; сменить можно там же. */
 let draftedSpot=null, currentSpotOptions=[], spotRoundOpen=false, spotRoundSkipped=false;
 function generateSpotPack(){
   const idx=ALL_LANDING_ZONES.map((z,i)=>i);
   for(let i=idx.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; }
-  return idx.slice(0,5).sort((x,y)=>(ALL_LANDING_ZONES[y].points||0)-(ALL_LANDING_ZONES[x].points||0))
+  return idx.slice(0,4).sort((x,y)=>(ALL_LANDING_ZONES[y].points||0)-(ALL_LANDING_ZONES[x].points||0))
     .map(i=>({set:ACTIVE_LANDING_SET, i, x:ALL_LANDING_ZONES[i].x, y:ALL_LANDING_ZONES[i].y}));
 }
 // По координатам, а не по номеру: этап пересобирает сетку острова (обрезка под размер лобби), номера сдвигаются.
@@ -107200,7 +107201,8 @@ function vertexPositions(n){
   // Вершины ниже края: на них стоят мини-карточки высотой ~80, верхняя не должна вылезать.
   // Дуо — две карточки рядом по горизонтали, трио — треугольник, сквад — квадрат.
   if(n===2) return [{x:62, y:65}, {x:198, y:65}];
-  const cx=130, cy=n>3 ? 110 : 130, R=n>3 ? 74 : 88;
+  // Полкарточки (~48px, в узкой колонке ~54 единицы схемы) должны влезать от вершины до края: трио 60..200 из 260, сквад 59..201.
+  const cx=130, cy=n>3 ? 130 : 153, R=n>3 ? 100 : 93;
   const pos=[];
   for(let i=0;i<n;i++){
     const angle = -Math.PI/2 + i*(2*Math.PI/n) + (n>3 ? Math.PI/n : 0);
@@ -107213,9 +107215,9 @@ function vertexPositions(n){
    страна или язык, красная — оба взяты, а связи нет. */
 const SYN_LINK_STRONG='#3ddc84', SYN_LINK_WEAK='#f5a623', SYN_LINK_NONE='#ff5a6e';
 
-const synBoxH=n=>n===2 ? 130 : 220;   // высота схемы: дуо в одну строку
+const synBoxH=n=>n===2 ? 130 : 260;   // высота схемы: дуо в одну строку
 function synMiniCardHTML(p, x, y, H){
-  const left=(x/260*100).toFixed(2), top=(y/(H||220)*100).toFixed(2);
+  const left=(x/260*100).toFixed(2), top=(y/(H||260)*100).toFixed(2);
   if(!p) return `<div class="syn-mini empty" style="left:${left}%;top:${top}%;">?</div>`;
   const skin=CARD_SKIN[shownRarity(p)]||CARD_SKIN.common;
   const a=attrsFor(p);
@@ -154149,7 +154151,7 @@ function ccNbTick(){
 
 Object.assign(I18N.ru, {
   ccSimKey:'Ключевые игры', ccSimKeyHint:'Руками играются первая игра и две последние. Остальные идут сами тем же броском, что у всей комнаты, и без показа.',
-  ffHaltT:'Перемотка остановлена: нужно твоё решение', ffHaltGo:'Открыть',
+  ffHaltMore:n=>'Дальше: ещё '+n+' дн.', ffHaltT:'Перемотка остановлена: нужно твоё решение', ffHaltGo:'Открыть',
   ffHaltClub:n=>'Клуб '+n+' прислал предложение.', ffHaltAgent:n=>'Агент '+n+' предлагает работать вместе.', ffHaltSponsor:n=>'Новый спонсор: '+n+'.',
   bkGone:'Снимка этого дня больше нет: он пропал до починки. Новые снимки сохраняются.', bkBtn:'Назад во времени', bkHint:'Вернуть карьеру на любую неделю этого сезона', bkH:'Назад во времени', bkClose:'Закрыть',
   bkNote:'Можно вернуться на любую неделю этого сезона: снимок делается раз в неделю и перед каждой перемоткой. Всё, что было после выбранного дня, пропадёт.',
@@ -154179,7 +154181,7 @@ Object.assign(I18N.ru, {
   lfWhyHiatus:'Пауза на контент: турниры идут без тебя'});
 Object.assign(I18N.en, {
   ccSimKey:'Key games', ccSimKeyHint:'You play the first game and the last two by hand. The rest run on the same roll as the whole lobby and are not shown.',
-  ffHaltT:'Fast-forward stopped: your call is needed', ffHaltGo:'Open',
+  ffHaltMore:n=>'Keep going: '+n+' more day'+(n===1?'':'s'), ffHaltT:'Fast-forward stopped: your call is needed', ffHaltGo:'Open',
   ffHaltClub:n=>n+' sent you an offer.', ffHaltAgent:n=>'Agent '+n+' wants to work with you.', ffHaltSponsor:n=>'New sponsor: '+n+'.',
   bkGone:'The snapshot of this day is gone (lost before a fix). New snapshots are kept.', bkBtn:'Back in time', bkHint:'Return the career to any week of this season', bkH:'Back in time', bkClose:'Close',
   bkNote:'You can go back to any week of this season: a snapshot is taken once a week and before every fast-forward. Everything after the chosen day is lost.',
@@ -162841,6 +162843,11 @@ function ccBackGo(day){
       try{ ccTell(L().bkGone); }catch(e){} try{ careerRenderHub(); }catch(e){} return; } const s=String(d);
     return (/^[gp]:/.test(s) ? ccCloudUnpack(s) : Promise.resolve(s)).then(raw=>{ if(raw) ccUndoRestore({day:day, data:raw}); }); }).catch(()=>{});
 }
+function ccFfResume(iso){
+  ccFfClose();
+  if(CC_FF || !CAREER || !CAREER.career || CAREER.career.seasonOver) return;
+  const d=ccFfDays(iso); if(d>0){ CC_FF_WATCH=true; careerFastForward(d); }
+}
 function ccFfHaltGo(dm, tab){
   ccFfClose();
   if(dm){ careerTab('social'); careerSocialTab('dms'); careerDmOpen(dm); }
@@ -163637,7 +163644,10 @@ function careerFfDigest(ff){
     (ff.err ? '<div class="cc-ffo-err"><b>'+esc(L().ccFfBroke(ccDayLabel(ff.err.day)))+'</b>'+
               '<span>'+esc(ff.err.text||'-')+'</span></div>' : '')+
     (ff.halt ? '<div class="cc-ffo-halt"><b>'+esc(L().ffHaltT)+'</b><span>'+esc(ff.halt.text||'')+'</span>'+
-       '<button type="button" onclick="ccFfHaltGo('+(ff.halt.dm ? '\''+jsq(ff.halt.dm)+'\'' : 'null')+',\''+(ff.halt.tab||'')+'\')">'+esc(L().ffHaltGo)+'</button></div>' : '')+
+       '<button type="button" onclick="ccFfHaltGo('+(ff.halt.dm ? '\''+jsq(ff.halt.dm)+'\'' : 'null')+',\''+(ff.halt.tab||'')+'\')">'+esc(L().ffHaltGo)+'</button>'+
+       // Остановка не съедает остаток: «дальше» докручивает до той же даты, что просили.
+       ((ff.until && ff.until>careerToday() && !cr.seasonOver) ? '<button type="button" class="cc-ffo-more" onclick="ccFfResume(\''+ff.until+'\')">'+esc(L().ffHaltMore(ccFfDays(ff.until)))+'</button>' : '')+
+       '</div>' : '')+
     (stats?'<div class="cc-ffo-stats">'+stats+'</div>':'')+
     (tiles?'<div class="cc-ffo-grid">'+tiles+'</div>'
           :'<div class="cc-ffo-empty">'+esc(L().ccFfNothing)+'</div>')+

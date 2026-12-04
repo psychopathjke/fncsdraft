@@ -139,6 +139,11 @@ function ccBackGo(day){
       try{ ccTell(L().bkGone); }catch(e){} try{ careerRenderHub(); }catch(e){} return; } const s=String(d);
     return (/^[gp]:/.test(s) ? ccCloudUnpack(s) : Promise.resolve(s)).then(raw=>{ if(raw) ccUndoRestore({day:day, data:raw}); }); }).catch(()=>{});
 }
+function ccFfResume(iso){
+  ccFfClose();
+  if(CC_FF || !CAREER || !CAREER.career || CAREER.career.seasonOver) return;
+  const d=ccFfDays(iso); if(d>0){ CC_FF_WATCH=true; careerFastForward(d); }
+}
 function ccFfHaltGo(dm, tab){
   ccFfClose();
   if(dm){ careerTab('social'); careerSocialTab('dms'); careerDmOpen(dm); }
@@ -935,7 +940,10 @@ function careerFfDigest(ff){
     (ff.err ? '<div class="cc-ffo-err"><b>'+esc(L().ccFfBroke(ccDayLabel(ff.err.day)))+'</b>'+
               '<span>'+esc(ff.err.text||'-')+'</span></div>' : '')+
     (ff.halt ? '<div class="cc-ffo-halt"><b>'+esc(L().ffHaltT)+'</b><span>'+esc(ff.halt.text||'')+'</span>'+
-       '<button type="button" onclick="ccFfHaltGo('+(ff.halt.dm ? '\''+jsq(ff.halt.dm)+'\'' : 'null')+',\''+(ff.halt.tab||'')+'\')">'+esc(L().ffHaltGo)+'</button></div>' : '')+
+       '<button type="button" onclick="ccFfHaltGo('+(ff.halt.dm ? '\''+jsq(ff.halt.dm)+'\'' : 'null')+',\''+(ff.halt.tab||'')+'\')">'+esc(L().ffHaltGo)+'</button>'+
+       // Остановка не съедает остаток: «дальше» докручивает до той же даты, что просили.
+       ((ff.until && ff.until>careerToday() && !cr.seasonOver) ? '<button type="button" class="cc-ffo-more" onclick="ccFfResume(\''+ff.until+'\')">'+esc(L().ffHaltMore(ccFfDays(ff.until)))+'</button>' : '')+
+       '</div>' : '')+
     (stats?'<div class="cc-ffo-stats">'+stats+'</div>':'')+
     (tiles?'<div class="cc-ffo-grid">'+tiles+'</div>'
           :'<div class="cc-ffo-empty">'+esc(L().ccFfNothing)+'</div>')+
