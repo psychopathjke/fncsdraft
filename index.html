@@ -2666,6 +2666,11 @@
   .cc-year-panel{margin-bottom:14px;}
   .mgn-yp{margin:10px 0 12px;}
   .mgn-me-row{display:flex;flex-wrap:wrap;gap:10px;}
+  .mgn-me-go{display:flex;justify-content:flex-end;margin:12px 0;}
+  .mgn-me-sum .mg-mrow{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:10px;flex-wrap:wrap;}
+  .mgn-me-sum .cc-back{margin:0;padding:6px 12px;}
+  .mgn-me-sum .mg-mrow b{flex:1 1 auto;font-size:14px;}
+  .mg-to{font-style:normal;color:#00ffd0;font-weight:800;}
   .mgn-me-row .mg-mrow{flex:1 1 200px;display:flex;flex-direction:column;gap:4px;}
   .mgn-me-row .mgc-inp,.mgn-me-row .mg-move{width:100%;box-sizing:border-box;}
   .mgn-yp .cc-year-tile{cursor:pointer;min-height:88px;width:100%;}
@@ -181579,6 +181584,17 @@ function mgrOpenNew(year){
   const clubs=mgrClubsFor(MGR_NEW_YEAR, MGR_NEW_REGION, MGR_NEW_YEAR<=MGR_LAST_DATA_YEAR ? atIso : null);
   if(MGR_NEW_SORT==='budget') clubs.sort((a,b)=>b.budget.transfer-a.budget.transfer);
   MGR_NEW_LIST=clubs;
+  // Первый шаг новой игры — сам менеджер (имя, страна, прошлое), потом выбор клуба. После увольнения шага нет.
+  if(!MGR_CARRY && !MGR_NEW_ME.done){
+    const TM=mgrTMe();
+    try{ const fc=window.MGR_FROM_CAREER; if(fc && fc.name && !MGR_NEW_ME.name) MGR_NEW_ME.name=String(fc.name).slice(0, 24); }catch(e){}
+    document.getElementById('mgBody').innerHTML='<div class="mgn-headtile"><h4>'+esc(T.title)+' · '+esc(TM.step)+'</h4><p class="mg-hint">'+esc(TM.stepHint)+'</p></div>'+
+      mgrNewMeHTML(true)+
+      '<div class="mgn-me-go"><button class="hero-btn hero-btn-go" onclick="mgrNewMeNext()">'+esc(TM.next)+'</button></div>'+
+      '<div class="ch-foot"><button class="cc-back" onclick="mgrHome()">'+esc(T.home)+'</button></div>';
+    show('screen-manager');
+    return;
+  }
   const sub=(on, click, label)=>'<button class="ch-subtab'+(on?' on':'')+'" onclick="'+click+'">'+esc(label)+'</button>';
   const years=mgrYearTilesHTML();
   // Регион — кнопками, как годы (Notion «20.10»: белый системный список; см. «без белых системных списков»).
@@ -183442,7 +183458,10 @@ function mgrInboxHTML(){
   const T2=mgrT2();
   const list=(MGR.inbox||[]);
   if(!list.length) return '<p class="mg-hint">'+T2.inboxEmpty+'</p>';
-  return '<div class="mg-clubs">'+list.map(m=>'<div class="mg-club'+(m.done?' done':'')+(m.kind==='event'?' ev':'')+'">'+mgrInboxIcon(m)+'<span class="mg-cname"><b>'+esc(m.text)+'</b><small>'+esc(ccDayLabel(m.day))+(m.done && m.done!=='info' ? ' · '+esc(m.kind==='event' ? (m.done==='a' ? m.a : m.b) : (m.done==='yes' ? T2.accept : T2.decline)) : '')+'</small></span>'+
+  // Письма, которые ждут твоего решения, обращаются к тебе по имени (профиль менеджера).
+  const nm=(MGR.me && MGR.me.name) || '';
+  const to=m=>(nm && m.kind!=='info' && m.kind!=='night' && m.kind!=='world') ? '<em class="mg-to">'+esc(nm)+',</em> ' : '';
+  return '<div class="mg-clubs">'+list.map(m=>'<div class="mg-club'+(m.done?' done':'')+(m.kind==='event'?' ev':'')+'">'+mgrInboxIcon(m)+'<span class="mg-cname"><b>'+to(m)+esc(m.text)+'</b><small>'+esc(ccDayLabel(m.day))+(m.done && m.done!=='info' ? ' · '+esc(m.kind==='event' ? (m.done==='a' ? m.a : m.b) : (m.done==='yes' ? T2.accept : T2.decline)) : '')+'</small></span>'+
     (!m.done ? '<button class="hero-btn hero-btn-go mg-take" onclick="mgrInboxDo(\''+m.id+'\', true)">'+esc(m.kind==='event' ? m.a : m.kind==='job' ? mgrT7().jobBtn : m.kind==='natjob' ? mgrT10().natBtn : m.kind==='stream' ? mgrT22().reqYes : m.kind==='offer' ? T2.sell : m.kind==='wantplay' ? mgrT5().promiseBtn : m.kind==='leave' ? mgrT5().sellBtn : T2.accept)+'</button><button class="hero-btn hero-btn-alt mg-take" onclick="mgrInboxDo(\''+m.id+'\', false)">'+esc(m.kind==='event' ? m.b : m.kind==='job' ? mgrT7().stayBtn : m.kind==='wantplay' ? mgrT5().waitBtn : m.kind==='stream' ? mgrT22().reqNo : m.kind==='leave' ? mgrT5().keepBtn : T2.decline)+'</button>' : '')+mgrOfferBtnsHTML(m)+
     // Согласился собрать сборную — до кубка состав можно поправить отсюда же.
     (m.kind==='natjob' && m.done==='yes' && mgrNatJob() && !mgrNatJob().res ? '<button class="hero-btn hero-btn-go mg-take" onclick="mgrNatPickOpen()">'+esc(mgrT10().natSquadBtn)+' · '+mgrNatJob().squad.length+'/'+MGR_NAT_SIZE+'</button>' : '')+
@@ -187447,15 +187466,27 @@ function mgrTMe(){
   const ru=(typeof LANG!=='undefined' && LANG==='ru');
   return ru ? {h:'Профиль менеджера', name:'Имя', nameHint:'Как тебя зовут на сцене', nat:'Страна', natNone:'Не указана', bg:'Прошлое', bgNone:'Без бонуса',
       bgs:{pro:'Бывший про-игрок', analyst:'Аналитик', agent:'Агент', coach:'Тренер академии', psych:'Психолог команды'},
+      step:'Новый менеджер', stepHint:'Сначала ты сам: имя, страна и прошлое. Потом выбор клуба. Письма будут обращаться к тебе по имени.', next:'Далее: выбор клуба', edit:'Изменить', needName:'Впиши имя менеджера',
+      welcome:(n, c)=>n+', добро пожаловать в '+c+'. Совет на тебя рассчитывает.',
       bgN:{pro:'+10 репутации: тебя знают', analyst:'Тактика 1 уровня', agent:'Переговоры 1 уровня', coach:'Работа с молодыми 1 уровня', psych:'Мотивация 1 уровня'}}
     : {h:'Manager profile', name:'Name', nameHint:'Your name on the scene', nat:'Country', natNone:'Not set', bg:'Background', bgNone:'No bonus',
       bgs:{pro:'Former pro', analyst:'Analyst', agent:'Agent', coach:'Academy coach', psych:'Team psychologist'},
+      step:'New manager', stepHint:'You first: name, country and background. Then pick a club. Messages will address you by name.', next:'Next: pick a club', edit:'Edit', needName:'Enter the manager name',
+      welcome:(n, c)=>n+', welcome to '+c+'. The board is counting on you.',
       bgN:{pro:'+10 reputation: people know you', analyst:'Tactics level 1', agent:'Negotiation level 1', coach:'Youth work level 1', psych:'Motivation level 1'}};
 }
 function mgrNewMeSet(k, v){ MGR_NEW_ME[k]=String(v||'').replace(/[<>]/g, '').slice(0, 24); if(k!=='name') mgrOpenNew(); }
-function mgrNewMeHTML(){
+function mgrNewMeNext(){
+  if(!String(MGR_NEW_ME.name||'').trim()){ mgrToast(mgrTMe().needName); return; }
+  MGR_NEW_ME.done=true; mgrOpenNew(); window.scrollTo(0, 0);
+}
+function mgrNewMeEdit(){ MGR_NEW_ME.done=false; mgrOpenNew(); window.scrollTo(0, 0); }
+function mgrNewMeHTML(full){
   if(MGR_CARRY) return '';
   const T=mgrTMe(), m=MGR_NEW_ME;
+  // На экране клуба — одной строкой, кто ты, и «Изменить».
+  if(!full) return '<div class="mg-newopts mgn-me mgn-me-sum"><div class="mg-mrow"><small>'+esc(T.h)+'</small><b>'+(m.nat ? flagImg(m.nat, 14) : '')+esc(m.name||'')+(m.bg ? ' · '+esc(T.bgs[m.bg]) : '')+'</b>'+
+    '<button class="cc-back" onclick="mgrNewMeEdit()">'+esc(T.edit)+'</button></div></div>';
   const nats=Object.keys(FLAG_CODE).map(n=>({n, l:(typeof natDisplay==='function' ? natDisplay(n) : n)})).sort((a,b)=>String(a.l).localeCompare(String(b.l)));
   return '<h3 class="cc-sect-h mgn-small-h">'+esc(T.h)+'</h3><div class="mg-newopts mgn-me">'+
     '<div class="mgn-me-row"><label class="mg-mrow"><small>'+esc(T.name)+'</small><input class="mgc-inp" maxlength="24" value="'+esc(m.name)+'" placeholder="'+esc(T.nameHint)+'" oninput="mgrNewMeSet(\'name\', this.value)"></label>'+
@@ -187469,6 +187500,8 @@ function mgrNewMeHTML(){
 function mgrMeApplyNew(){
   if(MGR.me) return;
   const me=mgrMe(), m=MGR_NEW_ME;
+  MGR_NEW_ME.done=false;   // следующая новая игра снова начнётся с профиля (поля останутся заполненными)
+  if(m.name){ MGR.inbox=MGR.inbox||[]; MGR.inbox.unshift({id:'welcome'+MGR.year, day:CAREER.career.day, kind:'info', done:'info', text:mgrTMe().welcome(m.name, MGR.club.name)}); }
   if(m.name) me.name=m.name;
   if(m.nat) me.nat=m.nat;
   const b=MGR_ME_BGS.find(x=>x.id===m.bg);

@@ -2145,6 +2145,11 @@
   .cc-year-panel{margin-bottom:14px;}
   .mgn-yp{margin:10px 0 12px;}
   .mgn-me-row{display:flex;flex-wrap:wrap;gap:10px;}
+  .mgn-me-go{display:flex;justify-content:flex-end;margin:12px 0;}
+  .mgn-me-sum .mg-mrow{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:10px;flex-wrap:wrap;}
+  .mgn-me-sum .cc-back{margin:0;padding:6px 12px;}
+  .mgn-me-sum .mg-mrow b{flex:1 1 auto;font-size:14px;}
+  .mg-to{font-style:normal;color:#00ffd0;font-weight:800;}
   .mgn-me-row .mg-mrow{flex:1 1 200px;display:flex;flex-direction:column;gap:4px;}
   .mgn-me-row .mgc-inp,.mgn-me-row .mg-move{width:100%;box-sizing:border-box;}
   .mgn-yp .cc-year-tile{cursor:pointer;min-height:88px;width:100%;}
