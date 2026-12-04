@@ -104116,8 +104116,8 @@ function futCardHTML(p, opts){
       +(a.flat ? '\n'+L().attrFlatNote : '');
     // Число впереди и крупно, без полоски: три стата слева и три справа, как на карте острова.
     return `<div class="fut-attr" title="${esc(src)}">
-      <span class="val" style="font-size:${wide?22:18}px;">${Math.round(a[k])}</span>
-      <span class="lab" style="font-size:${wide?13:11}px;">${L()[ATTR_LABEL[k]]}</span>
+      <span class="val" style="font-size:${wide?24:20}px;">${Math.round(a[k])}</span>
+      <span class="lab" style="font-size:${wide?14:12}px;">${L()[ATTR_LABEL[k]]}</span>
     </div>`;
   }).join('');
   // A career player's connection, shown under the six. It is not a seventh
@@ -104236,19 +104236,14 @@ function futCardHTML(p, opts){
         })()}</div>
       </div>
       <div style="flex:1;min-width:0;">
-        ${portraitHTML(p, wide?176:140, skin, true)}
+        ${portraitHTML(p, wide?196:160, skin, true)}
       </div>
     </div>
-    <div class="fut-name" style="font-size:${wide?24:17}px;margin-top:${wide?10:8}px;text-align:center;
-      height:${wide?30:22}px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+    <div class="fut-name" style="font-size:${wide?26:19}px;margin-top:${wide?12:10}px;text-align:center;
+      height:${wide?32:24}px;display:flex;align-items:center;justify-content:center;overflow:hidden;
       line-height:1.05;">${esc(p.handle)}</div>
-    <div style="text-align:center;margin-top:3px;height:${wide?16:14}px;overflow:hidden;">
-      <span style="display:inline-block;font-size:${wide?9:8}px;font-weight:900;
-        letter-spacing:.12em;padding:2px 7px;background:rgba(0,0,0,.45);color:${skin.glow};
-        clip-path:polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%);">${tag}</span>
-    </div>
-    <div class="fut-div" style="margin:${wide?'10px 0 10px':'8px 0 8px'};"></div>
-    <div class="fut-attrs" style="column-gap:${wide?20:12}px;">${attrRows}</div>${pingRow}${ageRow}
+    <div class="fut-div" style="margin:${wide?'12px 0 12px':'10px 0 10px'};"></div>
+    <div class="fut-attrs" style="column-gap:${wide?20:12}px;row-gap:${wide?9:7}px;padding-bottom:${wide?4:3}px;">${attrRows}</div>${pingRow}${ageRow}
     ${true ? '' /* строки турнира на карточке нет */ : `<div class="fut-foot" style="font-size:${wide?9:8}px;margin-top:${wide?11:9}px;
       height:${wide?36:32}px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;
       -webkit-line-clamp:${wide?3:3};">${evt}</div>`}
