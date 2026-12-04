@@ -11895,17 +11895,6 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
 
     <!-- Настоящий календарь FNCS и «Игроки сайта» — рисуют homeSceneDraw и homeBoardDraw. -->
 
-    <!-- Остров fncsdraft в Fortnite: превью и одна строка, кода острова пока нет. -->
-    <section class="home-block home-island" id="homeIsland">
-      <img class="isl-art" src="art/fortnite-island.jpg" alt="" loading="lazy" decoding="async" width="1280" height="720">
-      <div class="isl-main">
-        <span class="dp-tag hero-mode-tag" data-i18n="islTag"></span>
-        <h2 class="home-h" data-i18n="islTitle"></h2>
-        <p class="home-sub" data-i18n="islSub"></p>
-        <div class="cstrip-chips"><span class="cstrip-chip" data-i18n="islChipModes"></span><span class="cstrip-chip" data-i18n="islChipSoon"></span></div>
-      </div>
-    </section>
-
     <!-- Драфт дня (16.10): одни паки на всех, одна попытка, таблица дня — рисует homeDailyDraw. -->
     <div class="home-duo">
     <section class="home-block home-daily" id="homeDaily">
@@ -11950,6 +11939,17 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
       <section class="hl-pane" id="homeBoard" hidden></section>
     </section>
     <script>(function(){try{var c=JSON.parse(localStorage.getItem("fd_home_live")||"null"),b=document.getElementById("homeLive");var l=localStorage.getItem("fncsdraft_lang");if(!c||!b||!c.html||(l&&l!==c.lang))return;b.innerHTML=c.html;b.setAttribute("data-tab",c.tab||"real");b.hidden=false;}catch(e){}})();</script>
+
+    <!-- Остров fncsdraft в Fortnite: превью и одна строка, кода острова пока нет. -->
+    <section class="home-block home-island" id="homeIsland">
+      <img class="isl-art" src="art/fortnite-island.jpg" alt="" loading="lazy" decoding="async" width="1280" height="720">
+      <div class="isl-main">
+        <span class="dp-tag hero-mode-tag" data-i18n="islTag"></span>
+        <h2 class="home-h" data-i18n="islTitle"></h2>
+        <p class="home-sub" data-i18n="islSub"></p>
+        <div class="cstrip-chips"><span class="cstrip-chip" data-i18n="islChipModes"></span><span class="cstrip-chip" data-i18n="islChipSoon"></span></div>
+      </div>
+    </section>
 
     <button class="restart-btn" onclick="openHistoryScreen()" style="margin-top:12px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;">
       <span data-i18n="historyBtn"></span> <span id="achievementBadge" style="color:var(--accent);font-weight:800;"></span>
