@@ -6216,18 +6216,23 @@ const MGR_ME_BGS=[{id:'pro', rep:10}, {id:'analyst', sk:'tactic'}, {id:'agent', 
 let MGR_NEW_ME={name:'', nat:'', bg:''};
 function mgrTMe(){
   const ru=(typeof LANG!=='undefined' && LANG==='ru');
-  return ru ? {h:'Профиль менеджера', name:'Имя', nameHint:'Как тебя зовут на сцене', nat:'Страна', natNone:'Не указана', bg:'Прошлое', bgNone:'Без бонуса',
+  return ru ? {h:'Профиль менеджера', name:'Имя', nameHint:'Как тебя зовут на сцене', nat:'Страна', natNone:'Не указана', natFind:'Найти страну', bg:'Прошлое', bgNone:'Без бонуса',
       bgs:{pro:'Бывший про-игрок', analyst:'Аналитик', agent:'Агент', coach:'Тренер академии', psych:'Психолог команды'},
       step:'Новый менеджер', stepHint:'Сначала ты сам: имя, страна и прошлое. Потом выбор клуба. Письма будут обращаться к тебе по имени.', next:'Далее: выбор клуба', edit:'Изменить', needName:'Впиши имя менеджера',
       welcome:(n, c)=>n+', добро пожаловать в '+c+'. Совет на тебя рассчитывает.',
       bgN:{pro:'+10 репутации: тебя знают', analyst:'Тактика 1 уровня', agent:'Переговоры 1 уровня', coach:'Работа с молодыми 1 уровня', psych:'Мотивация 1 уровня'}}
-    : {h:'Manager profile', name:'Name', nameHint:'Your name on the scene', nat:'Country', natNone:'Not set', bg:'Background', bgNone:'No bonus',
+    : {h:'Manager profile', name:'Name', nameHint:'Your name on the scene', nat:'Country', natNone:'Not set', natFind:'Find a country', bg:'Background', bgNone:'No bonus',
       bgs:{pro:'Former pro', analyst:'Analyst', agent:'Agent', coach:'Academy coach', psych:'Team psychologist'},
       step:'New manager', stepHint:'You first: name, country and background. Then pick a club. Messages will address you by name.', next:'Next: pick a club', edit:'Edit', needName:'Enter the manager name',
       welcome:(n, c)=>n+', welcome to '+c+'. The board is counting on you.',
       bgN:{pro:'+10 reputation: people know you', analyst:'Tactics level 1', agent:'Negotiation level 1', coach:'Youth work level 1', psych:'Motivation level 1'}};
 }
 function mgrNewMeSet(k, v){ MGR_NEW_ME[k]=String(v||'').replace(/[<>]/g, '').slice(0, 24); if(k!=='name') mgrOpenNew(); }
+// Поиск страны прячет лишние кнопки без перерисовки (фокус в поле не теряется).
+function mgrNatFilter(q){
+  q=String(q||'').trim().toLowerCase();
+  document.querySelectorAll('#mgnFlags button').forEach(b=>{ b.hidden=!!q && b.textContent.toLowerCase().indexOf(q)<0 && String(b.dataset.n).toLowerCase().indexOf(q)<0; });
+}
 function mgrNewMeNext(){
   if(!String(MGR_NEW_ME.name||'').trim()){ mgrToast(mgrTMe().needName); return; }
   MGR_NEW_ME.done=true; mgrOpenNew(); window.scrollTo(0, 0);
@@ -6242,8 +6247,12 @@ function mgrNewMeHTML(full){
   const nats=Object.keys(FLAG_CODE).map(n=>({n, l:(typeof natDisplay==='function' ? natDisplay(n) : n)})).sort((a,b)=>String(a.l).localeCompare(String(b.l)));
   return '<h3 class="cc-sect-h mgn-small-h">'+esc(T.h)+'</h3><div class="mg-newopts mgn-me">'+
     '<div class="mgn-me-row"><label class="mg-mrow"><small>'+esc(T.name)+'</small><input class="mgc-inp" maxlength="24" value="'+esc(m.name)+'" placeholder="'+esc(T.nameHint)+'" oninput="mgrNewMeSet(\'name\', this.value)"></label>'+
-    '<label class="mg-mrow"><small>'+esc(T.nat)+'</small><select class="mg-move" onchange="mgrNewMeSet(\'nat\', this.value)"><option value="">'+esc(T.natNone)+'</option>'+
-      nats.map(x=>'<option value="'+esc(x.n)+'"'+(m.nat===x.n ? ' selected' : '')+'>'+esc(x.l)+'</option>').join('')+'</select></label></div>'+
+    '</div>'+
+    // Страна — кнопками с флагами (в системном списке картинки не показываются, эмодзи-флаги на Windows — буквы).
+    '<div class="mg-mrow"><small>'+esc(T.nat)+(m.nat ? ': '+flagImg(m.nat, 14)+esc(typeof natDisplay==='function' ? natDisplay(m.nat) : m.nat) : '')+'</small>'+
+    '<input class="mgc-inp mgn-flag-q" placeholder="'+esc(T.natFind)+'" oninput="mgrNatFilter(this.value)" aria-label="'+esc(T.natFind)+'"><div class="mgn-flags" id="mgnFlags">'+
+      '<button type="button" class="'+(!m.nat ? 'on' : '')+'" data-n="" onclick="mgrNewMeSet(\'nat\', this.dataset.n)">'+esc(T.natNone)+'</button>'+
+      nats.map(x=>'<button type="button" class="'+(m.nat===x.n ? 'on' : '')+'" data-n="'+esc(x.n)+'" onclick="mgrNewMeSet(\'nat\', this.dataset.n)">'+flagImg(x.n, 14)+esc(x.l)+'</button>').join('')+'</div></div>'+
     '<div class="mg-mrow"><small>'+esc(T.bg)+'</small><div class="mg-seg">'+
       [{id:''}].concat(MGR_ME_BGS).map(b=>'<button class="'+(m.bg===b.id ? 'on' : '')+'" onclick="mgrNewMeSet(\'bg\', \''+b.id+'\')">'+esc(b.id ? T.bgs[b.id] : T.bgNone)+'</button>').join('')+'</div>'+
       (m.bg ? '<small>'+esc(T.bgN[m.bg])+'</small>' : '')+'</div></div>';

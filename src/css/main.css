@@ -2146,6 +2146,14 @@
   .mgn-yp{margin:10px 0 12px;}
   .mgn-me-row{display:flex;flex-wrap:wrap;gap:10px;}
   .mgn-me-go{display:flex;justify-content:flex-end;margin:12px 0;}
+  .mgn-flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:6px;max-height:232px;overflow-y:auto;overscroll-behavior:contain;padding-right:4px;}
+  .mgn-flags button[hidden]{display:none;}
+  .mgn-flag-q{margin-top:4px;max-width:320px;}
+  .mgn-flags button{display:flex;align-items:center;gap:2px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);
+    background:rgba(255,255,255,.04);color:var(--ink);font:inherit;font-size:13px;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mgn-flags button:hover{border-color:var(--ink-dim);}
+  .mgn-flags button.on{border-color:#00ffd0;background:rgba(0,255,208,.12);font-weight:700;}
+  .mgn-flags button:focus-visible{outline:2px solid #00ffd0;outline-offset:2px;}
   .mgn-me-sum .mg-mrow{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;gap:10px;flex-wrap:wrap;}
   .mgn-me-sum .cc-back{margin:0;padding:6px 12px;}
   .mgn-me-sum .mg-mrow b{flex:1 1 auto;font-size:14px;}
