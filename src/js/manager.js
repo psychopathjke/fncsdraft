@@ -373,7 +373,7 @@ function mgrOpenNew(year){
   document.getElementById('mgBody').innerHTML='<div class="mgn-headtile"><h4>'+esc(T.title)+' · '+esc(T.newH)+'</h4>'+
     '<div class="cc-year-panel mgn-yp"><div class="cc-chips">'+years+'</div></div>'+
     '<div class="mgn-reg"><em>'+esc(T.region)+'</em><div class="ch-subtabs mgn-regs">'+regs+'</div></div>'+side+'</div>'+
-    mgrNewOptsHTML()+(MGR_NEW_SIDE==='own' ? own : real)+
+    mgrNewMeHTML()+mgrNewOptsHTML()+(MGR_NEW_SIDE==='own' ? own : real)+
     '<div class="ch-foot"><button class="cc-back" onclick="mgrHome()">'+esc(T.home)+'</button>'+(mgrSlotsFilled() ? '<button class="cc-back" onclick="mgrToSlots()">'+esc(mgrSlotT().slots)+'</button>' : '')+'</div>';
   show('screen-manager');
 }
@@ -447,6 +447,7 @@ function mgrTake(i){
     if(MGR_CARRY.day>CAREER.career.day && MGR_CARRY.day<=ccYearTo()){ CAREER.career.day=MGR_CARRY.day; MGR.season0=MGR_CARRY.day; MGR.club.paidMonth=MGR_CARRY.day.slice(0, 7); MGR.fncsCal=(MGR.fncsCal||[]).filter(d=>d>MGR_CARRY.day); }
     MGR_CARRY=null;
   } else if(mgrNewSeasonDay()) mgrApplyStartDay(mgrNewSeasonDay());
+  try{ mgrMeApplyNew(); }catch(e){}
   try{ mgrRealSeed(CAREER.career.day); }catch(e){}
   mgrSave();
   mgrOpenHub();
@@ -507,6 +508,7 @@ function mgrCreateOwn(o){
     if(MGR_CARRY.day>CAREER.career.day && MGR_CARRY.day<=ccYearTo()){ CAREER.career.day=MGR_CARRY.day; MGR.season0=MGR_CARRY.day; MGR.club.paidMonth=MGR_CARRY.day.slice(0, 7); MGR.fncsCal=(MGR.fncsCal||[]).filter(d=>d>MGR_CARRY.day); }
     MGR_CARRY=null;
   } else if(mgrNewSeasonDay()) mgrApplyStartDay(mgrNewSeasonDay());
+  try{ mgrMeApplyNew(); }catch(e){}
   try{ mgrRealSeed(CAREER.career.day); }catch(e){}
   mgrSave();
   return true;
@@ -6194,6 +6196,41 @@ function mgrMe(){
   if(!me.until || me.club!==MGR.club.name){ me.club=MGR.club.name; me.until=MGR.year+1; me.since=MGR.year; }
   return me;
 }
+/* СВОЙ ПРОФИЛЬ НА СТАРТЕ: имя, страна, прошлое. Прошлое даёт малый стартовый плюс: бывший про — репутацию,
+   остальные — первый уровень своего навыка (стоит MGR_SKILL_COST[0] в игре). После увольнения профиль тот же. */
+const MGR_ME_BGS=[{id:'pro', rep:10}, {id:'analyst', sk:'tactic'}, {id:'agent', sk:'neg'}, {id:'coach', sk:'youth'}, {id:'psych', sk:'motiv'}];
+let MGR_NEW_ME={name:'', nat:'', bg:''};
+function mgrTMe(){
+  const ru=(typeof LANG!=='undefined' && LANG==='ru');
+  return ru ? {h:'Профиль менеджера', name:'Имя', nameHint:'Как тебя зовут на сцене', nat:'Страна', natNone:'Не указана', bg:'Прошлое', bgNone:'Без бонуса',
+      bgs:{pro:'Бывший про-игрок', analyst:'Аналитик', agent:'Агент', coach:'Тренер академии', psych:'Психолог команды'},
+      bgN:{pro:'+10 репутации: тебя знают', analyst:'Тактика 1 уровня', agent:'Переговоры 1 уровня', coach:'Работа с молодыми 1 уровня', psych:'Мотивация 1 уровня'}}
+    : {h:'Manager profile', name:'Name', nameHint:'Your name on the scene', nat:'Country', natNone:'Not set', bg:'Background', bgNone:'No bonus',
+      bgs:{pro:'Former pro', analyst:'Analyst', agent:'Agent', coach:'Academy coach', psych:'Team psychologist'},
+      bgN:{pro:'+10 reputation: people know you', analyst:'Tactics level 1', agent:'Negotiation level 1', coach:'Youth work level 1', psych:'Motivation level 1'}};
+}
+function mgrNewMeSet(k, v){ MGR_NEW_ME[k]=String(v||'').replace(/[<>]/g, '').slice(0, 24); if(k!=='name') mgrOpenNew(); }
+function mgrNewMeHTML(){
+  if(MGR_CARRY) return '';
+  const T=mgrTMe(), m=MGR_NEW_ME;
+  const nats=Object.keys(FLAG_CODE).map(n=>({n, l:(typeof natDisplay==='function' ? natDisplay(n) : n)})).sort((a,b)=>String(a.l).localeCompare(String(b.l)));
+  return '<h3 class="cc-sect-h mgn-small-h">'+esc(T.h)+'</h3><div class="mg-newopts mgn-me">'+
+    '<div class="mgn-me-row"><label class="mg-mrow"><small>'+esc(T.name)+'</small><input class="mgc-inp" maxlength="24" value="'+esc(m.name)+'" placeholder="'+esc(T.nameHint)+'" oninput="mgrNewMeSet(\'name\', this.value)"></label>'+
+    '<label class="mg-mrow"><small>'+esc(T.nat)+'</small><select class="mg-move" onchange="mgrNewMeSet(\'nat\', this.value)"><option value="">'+esc(T.natNone)+'</option>'+
+      nats.map(x=>'<option value="'+esc(x.n)+'"'+(m.nat===x.n ? ' selected' : '')+'>'+esc(x.l)+'</option>').join('')+'</select></label></div>'+
+    '<div class="mg-mrow"><small>'+esc(T.bg)+'</small><div class="mg-seg">'+
+      [{id:''}].concat(MGR_ME_BGS).map(b=>'<button class="'+(m.bg===b.id ? 'on' : '')+'" onclick="mgrNewMeSet(\'bg\', \''+b.id+'\')">'+esc(b.id ? T.bgs[b.id] : T.bgNone)+'</button>').join('')+'</div>'+
+      (m.bg ? '<small>'+esc(T.bgN[m.bg])+'</small>' : '')+'</div></div>';
+}
+// Профиль из экрана нового клуба — один раз, при первом входе (MGR.me ещё нет).
+function mgrMeApplyNew(){
+  if(MGR.me) return;
+  const me=mgrMe(), m=MGR_NEW_ME;
+  if(m.name) me.name=m.name;
+  if(m.nat) me.nat=m.nat;
+  const b=MGR_ME_BGS.find(x=>x.id===m.bg);
+  if(b){ me.bg=b.id; if(b.rep) me.rep=(me.rep||0)+b.rep; if(b.sk) me.skills[b.sk]=Math.max(1, me.skills[b.sk]||0); }
+}
 function mgrMeRep(){ return Math.max(0, Math.min(100, Math.round(mgrMe().rep||0))); }
 function mgrMeRepAdd(d){ const me=mgrMe(); me.rep=Math.max(0, Math.min(100, (me.rep||0)+d)); }
 function mgrMeWage(){ const a=MGR.club.avg||75; return Math.round((1500+Math.max(0, a-70)*350)*(1+mgrMeRep()/100)/50)*50; }
@@ -6248,6 +6285,8 @@ function mgrMeHTML(){
       (max ? '<em>'+esc(T.skMax)+'</em>' : '<button class="hg-go" onclick="mgrSkillBuy(\''+k+'\')">'+esc(T.skBuy(mgrMoney(MGR_SKILL_COST[lv])))+'</button>')+'</div>'; }).join('');
   return '<div class="ch-tile mgc-me"><h4>'+esc(T.me)+'</h4>'+
     '<div class="mgc-name"><input id="mgMeName" class="mgc-inp" maxlength="24" value="'+esc(me.name||'')+'" placeholder="'+esc(T.meNoName)+'" aria-label="'+esc(T.meName)+'"><button class="hg-go" onclick="mgrMeRename()">'+esc(T.meSave)+'</button></div>'+
+    (me.nat ? row(mgrTMe().nat, flagImg(me.nat, 14)+esc(typeof natDisplay==='function' ? natDisplay(me.nat) : me.nat)) : '')+
+    (me.bg ? row(mgrTMe().bg, esc(mgrTMe().bgs[me.bg]||me.bg)) : '')+
     row(T.meClub, esc(MGR.club.name))+row(T.meUntil, String(me.until))+row(T.meWage, mgrMoney(mgrMeWage())+' '+esc(mgrT().month))+row(T.meMoney, mgrMoney(me.money||0))+
     row(T.meRep, mgrMeRep()+' / 100')+(rk.rows.length>1 ? row(T.meRank, esc(T.meRankOf(rk.at, rk.rows.length))) : '')+
     (me.from ? '<p class="mg-hint">'+esc(T.meFrom(me.from.nick, mgrMoney(me.from.earned), me.from.majors))+'</p>' : '')+'</div>'+

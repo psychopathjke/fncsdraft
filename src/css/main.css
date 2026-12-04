@@ -2144,6 +2144,9 @@
   /* Год — первой панелью над вкладками; чипы года в одну строку на всю ширину. */
   .cc-year-panel{margin-bottom:14px;}
   .mgn-yp{margin:10px 0 12px;}
+  .mgn-me-row{display:flex;flex-wrap:wrap;gap:10px;}
+  .mgn-me-row .mg-mrow{flex:1 1 200px;display:flex;flex-direction:column;gap:4px;}
+  .mgn-me-row .mgc-inp,.mgn-me-row .mg-move{width:100%;box-sizing:border-box;}
   .mgn-yp .cc-year-tile{cursor:pointer;min-height:88px;width:100%;}
   .cc-year-panel .cc-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}   /* годы по четыре в ряд */
   /* На телефоне по два в ряд. */
