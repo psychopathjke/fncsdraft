@@ -3390,15 +3390,14 @@ function futCardHTML(p, opts){
   // Printed raw they came out as 61.33 next to 61, and a five-character value
   // in a slot sized for two ran straight over its own bar.
   const attrRows=ATTR_KEYS.map(k=>{
-    const pct=clamp((a[k]-30)/69*100, 4, 100);
     // Every attribute names the leaderboard column it is read from, so the
     // number on the card can be checked against the published standings.
     const src=L()[ATTR_FULL[k]]+' — '+L()[ATTR_SRC[k]]
       +(a.flat ? '\n'+L().attrFlatNote : '');
-    return `<div class="fut-attr" style="font-size:${wide?11:10}px;" title="${esc(src)}">
-      <span class="lab">${L()[ATTR_LABEL[k]]}</span>
-      <span class="val" style="font-size:${wide?13:12}px;">${Math.round(a[k])}</span>
-      <span class="fut-bar"><i style="width:${pct.toFixed(0)}%;"></i></span>
+    // Число впереди и крупно, без полоски: три стата слева и три справа, как на карте острова.
+    return `<div class="fut-attr" title="${esc(src)}">
+      <span class="val" style="font-size:${wide?22:18}px;">${Math.round(a[k])}</span>
+      <span class="lab" style="font-size:${wide?13:11}px;">${L()[ATTR_LABEL[k]]}</span>
     </div>`;
   }).join('');
   // A career player's connection, shown under the six. It is not a seventh
@@ -3538,7 +3537,7 @@ function futCardHTML(p, opts){
         clip-path:polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%);">${tag}</span>
     </div>
     <div class="fut-div" style="margin:${wide?'12px 0 11px':'10px 0 9px'};"></div>
-    <div style="display:grid;grid-template-columns:${wide?'1fr 1fr':'1fr'};gap:${wide?'6px 16px':'5px'};">${attrRows}</div>${pingRow}${ageRow}
+    <div class="fut-attrs" style="column-gap:${wide?20:12}px;">${attrRows}</div>${pingRow}${ageRow}
     ${opts.noEvent ? '' : `<div class="fut-foot" style="font-size:${wide?9:8}px;margin-top:${wide?11:9}px;
       height:${wide?36:32}px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;
       -webkit-line-clamp:${wide?3:3};">${evt}</div>`}
