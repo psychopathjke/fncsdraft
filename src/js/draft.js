@@ -6894,16 +6894,10 @@ function buildFullLobby(){
     // first, nobody in two of them, and whatever the pool cannot fill drafted
     // the old way and logged. Routed through fillRealFieldTeams rather than
     // reimplemented, so there is one description of what a real field is.
-    if(REALISTIC){
-      remaining=fillRealFieldTeams(remaining, need, squadSize, teams);
-    } else {
-      const res=draftBotSquads(remaining, need, squadSize);
-      res.squads.forEach(sq=>{
-        const t=buildTeam(sq); t.loadout=randomLoadoutBonus(sq.length); t.pow+=t.loadout; t.name=teamLabel(sq);
-        teams.push(t);
-      });
-      remaining=res.rest;
-    }
+    // Соперники везде настоящие составы того года (4.12); в обычном драфте без бонуса сыгранности.
+    remaining=fillRealFieldTeams(remaining, need, squadSize, teams, !REALISTIC);
+  } else if(!REALISTIC){
+    remaining=fillRealFieldTeams(remaining, fieldTarget()-teams.length, squadSize, teams, true);
   }
   while(remaining.length>=2 && teams.length<fieldTarget()){
     const {chunk, remaining:rest}=pickTeamChunk(remaining, 2);

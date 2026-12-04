@@ -2055,7 +2055,7 @@ function realTeamsFor(players){
 // lobby scores differently and would quietly change every placement — but the
 // number filled is logged, because a realistic lobby padded with invented teams
 // is a thing the player is entitled to know about.
-function fillRealFieldTeams(remaining, needed, size, out){
+function fillRealFieldTeams(remaining, needed, size, out, noChem){
   const {teams}=realTeamsFor(remaining);
   const taken=new Set();
   let placed=0;
@@ -2070,6 +2070,16 @@ function fillRealFieldTeams(remaining, needed, size, out){
     if(t.handles.some(h=>taken.has(hKey(h)))) continue;
     t.handles.forEach(h=>taken.add(hKey(h)));
     const team=buildTeam(t.cards);
+    /* Настоящий состав в обычном драфте (его выбор 4.12): команды того года, но без бонуса «играли вместе»,
+       иначе почти всё лобби идёт с полной сыгранностью против набранного отряда игрока. */
+    if(noChem){
+      const chem=team.syn.links.filter(l=>l.type==='partner').reduce((a,l)=>a+l.val,0);
+      if(chem){
+        const left=Math.max(0, team.syn.bonus-chem);
+        team.pow-=Math.round((Math.min(team.syn.bonus, SYN_POW_CAP)-Math.min(left, SYN_POW_CAP))*team.regionMult);
+        team.noChem=true;
+      }
+    }
     team.loadout=randomLoadoutBonus(t.cards.length); team.pow+=team.loadout;
     team.name=teamLabel(t.cards);
     out.push(team);
