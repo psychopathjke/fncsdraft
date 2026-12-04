@@ -105431,7 +105431,7 @@ function nextRound(){
 function maybeAdvanceRound(){
   if(!roundPlayerPicked || !roundWeaponPicked || !roundHealPicked) return;
   if(draftedEnough()){
-    // Пак коуча после последнего раунда; если коучей того года нет, раунда нет.
+    // Пак локации после последнего раунда (коучей в драфте нет); если точек нет, раунда нет.
     if(!draftedSpot && !spotRoundSkipped){
       if(spotRoundOpen) return;
       currentSpotOptions=dailyRoll('z', generateSpotPack);
