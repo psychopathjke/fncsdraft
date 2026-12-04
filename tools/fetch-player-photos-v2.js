@@ -12,6 +12,7 @@
 //
 //   node tools/fetch-player-photos-v2.js <handles.txt>      one handle per line
 //   node tools/fetch-player-photos-v2.js Wox Clix           just these
+//   ... --out <dir>   скачать в отдельную папку, даже если фото уже есть (обновление: сравнить и заменить руками)
 //
 // Writes into photos/ and prints PLAYER_PHOTO lines plus a JSON map
 // (tools/photos-v2.json). It never edits index.html.
@@ -19,7 +20,8 @@
 const fs = require('fs'), path = require('path'), https = require('https'), zlib = require('zlib');
 const ROOT = path.resolve(__dirname, '..');
 const PHOTOS = path.join(ROOT, 'photos');
-const UA = 'fncsdraft.com photo fetcher (contact: keegorka@gmail.com)';
+// Контакт по правилам Liquipedia — адрес сайта; свой можно задать в FNCS_UA_CONTACT.
+const UA = 'fncsdraft.com photo fetcher (' + (process.env.FNCS_UA_CONTACT || 'https://fncsdraft.com') + ')';
 const API = 'https://liquipedia.net/fortnite/api.php';
 const GAP_MS = 2100, BATCH = 50;
 
@@ -44,6 +46,8 @@ const safeFile = (h, ext) => h.replace(/[^A-Za-z0-9_.-]/g, '') + ext;
 
 (async () => {
   let args = process.argv.slice(2);
+  const oi = args.indexOf('--out'); let OUTDIR = null;
+  if (oi >= 0) { OUTDIR = args[oi + 1]; args.splice(oi, 2); if (!fs.existsSync(OUTDIR)) fs.mkdirSync(OUTDIR, {recursive: true}); }
   let handles = [];
   if (args.length === 1 && fs.existsSync(args[0])) handles = fs.readFileSync(args[0], 'utf8').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   else handles = args;
@@ -107,17 +111,18 @@ const safeFile = (h, ext) => h.replace(/[^A-Za-z0-9_.-]/g, '') + ext;
     const url = urlOf.get(file); if (!url) { failed.push(handle + ' (no url)'); continue; }
     const ext = /\.png(\?|$)/i.test(url) ? '.png' : '.jpg';
     const out = safeFile(handle, ext);
-    if (fs.existsSync(path.join(PHOTOS, out))) { got.push({handle, file: out, bytes: 0}); continue; }
+    const DIR = OUTDIR || PHOTOS;
+    if (!OUTDIR && fs.existsSync(path.join(PHOTOS, out))) { got.push({handle, file: out, bytes: 0}); continue; }
     await sleep(700);
     try {
       const bytes = await get(url, true);
       if (bytes.length < 500) { failed.push(handle + ' (tiny)'); continue; }
-      fs.writeFileSync(path.join(PHOTOS, out), bytes);
+      fs.writeFileSync(path.join(DIR, out), bytes);
       got.push({handle, file: out, bytes: bytes.length});
       console.log('  ok ' + handle + ' -> photos/' + out + ' (' + Math.round(bytes.length / 1024) + 'kb)');
     } catch (e) { failed.push(handle + ' (' + e.message + ')'); }
   }
   console.log('\n' + got.length + ' portraits, ' + (handles.length - imageOf.size) + ' without one on Liquipedia, ' + failed.length + ' failed');
-  fs.writeFileSync(path.join(__dirname, 'photos-v2.json'), JSON.stringify(Object.fromEntries(got.map(g => [g.handle, g.file])), null, 1));
+  if (!OUTDIR) fs.writeFileSync(path.join(__dirname, 'photos-v2.json'), JSON.stringify(Object.fromEntries(got.map(g => [g.handle, g.file])), null, 1));
   if (failed.length) console.log('failed: ' + failed.join(', '));
 })();
