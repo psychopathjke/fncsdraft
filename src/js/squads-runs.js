@@ -1581,7 +1581,9 @@ async function pickInitialZone(you, bots, title, seat, room){
      метку (хвост функции).
      Только если комнату строили здесь. Пришедшую снаружи (room, карьера вдвоём) пересаживать нельзя, она общая,
      поэтому её хвост показываем занятым. */
-  const previewLater = !room;
+  // С точкой из пака драфта пунктира нет: выбирать нечего, комната рисуется как сядет.
+  const preSpot=(typeof draftLockedSpot==='function') ? draftLockedSpot() : null;
+  const previewLater = !room && !preSpot;
   if(previewLater){
     ahead.forEach(t=>{ t._afterYou=false; });
     behind.forEach(t=>{ t._afterYou=true; });
@@ -1714,10 +1716,17 @@ async function pickInitialZone(you, bots, title, seat, room){
     return plot;
   });
   ccChestsApply();
-  // Точка из пака локации драфта: метка уже стоит, видно, кто ещё туда летит; подтвердить или сменить.
-  const preSpot=(typeof CAREER_RUN!=='undefined' && CAREER_RUN) ? null
-    : (typeof spotZone==='function' ? spotZone(draftedSpot) : null);
-  if(preSpot){ const at=ALL_LANDING_ZONES.indexOf(preSpot); if(at>=0 && zoneEls[at]) setTimeout(()=>zoneEls[at].click(), 0); }
+  // Точка из пака локации драфта: метка уже стоит, остальные коробки не кликаются, остаётся подтвердить.
+  if(preSpot){
+    const at=ALL_LANDING_ZONES.indexOf(preSpot);
+    if(at>=0 && zoneEls[at]) setTimeout(()=>{
+      zoneEls[at].click();
+      // Свой отряд виден в своей точке сразу, как у остальных.
+      (you.squad||[]).forEach(p=>{ const d=document.createElement('div'); d.className='zone-name zone-name-you';
+        d.style.fontSize='clamp('+ZONE_NAME_MIN_PX+'px, 1.6cqh, '+ZONE_NAME_MAX_PX+'px)'; d.textContent=p.handle; zoneEls[at].appendChild(d); });
+      zoneEls.forEach((el,i)=>{ if(i!==at){ el.onclick=null; el.style.cursor='default'; } });
+    }, 0);
+  }
 
   /* Полоса внизу — и на ней выход для того, кто не хочет выбирать. Ставится
      здесь, а не сразу после отрисовки карточки: кнопке «за меня» нужны уже
@@ -1791,6 +1800,8 @@ async function showRegularLandingPicker(){
   const target=TEAM_TARGET[squadSize]||25;
   const teams=[you];
   let remaining=tournamentPool().filter(p=>!usedHandles.has(hKey(p)));
+  // Настоящие составы того года, как в лобби Мейджора (4.12), без бонуса сыгранности.
+  if(!REALISTIC) remaining=fillRealFieldTeams(remaining, target-teams.length, squadSize, teams, true);
   while(teams.length<target && remaining.length>=squadSize){
     const {chunk, remaining:rest}=pickTeamChunk(remaining, squadSize);
     remaining=rest;

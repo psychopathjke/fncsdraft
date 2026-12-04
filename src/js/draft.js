@@ -437,6 +437,11 @@ function renderSpotPack(list){
     el.appendChild(cell);
   });
 }
+// Точка, взятая в паке, держится до конца турнира: на карте перед игрой её не сменить.
+function draftLockedSpot(){
+  if(typeof CAREER_RUN!=='undefined' && CAREER_RUN) return null;
+  return spotZone(draftedSpot);
+}
 function pickSpot(o){
   if(!spotRoundOpen) return;
   const z=spotZone(o); if(!z) return;
@@ -3972,6 +3977,14 @@ function tournamentPool(){
   // are pulled from every region, same as a real cross-region bracket.
   let base = modePool();
   if(preSelectedYears.length) base = base.filter(p=>preSelectedYears.includes(getPlayerYear(p)));
+  // Соперники драфта (4.12): регион твоего отряда, без мусорных ников (см. draftJunkNick).
+  if(!CARD_MODE && drafted.length){
+    const home=draftHomeRegion();
+    const same=base.filter(p=>p.region===home);
+    if(home && same.length>=squadSize*2) base=same;
+    const clean=base.filter(p=>!draftJunkNick(p.handle));
+    if(clean.length>=squadSize*2) base=clean;
+  }
   return base;
 }
 
@@ -6835,6 +6848,27 @@ function draftBotSquads(pool, teamCount, size){
   return {squads, rest};
 }
 
+/* Ник соперника в лобби драфта, который на карте читается как мусор (его слово 4.12): чужая письменность или эмодзи,
+   приписки стрима (TTV, YT, «on 60hz»), три слова и больше, два строчных слова без тега клуба.
+   Такие игроки в лобби драфта не берутся; свой отряд и карьера не трогаются. */
+function draftJunkNick(h){
+  h=String(h||'').trim();
+  if(h.length<2) return true;
+  if(/[^\x20-\x7EÀ-ɏ]/.test(h)) return true;
+  if(/(^|[\s_])(ttv|yt|twitch|twitter|tiktok|kick)([\s_]|$)/i.test(h) || /\d+\s*hz/i.test(h)) return true;
+  // Хеши и набор клавиш: «sfd90882-7867-…», «A1-F2-A3», «neu1a2b3c4d5e6f7», «TTVSxlmx».
+  if(/[0-9a-f]{6,}-/i.test(h) || /([A-Za-z]\d-){2}/.test(h) || /^ttv/i.test(h)) return true;
+  if((h.match(/\d/g)||[]).length>=4 && /(\D\d){3}/.test(h)) return true;
+  const w=h.split(/\s+/);
+  if(w.length>=3) return true;
+  if(w.length===2 && !/^[A-Z0-9]{2,4}$/.test(w[0])) return true;
+  return false;
+}
+// Регион лобби драфта: как у большинства твоих игроков (FNCS идёт по регионам, как в карьере).
+function draftHomeRegion(){
+  const n={}; drafted.forEach(p=>{ if(p && p.region) n[p.region]=(n[p.region]||0)+1; });
+  return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||null;
+}
 function buildFullLobby(){
   LOCKED_TEAM_SUBS=new Map();
   const usedHandles=new Set(drafted.map(hKey));
