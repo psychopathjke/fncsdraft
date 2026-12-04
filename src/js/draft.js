@@ -269,23 +269,20 @@ function futItemCardHTML(o){
   const skin=CARD_SKIN[key];
   const sign=o.mod>=0?'+':'';
   const powerWord=LANG==='ru'?'СИЛА':'POWER';
+  /* Вид как у карточки игрока (4.12): сила слева на месте рейтинга, предмет крупно на месте фото,
+     название под ним; ярлыка редкости нет, редкость видна по цвету. */
   return `
-  <div class="fut-card" style="background:${skin.bg};color:#fff;padding:13px 13px 11px;flex:1;
+  <div class="fut-card fut-item" style="background:${skin.bg};color:#fff;padding:13px 13px 12px;flex:1;
     box-shadow:0 0 0 1px rgba(255,255,255,.42) inset, 0 8px 22px rgba(0,0,0,.55), 0 0 30px -8px ${skin.glow}, 0 0 0 2.5px ${skin.glow};">
-    <div class="fut-item-row" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;">
-      <div style="text-align:center;min-width:46px;">
-        <div class="fut-ovr" style="font-size:29px;color:#fff;">${sign}${o.mod}</div>
+    <div style="display:flex;gap:9px;align-items:stretch;">
+      <div class="fut-left" style="min-width:46px;">
+        <div class="fut-ovr" style="font-size:31px;color:#fff;">${sign}${o.mod}</div>
         <div class="fut-role" style="font-size:8px;">${powerWord}</div>
-
       </div>
-      <div class="fut-item-text" style="flex:1;min-width:0;padding-top:2px;">
-        <div class="fut-name" style="font-size:14px;">${o.name}</div>
-        <div style="display:inline-block;margin-top:7px;font-size:8px;font-weight:900;
-          letter-spacing:.12em;padding:2px 7px;background:rgba(0,0,0,.45);color:${skin.glow};
-          clip-path:polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%);">${String(CONSUMABLE_RARITY_LABEL[o.rarity]||o.rarity).toUpperCase()}</div>
-      </div>
+      <div class="loot-art fut-item-art">${weaponIconHTML(o)}</div>
     </div>
-    <div class="loot-art" style="color:${skin.glow};">${weaponIconHTML(o)}</div>
+    <div class="fut-name" style="font-size:15px;margin-top:9px;text-align:center;min-height:32px;
+      display:flex;align-items:center;justify-content:center;line-height:1.05;">${o.name}</div>
   </div>`;
 }
 

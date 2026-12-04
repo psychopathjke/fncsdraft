@@ -518,6 +518,9 @@
   .loot-art{display:flex;align-items:center;justify-content:center;height:58px;margin:6px 0 2px;}
   .loot-art img{max-width:92%;max-height:58px;width:auto;height:auto;}
   .loot-art svg{width:44px;height:44px;}
+  .fut-item-art{flex:1;min-width:0;height:96px;margin:0;border-radius:10px;background:radial-gradient(90% 80% at 50% 45%,rgba(255,255,255,.22),rgba(0,0,0,.28));box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);}
+  .fut-item-art img{max-width:88%;max-height:84px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));}
+  .fut-item-art svg{width:60px;height:60px;}
   /* Пока обложка не пришла (первый заход, медленная сеть), под ней лежит
      бирюзовый градиент, а не чёрная дыра: карточка читается карточкой с
      первого кадра. Обложки первого ряда ставятся сразу в разметке, ленивая
