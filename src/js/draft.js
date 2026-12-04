@@ -6287,56 +6287,61 @@ function pick(p){
 }
 
 function vertexPositions(n){
-  const cx=130, cy=115, R=85;
+  // Вершины ниже края: на них стоят мини-карточки высотой ~80, верхняя не должна вылезать.
+  const cx=130, cy=n>3 ? 110 : 130, R=n>3 ? 74 : 88;
   const pos=[];
   for(let i=0;i<n;i++){
-    const angle = -Math.PI/2 + i*(2*Math.PI/n);
+    const angle = -Math.PI/2 + i*(2*Math.PI/n) + (n>3 ? Math.PI/n : 0);
     pos.push({x:cx+R*Math.cos(angle), y:cy+R*Math.sin(angle)});
   }
   return pos;
+}
+
+/* Связь окрашена по силе, как на референсе 4.12: зелёная — играли вместе, оранжевая —
+   страна или язык, красная — оба взяты, а связи нет. */
+const SYN_LINK_STRONG='#3ddc84', SYN_LINK_WEAK='#f5a623', SYN_LINK_NONE='#ff5a6e';
+
+function synMiniCardHTML(p, x, y){
+  const left=(x/260*100).toFixed(2), top=(y/220*100).toFixed(2);
+  if(!p) return `<div class="syn-mini empty" style="left:${left}%;top:${top}%;">?</div>`;
+  const skin=CARD_SKIN[shownRarity(p)]||CARD_SKIN.common;
+  const a=attrsFor(p);
+  const flag=p.nat && FLAG_CODE[p.nat] ? `<img class="syn-mini-flag" src="flags/w40/${FLAG_CODE[p.nat]}.png" alt="">` : '';
+  const photo=photoURL(p);
+  return `<div class="syn-mini" style="left:${left}%;top:${top}%;background:${skin.bg};box-shadow:0 0 0 1.5px ${skin.glow}, 0 4px 10px rgba(0,0,0,.45);">
+    <div class="syn-mini-top"><span class="syn-mini-ovr">${Math.round(a.ovr)}</span>${flag}</div>
+    <div class="syn-mini-ph">${photo ? `<img src="${esc(photo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>
+    <div class="syn-mini-nick">${esc(p.handle)}</div>
+    <div class="syn-mini-org">${p.org ? esc(p.org) : 'F/A'}</div>
+  </div>`;
 }
 
 function renderSynergySvg(syn){
   const svg=document.getElementById('synergySvg');
   const n=squadSize;
   const pos=vertexPositions(n);
-  let lines='', nodes='';
+  let lines='', cards='';
   for(let i=0;i<n;i++){
     for(let j=i+1;j<n;j++){
       const a=drafted[i], b=drafted[j];
       let link=null;
       if(a&&b) link=syn.links.find(l=>(l.a===a.handle&&l.b===b.handle)||(l.a===b.handle&&l.b===a.handle));
-      const stroke = link ? (link.type==='partner' ? 'var(--accent)' : link.type==='language' ? 'var(--epic)' : link.type==='chain' ? 'var(--legendary, #f5a623)' : link.type==='club' ? 'var(--mythic, #ffd200)' : 'var(--rare)') : 'var(--line)';
-      const width = link ? 2.5 : 1;
-      lines += `<line x1="${pos[i].x}" y1="${pos[i].y}" x2="${pos[j].x}" y2="${pos[j].y}" stroke="${stroke}" stroke-width="${width}"/>`;
+      const stroke = link ? (link.val>=SYN_TEAMMATES ? SYN_LINK_STRONG : SYN_LINK_WEAK) : (a&&b ? SYN_LINK_NONE : 'var(--line)');
+      const width = a&&b ? 3 : 1;
+      lines += `<line x1="${pos[i].x}" y1="${pos[i].y}" x2="${pos[j].x}" y2="${pos[j].y}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round"${a&&b&&!link ? ' opacity=".75"' : ''}/>`;
       if(link){
         const mx=(pos[i].x+pos[j].x)/2, my=(pos[i].y+pos[j].y)/2;
-        lines += `<circle cx="${mx}" cy="${my}" r="9" fill="var(--panel)" stroke="${stroke}" stroke-width="1"/>`;
-        lines += `<text x="${mx}" y="${my+3}" text-anchor="middle" font-size="9" font-family="ui-monospace,Menlo,monospace" fill="${stroke}">+${link.val}</text>`;
+        lines += `<circle cx="${mx}" cy="${my}" r="10" fill="var(--panel)" stroke="${stroke}" stroke-width="1.5"/>`;
+        lines += `<text x="${mx}" y="${my+3.5}" text-anchor="middle" font-size="10" font-weight="800" fill="${stroke}">+${link.val}</text>`;
       }
     }
   }
-  for(let i=0;i<n;i++){
-    const p=drafted[i];
-    const color = p ? RARITY_COLOR[shownRarity(p)].replace('var(','').replace(')','') : '--line';
-    const fill = p ? `var(${color})` : 'var(--line)';
-    /* В кружке фото игрока, ник целиком под ним, флаг на краю кружка (Notion 4.12: ник не влезал в кружок). */
-    const x=pos[i].x, y=pos[i].y;
-    nodes += `<circle cx="${x}" cy="${y}" r="22" fill="var(--panel2)"/>`;
-    if(p){
-      nodes += `<clipPath id="synClip${i}"><circle cx="${x}" cy="${y}" r="21"/></clipPath>`;
-      nodes += `<image href="${esc(photoURL(p)||'')}" x="${x-21}" y="${y-21}" width="42" height="42" preserveAspectRatio="xMidYMin slice" clip-path="url(#synClip${i})"/>`;
-      const label = p.handle.length>12 ? p.handle.slice(0,11)+'…' : p.handle;
-      nodes += `<text x="${x}" y="${y+35}" text-anchor="middle" font-size="10" font-weight="800" fill="var(--ink)" stroke="var(--panel)" stroke-width="3" paint-order="stroke">${esc(label)}</text>`;
-    } else {
-      nodes += `<text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-dim)">?</text>`;
-    }
-    nodes += `<circle cx="${x}" cy="${y}" r="22" fill="none" stroke="${fill}" stroke-width="2"/>`;
-    if(p && p.nat && FLAG_CODE[p.nat]){
-      nodes += `<image href="flags/w40/${FLAG_CODE[p.nat]}.png" x="${x+8}" y="${y-24}" width="18" height="13"/>`;
-    }
-  }
-  svg.innerHTML = lines + nodes;
+  for(let i=0;i<n;i++) cards += synMiniCardHTML(drafted[i], pos[i].x, pos[i].y);
+  svg.innerHTML = lines;
+  const wrap=svg.parentNode;
+  let layer=wrap.querySelector('.syn-cards');
+  if(!layer){ layer=document.createElement('div'); layer.className='syn-cards'; wrap.appendChild(layer); }
+  layer.innerHTML=cards;
 }
 
 function renderSlots(){
