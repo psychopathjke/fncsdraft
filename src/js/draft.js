@@ -6426,6 +6426,7 @@ function synMiniCardHTML(p, x, y, H){
   const photo=photoURL(p);
   return `<div class="syn-mini" style="left:${left}%;top:${top}%;background:${skin.bg};box-shadow:0 0 0 1.5px ${skin.glow}, 0 4px 10px rgba(0,0,0,.45);">
     <div class="syn-mini-top"><span class="syn-mini-ovr">${Math.round(a.ovr)}</span>${flag}</div>
+    <div class="syn-mini-role">${esc(L()[a.roleKey]||'')}</div>
     <div class="syn-mini-ph">${photo ? `<img src="${esc(photo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>
     <div class="syn-mini-nick">${esc(p.handle)}</div>
     <div class="syn-mini-org">${p.org ? esc(p.org) : 'F/A'}</div>

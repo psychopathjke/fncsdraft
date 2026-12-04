@@ -1142,6 +1142,15 @@
   .synergy-svg-wrap{position:relative;}
   .synergy-svg-wrap > svg{display:block;}
   .csq-syn{max-width:300px;margin:12px 0 4px;}
+  .csq-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:8px;}
+  .csq-cell{display:flex;flex-direction:column;gap:6px;min-width:0;}
+  .csq-cell .fut-card{width:100%;}
+  .csq-cell-meta{text-align:center;font-size:12px;color:var(--ink-dim);font-weight:700;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;}
+  .csq-cell-meta b{color:var(--accent);}
+  .csq-cell-act{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;}
+  .csq-cell-empty{border:2px dashed rgba(255,255,255,.18);border-radius:12px;padding:14px 8px;justify-content:center;min-height:200px;}
+  .csq-cell-plus{font-size:40px;font-weight:900;color:var(--ink-dim);text-align:center;line-height:1;}
+  .syn-mini-role{font-size:7px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;text-align:center;background:rgba(0,0,0,.35);border-radius:3px;margin:1px 4px 0;color:#fff;}
   .csq-syn-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:12px;}
   .csq-syn-h em{font-style:normal;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.04em;font-weight:800;}
   .csq-syn-h b{color:var(--accent);font-weight:900;}

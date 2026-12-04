@@ -3042,16 +3042,26 @@ function ccSquadListHTML(){
   const myFl=(()=>{ let h=''; try{ h=(typeof flagFor==='function' ? flagFor(card) : '')||''; if(!h && CAREER.player.country && typeof flagImg==='function') h=flagImg(CAREER.player.country, 13); }catch(e){} return '<i class="csq-f">'+h+'</i>'; })();
   const roleNow=ccRoleNow(), roleCan=ccRoleSwapCan();
   const meOvr=Math.round(typeof ccMyShownOvr==='function' ? ccMyShownOvr() : (CAREER.player.ovr||0));
-  const rows=[];
+  const rows=[], cells=[];
+  // Состав карточками нового вида (4.12, его выбор): под карточкой роль/настроение и те же кнопки, что в строке.
+  const fut=c=>{ try{ return c ? futCardHTML(c, {noEvent:true}) : ''; }catch(e){ return ''; } };
+  const cell=(c, meta, act, cls)=>'<div class="csq-cell'+(cls||'')+'">'+fut(c)+'<div class="csq-cell-meta">'+meta+'</div><div class="csq-cell-act">'+act+'</div></div>';
+  cells.push(cell(card, '<b>'+esc(T.sqYou)+'</b>',
+    roleNow ? '<button class="ch-swap"'+(roleCan.ok ? '' : ' disabled title="'+esc(roleCan.why==='cool' ? T.ccRoleCool(roleCan.days) : roleCan.why==='two' ? T.ccRoleLockedTwo : T.ccRoleLockedNone)+'"')+' onclick="careerRoleSwap()">'+esc(T.ccRoleSwapTo(T[ccRoleOther(roleNow)]))+'</button>' : '', ' csq-cell-me'));
   rows.push('<div class="csq-row csq-me">'+av(card)+'<b class="csq-n">'+myFl+'<span>'+esc(CAREER.player.nick||'')+'</span></b><em class="csq-o">'+meOvr+'</em>'+
     '<span class="csq-r">'+esc(roleNow ? (T[roleNow]||'') : '')+'</span><span class="csq-m">'+esc(T.sqYou)+'</span>'+
     '<span class="csq-a">'+(roleNow ? '<button class="ch-swap"'+(roleCan.ok ? '' : ' disabled title="'+esc(roleCan.why==='cool' ? T.ccRoleCool(roleCan.days) : roleCan.why==='two' ? T.ccRoleLockedTwo : T.ccRoleLockedNone)+'"')+' onclick="careerRoleSwap()">'+esc(T.ccRoleSwapTo(T[ccRoleOther(roleNow)]))+'</button>' : '')+(mates.length ? '<i class="csq-kick-gap"></i>' : '')+'</span></div>');
   for(let i=0; i<seats; i++){
     const m=mates[i], rec=recs[i];
-    if(!m){ rows.push('<div class="csq-row csq-empty"><span class="csq-av csq-plus">+</span><b class="csq-n">'+esc((i===0 && !mates.length) ? T.chNoPartner : T.ccSeatEmpty)+'</b>'+
+    if(!m){ cells.push('<div class="csq-cell csq-cell-empty"><div class="csq-cell-plus">+</div><div class="csq-cell-meta">'+esc((i===0 && !mates.length) ? T.chNoPartner : T.ccSeatEmpty)+'</div>'+
+      '<div class="csq-cell-act"><button class="ch-swap" onclick="ccDuoFindOpen('+i+')">'+esc(ccSay('ccFindDuo'))+'</button></div></div>');
+      rows.push('<div class="csq-row csq-empty"><span class="csq-av csq-plus">+</span><b class="csq-n">'+esc((i===0 && !mates.length) ? T.chNoPartner : T.ccSeatEmpty)+'</b>'+
       '<span class="csq-a"><button class="ch-swap" onclick="ccDuoFindOpen('+i+')">'+esc(ccSay('ccFindDuo'))+'</button>'+(mates.length ? '<i class="csq-kick-gap"></i>' : '')+'</span></div>'); continue; }
     const a=attrsFor(m)||{}, pat=rec && rec.patience!=null ? rec.patience : CAREER_PATIENCE_START;
     const peer=i===0 && mp && typeof MP!=='undefined' && MP.peer;
+    cells.push(cell(m, esc(T[careerMoodKey(pat)]||'')+ccVowBtnHTML(i, rec),
+      peer ? '' : '<button class="ch-swap" onclick="ccDuoFindOpen('+i+')">'+esc(ccSay('ccMateReplace'))+'</button>'+
+        '<button class="ch-kick csq-kick" title="'+esc(T.ccMateKick)+'" aria-label="'+esc(T.ccMateKick)+'" onclick="careerMateKickAsk('+i+')">×</button>'));
     rows.push('<div class="csq-row">'+av(m)+'<b class="csq-n">'+fl(m)+'<span>'+esc(m.handle)+'</span></b><em class="csq-o">'+(a.ovr||'')+'</em>'+
       '<span class="csq-r">'+esc(T[a.roleKey]||'')+'</span><span class="csq-m">'+esc(T[careerMoodKey(pat)]||'')+ccVowBtnHTML(i, rec)+'</span>'+
       '<span class="csq-a">'+(peer ? '' : '<button class="ch-swap" onclick="ccDuoFindOpen('+i+')">'+esc(ccSay('ccMateReplace'))+'</button>'+
@@ -3061,7 +3071,7 @@ function ccSquadListHTML(){
   let pct=null;
   try{ const rs=(mp ? (careerMates()||[]) : recs).filter(Boolean); if(rs.length){ pct=Math.round(rs.reduce((s0,p)=>{ const d=mp ? careerChemDays() : (p.since ? Math.max(0, ccDaysBetween(p.since, careerToday())) : 0)+(p.chemX||0); return s0+Math.min(100, d/CC_CHEM_DAYS*100); }, 0)/rs.length); } }catch(e){}
   const chem=pct==null ? '' : '<span class="csq-chem"><em>'+esc(T.lfChem)+'</em><u><s style="width:'+pct+'%"></s></u><b>'+pct+'% · +'+careerChem()+'</b></span>';
-  return {rows:rows.join(''), chem:chem};
+  return {rows:rows.join(''), cells:cells.join(''), chem:chem};
 }
 function careerDuoTileHTML(){
   const mates=careerMates(), recs=careerMateRecords(), seats=careerMateSeats();
@@ -3197,7 +3207,7 @@ function careerMeHTML0(){
   // Слева состав, справа своя точка на картах (его «может состав слева, а справа локация»); сравнение с тиммейтом - под ними.
   return `<div class="csq-split"><div class="ch-squad-hero">
       <div class="ch-squad-h"><h3>${esc(T.sqTitle(fmtName))}</h3>${sl.chem}</div>
-      <div class="csq-list">${sl.rows}</div>
+      <div class="csq-cards">${sl.cells}</div>
       ${ccSynDiagramHTML()}
       <div class="csq-edit">${ccMeEditHTML()}</div>
       ${ccRostersTileHTML()}
