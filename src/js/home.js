@@ -765,8 +765,9 @@ function gpFlag(c){ return c ? '<img src="flags/w20/'+esc(c)+'.png" alt="" width
 /* Подсказки строки: ok совпало, near рядом (призовые в пределах четверти, годы ±1, место ±2, регионы Северной
    Америки между собой), стрелка показывает, куда от названного лежит загаданное. */
 function gpCells(r, a){
-  const num=(v, w, near, fmt)=>(!v || !w) ? {t:v ? fmt(v) : '?', s:'na'}
-    : {t:fmt(v)+(v===w ? '' : w>v ? ' ▲' : ' ▼'), s:v===w ? 'ok' : Math.abs(v-w)<=near ? 'near' : 'no'};
+  // inv: у места меньше число = выше, поэтому ▲ там значит «загаданный занял место выше» (Notion 4.12: стрелки путали).
+  const num=(v, w, near, fmt, inv)=>(!v || !w) ? {t:v ? fmt(v) : '?', s:'na'}
+    : {t:fmt(v)+(v===w ? '' : (inv ? w<v : w>v) ? ' ▲' : ' ▼'), s:v===w ? 'ok' : Math.abs(v-w)<=near ? 'near' : 'no'};
   const na=x=>x==='NAC' || x==='NAW' || x==='NAE';
   return [
     {h:gpFlag(r.c)+'<span>'+esc(String(r.c||'?').toUpperCase())+'</span>', s:r.c && r.c===a.c ? 'ok' : 'no'},
@@ -774,7 +775,7 @@ function gpCells(r, a){
     num(r.earn, a.earn, a.earn*0.25, gpMoney),
     num(r.first, a.first, 1, String),
     num(r.born, a.born, 1, String),
-    num(r.best, a.best, 2, v=>'#'+v)];
+    num(r.best, a.best, 2, v=>'#'+v, true)];
 }
 function gpGuess(k){
   if(!GP || GP.done || !GP.ans) return;
@@ -810,7 +811,9 @@ function gpKey(e){
 }
 function gpRowHTML(r){
   return '<div class="gp-row"><b>'+(r.photo ? '<img class="gp-ph" src="'+esc(r.photo)+'" alt="" loading="lazy" onerror="this.remove()">' : '')+esc(r.name)+'</b>'+
-    '<div class="gp-cells">'+gpCells(r, GP.ans).map(c=>'<span class="gp-cell '+c.s+'">'+(c.h || esc(c.t))+'</span>').join('')+'</div></div>';
+    '<div class="gp-cells">'+gpCells(r, GP.ans).map((c,i)=>'<span class="gp-cell '+c.s+'">'+(c.h || esc(c.t))+
+      // Подпись в каждой клетке: шапка одна сверху, к пятой строке уже не видно, что за число.
+      '<small class="gp-cap">'+esc(c.s==='na' ? L().gpNoData : L().gpCols[i])+'</small></span>').join('')+'</div></div>';
 }
 function gpDraw(){
   const box=document.getElementById('gpBody'); if(!box || !GP) return;
@@ -831,8 +834,7 @@ function gpDraw(){
       '<button type="button" class="hero-btn '+(GP.free ? 'hero-btn-go' : 'hero-btn-alt')+'" onclick="gpOpen(true)">'+esc(GP.free ? T.gpMore : T.gpFree)+'</button>'+
       (GP.free ? '<button type="button" class="hero-btn hero-btn-alt" onclick="gpOpen()">'+esc(T.gpDaily)+'</button>' : '')+'</div></div>';
   }
-  const rows=GP.g.length ? '<div class="gp-head">'+T.gpCols.map(c=>'<span>'+esc(c)+'</span>').join('')+'</div>'+
-    GP.g.slice().reverse().map(gpRowHTML).join('')+'<p class="gp-legend">'+esc(T.gpLegend)+'</p>' : '<p class="hl-hint">'+esc(T.gpHint(GP_TRIES))+'</p>';
+  const rows=GP.g.length ? GP.g.slice().reverse().map(gpRowHTML).join('')+'<p class="gp-legend">'+esc(T.gpLegend)+'</p>' : '<p class="hl-hint">'+esc(T.gpHint(GP_TRIES))+'</p>';
   box.innerHTML=top+'<h1 class="hl-title">'+esc(T.gpTitle)+'</h1>'+sub+end+inp+rows;
   const f=document.getElementById('gpIn'); if(f && GP.g.length) try{ f.focus({preventScroll:true}); }catch(e){}
 }
@@ -847,27 +849,27 @@ function gpCopy(){
 window.addEventListener('load', ()=>{ if(location.hash==='#guess') setTimeout(()=>{ try{ gpOpen(); }catch(e){} }, 300); });
 Object.assign(I18N.ru, {gpLink:'Угадай игрока', gpTitle:'Угадай игрока', gpAsk:'Кто загадан сегодня?', gpDayNo:n=>'Игрок дня #'+n, gpTry:(k,m)=>'попытка '+k+' из '+m,
   gpPh:'Ник игрока', gpNone:'Никого не нашлось', gpCols:['Страна','Регион','Призовые','Первый финал','Год рождения','Лучшее место'],
-  gpLegend:'Зелёный: совпало. Жёлтый: близко. ▲ у загаданного больше, ▼ меньше.', gpHint:m=>'Назови любого игрока: подсказки покажут, чем он похож на загаданного. Попыток: '+m,
+  gpLegend:'Зелёный: совпало. Жёлтый: близко. Стрелка показывает, где загаданный: ▲ больше призовых, позже первый финал, позже родился, место выше. ▼ наоборот. Серый: у загаданного этого нет в данных.', gpNoData:'нет данных', gpHint:m=>'Назови любого игрока: подсказки покажут, чем он похож на загаданного. Попыток: '+m,
   gpWin:n=>'Угадано с попытки '+n, gpLose:'Не угадано', gpTomorrow:'Новый игрок завтра', gpFree:'Тренировка', gpFreeTag:'Тренировка, в серию не идёт',
   gpMore:'Ещё один', gpDaily:'Игрок дня', gpStreak:n=>'Дней подряд: '+n});
 Object.assign(I18N.en, {gpLink:'Guess the player', gpTitle:'Guess the player', gpAsk:'Who is today’s player?', gpDayNo:n=>'Daily player #'+n, gpTry:(k,m)=>'try '+k+' of '+m,
   gpPh:'Player name', gpNone:'Nobody found', gpCols:['Country','Region','Earnings','First final','Born','Best place'],
-  gpLegend:'Green: match. Yellow: close. ▲ the answer is higher, ▼ lower.', gpHint:m=>'Name any player: the hints show how close they are to the answer. Tries: '+m,
+  gpLegend:'Green: match. Yellow: close. The arrow points to the answer: ▲ more earnings, later first final, born later, better place. ▼ the other way. Grey: the answer has no data for it.', gpNoData:'no data', gpHint:m=>'Name any player: the hints show how close they are to the answer. Tries: '+m,
   gpWin:n=>'Got it on try '+n, gpLose:'Not this time', gpTomorrow:'New player tomorrow', gpFree:'Practice', gpFreeTag:'Practice, does not count for the streak',
   gpMore:'Another one', gpDaily:'Daily player', gpStreak:n=>'Day streak: '+n});
 Object.assign(I18N.fr, {gpLink:'Devine le joueur', gpTitle:'Devine le joueur', gpAsk:'Qui est le joueur du jour ?', gpDayNo:n=>'Joueur du jour #'+n, gpTry:(k,m)=>'essai '+k+' sur '+m,
   gpPh:'Pseudo du joueur', gpNone:'Personne trouvé', gpCols:['Pays','Région','Gains','Première finale','Naissance','Meilleure place'],
-  gpLegend:'Vert : identique. Jaune : proche. ▲ la réponse est plus haute, ▼ plus basse.', gpHint:m=>'Propose un joueur : les indices montrent s’il ressemble à la réponse. Essais : '+m,
+  gpLegend:'Vert : identique. Jaune : proche. La flèche montre la réponse : ▲ plus de gains, première finale plus tard, né plus tard, meilleure place. ▼ l’inverse. Gris : pas de donnée pour la réponse.', gpNoData:'pas de donnée', gpHint:m=>'Propose un joueur : les indices montrent s’il ressemble à la réponse. Essais : '+m,
   gpWin:n=>'Trouvé à l’essai '+n, gpLose:'Pas trouvé', gpTomorrow:'Nouveau joueur demain', gpFree:'Entraînement', gpFreeTag:'Entraînement, hors série',
   gpMore:'Encore un', gpDaily:'Joueur du jour', gpStreak:n=>'Jours de suite : '+n});
 Object.assign(I18N.it, {gpLink:'Indovina il giocatore', gpTitle:'Indovina il giocatore', gpAsk:'Chi è il giocatore di oggi?', gpDayNo:n=>'Giocatore del giorno #'+n, gpTry:(k,m)=>'tentativo '+k+' di '+m,
   gpPh:'Nick del giocatore', gpNone:'Nessuno trovato', gpCols:['Paese','Regione','Guadagni','Prima finale','Nascita','Miglior posto'],
-  gpLegend:'Verde: uguale. Giallo: vicino. ▲ la risposta è più alta, ▼ più bassa.', gpHint:m=>'Scrivi un giocatore: gli indizi mostrano quanto somiglia alla risposta. Tentativi: '+m,
+  gpLegend:'Verde: uguale. Giallo: vicino. La freccia indica la risposta: ▲ più guadagni, prima finale dopo, nato dopo, posto migliore. ▼ il contrario. Grigio: nessun dato per la risposta.', gpNoData:'nessun dato', gpHint:m=>'Scrivi un giocatore: gli indizi mostrano quanto somiglia alla risposta. Tentativi: '+m,
   gpWin:n=>'Indovinato al tentativo '+n, gpLose:'Non indovinato', gpTomorrow:'Nuovo giocatore domani', gpFree:'Allenamento', gpFreeTag:'Allenamento, non conta per la serie',
   gpMore:'Un altro', gpDaily:'Giocatore del giorno', gpStreak:n=>'Giorni di fila: '+n});
 Object.assign(I18N.pt, {gpLink:'Adivinhe o jogador', gpTitle:'Adivinhe o jogador', gpAsk:'Quem é o jogador de hoje?', gpDayNo:n=>'Jogador do dia #'+n, gpTry:(k,m)=>'tentativa '+k+' de '+m,
   gpPh:'Nick do jogador', gpNone:'Ninguém encontrado', gpCols:['País','Região','Prêmios','Primeira final','Nascimento','Melhor lugar'],
-  gpLegend:'Verde: igual. Amarelo: perto. ▲ a resposta é maior, ▼ menor.', gpHint:m=>'Diga um jogador: as dicas mostram o quanto ele se parece com a resposta. Tentativas: '+m,
+  gpLegend:'Verde: igual. Amarelo: perto. A seta aponta para a resposta: ▲ mais prêmios, primeira final depois, nasceu depois, lugar melhor. ▼ o contrário. Cinza: sem dado para a resposta.', gpNoData:'sem dado', gpHint:m=>'Diga um jogador: as dicas mostram o quanto ele se parece com a resposta. Tentativas: '+m,
   gpWin:n=>'Acertou na tentativa '+n, gpLose:'Não foi dessa vez', gpTomorrow:'Novo jogador amanhã', gpFree:'Treino', gpFreeTag:'Treino, não conta para a sequência',
   gpMore:'Mais um', gpDaily:'Jogador do dia', gpStreak:n=>'Dias seguidos: '+n});
 /* Кто выиграл финал (#champ): настоящий финал из карточек и четыре состава из него, один из них чемпион.
