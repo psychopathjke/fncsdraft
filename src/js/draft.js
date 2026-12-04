@@ -359,13 +359,13 @@ function pickHeal(o){
 }
 
 
-/* Пак локации (4.12): последний раунд драфта, три точки острова этого турнира. Взятая точка
+/* Пак локации (4.12): последний раунд драфта, пять точек острова этого турнира. Взятая точка
    сразу стоит меткой на карте высадок перед игрой, там видно, кто ещё туда летит; сменить можно там же. */
 let draftedSpot=null, currentSpotOptions=[], spotRoundOpen=false, spotRoundSkipped=false;
 function generateSpotPack(){
   const idx=ALL_LANDING_ZONES.map((z,i)=>i);
   for(let i=idx.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; }
-  return idx.slice(0,3).sort((x,y)=>(ALL_LANDING_ZONES[y].points||0)-(ALL_LANDING_ZONES[x].points||0))
+  return idx.slice(0,5).sort((x,y)=>(ALL_LANDING_ZONES[y].points||0)-(ALL_LANDING_ZONES[x].points||0))
     .map(i=>({set:ACTIVE_LANDING_SET, i, x:ALL_LANDING_ZONES[i].x, y:ALL_LANDING_ZONES[i].y}));
 }
 // По координатам, а не по номеру: этап пересобирает сетку острова (обрезка под размер лобби), номера сдвигаются.
@@ -411,6 +411,12 @@ function spotCardHTML(o){
   </div>`;
 }
 function setSpotHead(on){
+  // Пока выбирается точка, паки оружия и хила уже разобраны и только мешают: прячем их вместе с заголовками.
+  ['weaponCandidates','healCandidates'].forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    el.style.display=on ? 'none' : '';
+    const head=el.previousElementSibling; if(head && head.classList.contains('pack-head')) head.style.display=on ? 'none' : '';
+  });
   const t=document.getElementById('packHeadTitle'), d=document.getElementById('packHeadDesc'), ru=LANG==='ru';
   if(t) t.textContent=on ? (ru?'Пак локации':'Location pack') : L().packOpenTitle;
   if(d) d.textContent=on ? (ru ? 'Где твой отряд высаживается. Сила точки идёт в силу состава; перед игрой точка уже стоит меткой на карте, там видно, кто ещё летит туда.'
