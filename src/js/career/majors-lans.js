@@ -1629,7 +1629,20 @@ function ccGc25Slots(table){
   const r=careerPrizeRegion();
   return table[r]!=null ? table[r] : (table.EU||0);
 }
+/* С какого дня место на Глобалы считается заново: после отказа от прежнего (смена состава).
+   Старые сейвы без gaveUpAt: день последней записи tlSlotGone этого сезона. */
+function ccGlobalsGaveUpDay(){
+  const cr=CAREER.career;
+  if(!ccGaveUp('globals')) return '';
+  if(cr.gaveUpAt && cr.gaveUpAt.globals) return cr.gaveUpAt.globals;
+  const ev=(cr.events||[]).filter(e=>e.season===cr.season && String(e.k||'').indexOf('tlSlotGone')>=0).pop();
+  return ev ? ev.day : '9999';
+}
 function ccGlobalsSeat(){
+  const out=ccGlobalsSeatRaw(), after=ccGlobalsGaveUpDay();
+  return out && after && !(out.day>after) ? null : out;
+}
+function ccGlobalsSeatRaw(){
   /* 2025: в Лион везут финалы трёх Мейджоров, по квоте региона на каждый
      (GC2025_M1/M2/M3_SEATS — Epic'овы), и никакого последнего шанса. */
   if(ccIs2025()){
@@ -1641,7 +1654,7 @@ function ccGlobalsSeat(){
       const ev=careerMajorOn(r.day);
       return !!ev && !ccMajorIsShowdown(ev.n) && ccGcRolledSeat(2025, ev.n, r.place, i=>ccGc25Slots(tables[i]||GC2025_M3_SEATS));
     });
-    return hit ? {via:'major2', place:hit.place, note:L().ccGlobSeatMajor25} : null;
+    return hit ? {via:'major2', place:hit.place, day:hit.day, note:L().ccGlobSeatMajor25} : null;
   }
   // 2021: ЛАНа нет — Grand Royale идёт машиной сезона («Мейджор 5»).
   if(ccIs2021() || ccIs2020() || ccIs2019()) return null;
@@ -1654,7 +1667,7 @@ function ccGlobalsSeat(){
       const ev=careerMajorOn(r.day);
       return !!ev && ev.y22 && r.place<=ccInv22Quota();
     });
-    return hit ? {via:'major2', place:hit.place, note:L().ccMajSeatInv22(ccInv22Quota())} : null;
+    return hit ? {via:'major2', place:hit.place, day:hit.day, note:L().ccMajSeatInv22(ccInv22Quota())} : null;
   }
   /* 2023: в Копенгаген — финалы трёх Мейджоров по квоте региона (верхняя сетка) и финал
      Last Chance Major (нижняя). Квоты — участники Liquipedia по дорогам (GC2023_SEATS). */
@@ -1666,9 +1679,9 @@ function ccGlobalsSeat(){
       const ev=careerMajorOn(r.day);
       return !!ev && ev.y23 && ev.n<=3 && ccGcRolledSeat(2023, ev.n, r.place, i=>ccGc23Seats('m'+i));
     });
-    if(maj) return {via:'major2', place:maj.place, note:L().ccGlobSeatMajor25};
+    if(maj) return {via:'major2', place:maj.place, day:maj.day, note:L().ccGlobSeatMajor25};
     const lcm=log.find(r=>r.kind==='major' && r.stage==='lcm' && r.place && r.place<=ccGc23Seats('lcm'));
-    return lcm ? {via:'lcm', place:lcm.place, note:L().ccYr23LcmSeat(ccGc23Seats('lcm'))} : null;
+    return lcm ? {via:'lcm', place:lcm.place, day:lcm.day, note:L().ccYr23LcmSeat(ccGc23Seats('lcm'))} : null;
   }
   /* 2024: в Форт-Уэрт везут финалы трёх Мейджоров по квоте региона (GC2024_M*_SEATS),
      последнего шанса не было. */
@@ -1680,24 +1693,24 @@ function ccGlobalsSeat(){
       const ev=careerMajorOn(r.day);
       return !!ev && ev.y24 && ccGcRolledSeat(2024, ev.n, r.place, ccGc24Seats);
     });
-    return hit ? {via:'major2', place:hit.place, note:L().ccGlobSeatMajor25} : null;
+    return hit ? {via:'major2', place:hit.place, day:hit.day, note:L().ccGlobSeatMajor25} : null;
   }
   // Этого года — см. ccSummitSeat.
   const cr=CAREER.career;
   const log=(cr.log||[]).filter(r=>r.season===cr.season).reverse();
   const summit=log.find(r=>r.kind==='summit' && r.stage==='final');
   if(summit && summit.place && summit.place<=ccTeams(SUMMIT_GC_SLOTS))
-    return {via:'summit', place:summit.place, note:L().ccGlobSeatSummit};
+    return {via:'summit', place:summit.place, day:summit.day, note:L().ccGlobSeatSummit};
   const major=log.find(r=>{
     if(r.kind!=='major' || r.stage!=='final') return false;
     const ev=careerMajorOn(r.day);
     return !!ev && ev.n===2;
   });
   if(major && major.place && ccGcRolledSeat2026(major.place))
-    return {via:'major2', place:major.place, note:L().ccGlobSeatMajor};
+    return {via:'major2', place:major.place, day:major.day, note:L().ccGlobSeatMajor};
   const gclc=log.find(r=>r.kind==='gclc' && r.stage==='final');
   if(gclc && gclc.place && gclc.place<=ccGcSlots(GCLC_GC_SLOTS))
-    return {via:'gclc', place:gclc.place, note:L().ccGlobSeatGclc};
+    return {via:'gclc', place:gclc.place, day:gclc.day, note:L().ccGlobSeatGclc};
   return null;
 }
 // Whether a seat of this kind has already been handed down. See careerSlotGiveUp.
@@ -1707,8 +1720,7 @@ function careerGlobalsCan(ev){
   if(CAREER.career.globals) return false;      // it is one tournament, played once
   // Копенгаген — три дня, у каждого свой допуск. См. ccGc23Can.
   if(ccIs2023()) return !ccGaveUp('globals') && ccGc23Can();
-  // Forfeited with the duo that won it, or with the region that gave it.
-  if(ccGaveUp('globals')) return false;
+  // Отданное вместе со старым составом место не считается (ccGlobalsSeat), новое, взятое после, считается.
   return !!ccGlobalsSeat();
 }
 /* The fifty duos in Antwerp: GC_SUMMIT_DUOS (15, all regions) and GC_MAJOR2_DUOS

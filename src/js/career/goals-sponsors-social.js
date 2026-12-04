@@ -5682,7 +5682,7 @@ function careerSlotHeld(){
   // The one every other seat leads to. Held until it has been played.
   if(!gone('rc') && cr.rc && cr.rc.ticket && (cr.rc.got!=='final'))
     return {key:'rc', what:L().ccSlotRc};
-  if(!gone('globals') && !cr.globals && ccGlobalsSeat())
+  if(!cr.globals && ccGlobalsSeat())
     return {key:'globals', what:L().ccSlotGlobals};
   return null;
 }
@@ -5756,6 +5756,9 @@ function careerSlotGiveUp(mate){
   const cr=CAREER.career, held=careerSlotHeld();
   if(!held) return null;
   cr.gaveUp=(cr.gaveUp||[]).concat([held.key]);
+  // День отказа: место, заработанное ПОСЛЕ смены состава, уже новое (сообщение игрока 04.12:
+  // сменил тиммейтов после квалы через Major 2, выиграл Major 3 и всё равно не попал на Глобалы).
+  cr.gaveUpAt=Object.assign({}, cr.gaveUpAt||{}, {[held.key]:careerToday()});
   careerEvent('tlSlotGone', [held.what]);
   return held;
 }
