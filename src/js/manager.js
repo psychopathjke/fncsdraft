@@ -1402,12 +1402,22 @@ function mgrGuestPickHTML(t){
   return '<div class="mgs-coach mgs-gpick"><b>'+esc(T9.guestAdd)+'</b><select class="mgs-move" onchange="if(this.value){ mgrGuestAdd(\''+esc(t.id)+'\', this.value); mgrRenderHub(); }">'+
     '<option value="">'+esc(T9.guestPick)+'</option>'+c.map(x=>'<option value="'+esc(x.handle)+'">'+esc((x._real ? '★ ' : '')+x.handle+' · '+Math.round(ccCardOvr(x)||0)+' · '+(mgrOrgOf(x)||mgrT2().free))+'</option>').join('')+'</select></div>';
 }
+// Схема синергии состава клуба (4.12), как в драфте и карьере; синергия та же computeSynergy, что в силе.
+function mgrSynDiagramHTML(t){
+  try{
+    const cards=t.cards.map(h=>mgrCard(h)).filter(Boolean);
+    if(cards.length<2) return '';
+    const syn=computeSynergy(cards);
+    return '<div class="csq-syn mgs-syn"><div class="csq-syn-h"><em>'+esc(L().synergyTitle)+'</em><b>+'+syn.bonus+'</b></div>'+synergyDiagramHTML(cards, syn)+'</div>';
+  }catch(e){ return ''; }
+}
 function mgrSquadHTML(){
   const T=mgrT(), T2=mgrT2(), T5=mgrT5(), size=Math.max(2, careerSquadSize());
   const teams=MGR.teams.map((t,i)=>'<div class="ch-tile mgs-team mgs-compact'+(mgrTeamSize(t)<size ? ' short' : '')+'"><div class="mgs-th"><b>'+esc(T2.teamWord)+' '+(i+1)+'</b>'+
       '<small>'+esc(T.fmt[mgrTeamSize(t)]||String(mgrTeamSize(t)))+' · '+esc(T5.chem)+' '+mgrTeamChem(t)+'/10</small>'+mgrTeamCoachHTML(t)+
       (i>0 ? '<button class="mgs-up" title="'+esc(T.moveUp)+'" onclick="mgrTeamUp('+i+')">↑</button>' : '')+'</div>'+
       '<div class="mgs-row">'+t.cards.map(mgrCardTileHTML).join('')+(t.guests||[]).map(g=>mgrGuestTileHTML(t, g)).join('')+'</div>'+
+      mgrSynDiagramHTML(t)+
       (mgrTeamSize(t)<size ? mgrGuestPickHTML(t) : '')+'</div>').join('');
   const bench=(MGR.bench||[]).length ? '<div class="ch-tile mgs-team mgs-compact mgs-bench"><h4>'+esc(mgrT9().benchOut)+'</h4><div class="mgs-row">'+MGR.bench.map(mgrCardTileHTML).join('')+'</div></div>' : '';
   const lc=(MGR.acadCups||[])[0];

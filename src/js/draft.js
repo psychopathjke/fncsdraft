@@ -6401,6 +6401,8 @@ function pick(p){
 
 function vertexPositions(n){
   // Вершины ниже края: на них стоят мини-карточки высотой ~80, верхняя не должна вылезать.
+  // Дуо — две карточки рядом по горизонтали, трио — треугольник, сквад — квадрат.
+  if(n===2) return [{x:62, y:65}, {x:198, y:65}];
   const cx=130, cy=n>3 ? 110 : 130, R=n>3 ? 74 : 88;
   const pos=[];
   for(let i=0;i<n;i++){
@@ -6414,8 +6416,9 @@ function vertexPositions(n){
    страна или язык, красная — оба взяты, а связи нет. */
 const SYN_LINK_STRONG='#3ddc84', SYN_LINK_WEAK='#f5a623', SYN_LINK_NONE='#ff5a6e';
 
-function synMiniCardHTML(p, x, y){
-  const left=(x/260*100).toFixed(2), top=(y/220*100).toFixed(2);
+const synBoxH=n=>n===2 ? 130 : 220;   // высота схемы: дуо в одну строку
+function synMiniCardHTML(p, x, y, H){
+  const left=(x/260*100).toFixed(2), top=(y/(H||220)*100).toFixed(2);
   if(!p) return `<div class="syn-mini empty" style="left:${left}%;top:${top}%;">?</div>`;
   const skin=CARD_SKIN[shownRarity(p)]||CARD_SKIN.common;
   const a=attrsFor(p);
@@ -6429,14 +6432,13 @@ function synMiniCardHTML(p, x, y){
   </div>`;
 }
 
-function renderSynergySvg(syn){
-  const svg=document.getElementById('synergySvg');
-  const n=squadSize;
+// Линии и мини-карточки схемы синергии для любого состава (драфт, карьера, менеджер).
+function synergyParts(squad, syn, n){
   const pos=vertexPositions(n);
   let lines='', cards='';
   for(let i=0;i<n;i++){
     for(let j=i+1;j<n;j++){
-      const a=drafted[i], b=drafted[j];
+      const a=squad[i], b=squad[j];
       let link=null;
       if(a&&b) link=syn.links.find(l=>(l.a===a.handle&&l.b===b.handle)||(l.a===b.handle&&l.b===a.handle));
       const stroke = link ? (link.val>=SYN_TEAMMATES ? SYN_LINK_STRONG : SYN_LINK_WEAK) : (a&&b ? SYN_LINK_NONE : 'var(--line)');
@@ -6449,7 +6451,18 @@ function renderSynergySvg(syn){
       }
     }
   }
-  for(let i=0;i<n;i++) cards += synMiniCardHTML(drafted[i], pos[i].x, pos[i].y);
+  for(let i=0;i<n;i++) cards += synMiniCardHTML(squad[i], pos[i].x, pos[i].y, synBoxH(n));
+  return {lines, cards};
+}
+function synergyDiagramHTML(squad, syn, n){
+  n=n||squad.length;
+  const p=synergyParts(squad, syn, n);
+  return '<div class="synergy-svg-wrap"><svg viewBox="0 0 260 '+synBoxH(n)+'" width="100%">'+p.lines+'</svg><div class="syn-cards">'+p.cards+'</div></div>';
+}
+function renderSynergySvg(syn){
+  const svg=document.getElementById('synergySvg');
+  const {lines, cards}=synergyParts(drafted, syn, squadSize);
+  svg.setAttribute('viewBox', '0 0 260 '+synBoxH(squadSize));
   svg.innerHTML = lines;
   const wrap=svg.parentNode;
   let layer=wrap.querySelector('.syn-cards');

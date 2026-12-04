@@ -1141,6 +1141,10 @@
   .synergy-svg-wrap{background:var(--panel2);border:1px solid var(--line);border-radius:3px;padding:8px;margin-bottom:12px;}
   .synergy-svg-wrap{position:relative;}
   .synergy-svg-wrap > svg{display:block;}
+  .csq-syn{max-width:300px;margin:12px 0 4px;}
+  .csq-syn-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:12px;}
+  .csq-syn-h em{font-style:normal;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.04em;font-weight:800;}
+  .csq-syn-h b{color:var(--accent);font-weight:900;}
   .syn-cards{position:absolute;inset:8px;pointer-events:none;}
   .syn-mini{position:absolute;width:68px;transform:translate(-50%,-50%);border-radius:7px;padding:3px 4px 4px;color:#fff;text-align:center;overflow:hidden;}
   .spot-art{position:relative;width:100%;overflow:hidden;border-radius:10px;background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);}

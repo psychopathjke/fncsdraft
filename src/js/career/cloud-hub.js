@@ -3198,11 +3198,22 @@ function careerMeHTML0(){
   return `<div class="csq-split"><div class="ch-squad-hero">
       <div class="ch-squad-h"><h3>${esc(T.sqTitle(fmtName))}</h3>${sl.chem}</div>
       <div class="csq-list">${sl.rows}</div>
+      ${ccSynDiagramHTML()}
       <div class="csq-edit">${ccMeEditHTML()}</div>
       ${ccRostersTileHTML()}
       <details class="ch-squad-how"${(CAREER.career.log||[]).length<3 ? ' open' : ''}><summary>${esc(T.sqHow)}</summary>${how}</details>
     </div>
     <div class="csq-spot">${careerSpotTileHTML()}</div></div>`;
+}
+/* Синергия состава схемой, как в драфте (его слово 4.12: «синергия в карьере игрока и менеджера, в составах
+   треугольник, квадрат или просто дуо»). Число то же, что идёт в силу: careerTeam считает его через computeSynergy. */
+function ccSynDiagramHTML(){
+  try{
+    const cards=[careerCard()].concat(careerMates()||[]).filter(Boolean);
+    if(cards.length<2) return '';
+    const syn=careerTeam(cards.map(c=>c), true).syn;
+    return '<div class="csq-syn"><div class="csq-syn-h"><em>'+esc(L().synergyTitle)+'</em><b>+'+syn.bonus+'</b></div>'+synergyDiagramHTML(cards, syn)+'</div>';
+  }catch(e){ return ''; }
 }
 // Составы по размерам — дуо, трио, сквад: кто в каком, какой играет сейчас.
 function ccRostersTileHTML(){
