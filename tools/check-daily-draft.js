@@ -26,6 +26,7 @@ const BOOT = `<script>
       if(!roundPlayerPicked && currentCandidates.length) pick(currentCandidates[0]);
       if(!roundWeaponPicked && currentWeaponOptions.length) pickWeapon(currentWeaponOptions[0]);
       if(!roundHealPicked && currentHealOptions.length) pickHeal(currentHealOptions[0]);
+      if(typeof coachRoundOpen!=="undefined" && coachRoundOpen) pickCoach(currentCoachOptions[0]);
     }
     return !document.getElementById("goBtn").disabled;
   }

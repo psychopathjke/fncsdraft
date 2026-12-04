@@ -1,0 +1,13 @@
+{
+ "_source": "liquipedia.net/fortnite, 4.12.2026: страница засчитана только при совпадении |twitter= с ником коуча в X (tools/fetch-liqui-coaches.js, -2.js). from = первый год с пометкой (Coach) в истории команд; null = коучем на Liquipedia не записан.",
+ "bloodx":  {"page":"Bloodx","country":"Norway","from":2021,"history":"Apeks (Coach) 2021-02 — 2022-02"},
+ "raz":     {"page":"RazZzero0o","country":"Germany","from":2022,"history":"Wave Esports (Coach) 2022-03 — сейчас"},
+ "sven":    {"page":"Sven","country":"France","from":2021,"history":"BL (Head Coach) 2021-01 — 2022-05; XSET (Coach) 2024-05 — 2026-01; T1 (Head Coach) 2026-01 — сейчас"},
+ "storm":   {"page":"Stormyrite","country":"Ukraine","from":2026,"history":"игрок до 10.2025; Poyo Esports (Coach) 2026-05 — 2026-06"},
+ "at0m":    {"page":"At0m","country":"Azerbaijan","country2":"Russia","from":2021,"history":"EvozA (Coach) 2021-09; FTOYD (Coach) 2023-09 — сейчас"},
+ "destiny": {"page":"DestinysJesus","country":"United Kingdom","from":2019,"history":"FaZe Clan (Coach) 2019-11 — 2021-06"},
+ "gripey":  {"page":"Gripey","country":"Germany","from":null,"history":"роль Coach в карточке, клубы без пометки: BIG 2025-02 —"},
+ "rabid":   {"page":"Rabid","country":"United Kingdom","from":null,"history":"только игроком, до 2025-04"},
+ "zykoma":  {"page":"Zykoma","country":"United States","from":null,"history":"игрок, завершил 2021"},
+ "boop":    {"page":"Boop","country":"Netherlands","country2":"Indonesia","from":null,"history":"аналитик, Team 33 (Streamer) 2022"}
+}

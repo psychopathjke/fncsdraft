@@ -358,6 +358,117 @@ function pickHeal(o){
   maybeAdvanceRound();
 }
 
+
+/* Коуч в драфте (4.12). Те же люди, что в карьере (CC_COACHES), плюс страна и годы с Liquipedia
+   (tools/measured/coaches-liqui.json: страница засчитана, только если её |twitter= совпал с ником).
+   from — первый год с пометкой Coach в истории команд; у кого его нет, тот коуч по своему профилю
+   сейчас, и в драфт попадает только в 2025–2026. clubs — клубы, где он был коучем, с годами:
+   если игрок в тот же год был в этом клубе, это связь в треугольнике. */
+const DRAFT_COACH_ERA={
+  destiny:{flag:'gb', from:2019, clubs:[['FaZe Clan',2019,2021]]},
+  bloodx: {flag:'no', from:2021, clubs:[['Apeks',2021,2022]]},
+  sven:   {flag:'fr', from:2021, clubs:[['BL',2021,2022],['XSET',2024,2025],['T1',2026,2026]]},
+  at0m:   {flag:'az', from:2021, clubs:[['EvozA',2021,2021],['FTOYD',2023,2026]]},
+  raz:    {flag:'de', from:2022, clubs:[['Wave Esports',2022,2026]]},
+  storm:  {flag:'ua', from:2026, clubs:[['Poyo Esports',2026,2026]]},
+  gripey: {flag:'de', from:null, clubs:[['BIG',2025,2026]]},
+  rabid:  {flag:'gb', from:null},
+  zykoma: {flag:'us', from:null},
+  boop:   {flag:'nl', from:null}
+};
+const DRAFT_COACH_NOW=2025;   // без года на Liquipedia: коуч по профилю, значит с 2025
+let draftedCoach=null, currentCoachOptions=[], coachRoundOpen=false, coachRoundSkipped=false;
+
+const coachOrgKey=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/(esports?|clan|gaming)$/,'');
+// Год драфта: какой год у большинства взятых карточек.
+function draftCoachYear(){
+  const n={}; drafted.forEach(p=>{ const y=getPlayerYear(p); if(y) n[y]=(n[y]||0)+1; });
+  const ys=Object.keys(n).sort((a,b)=>n[b]-n[a]||b-a);
+  return ys.length ? +ys[0] : null;
+}
+function draftCoachAvailable(c, y){
+  const e=DRAFT_COACH_ERA[c.id]||{};
+  const from=e.from || DRAFT_COACH_NOW;
+  return y!=null && y>=from;
+}
+// Кого из взятых коуч реально вёл: тот же клуб в тот же год.
+function draftCoachPupils(c){
+  const e=DRAFT_COACH_ERA[c && c.id]||{};
+  if(!e.clubs) return [];
+  return drafted.filter(p=>{
+    const y=getPlayerYear(p), k=coachOrgKey(p.org);
+    return k && e.clubs.some(([org,a,b])=>coachOrgKey(org)===k && y>=a && y<=b);
+  });
+}
+function draftCoachMod(c){ return (c.keys && c.keys.length>=6 ? 4 : 3) + draftCoachPupils(c).length; }
+
+function generateCoachPack(){
+  const y=draftCoachYear();
+  const all=(typeof CC_COACHES!=='undefined' ? CC_COACHES : []).filter(c=>draftCoachAvailable(c, y));
+  // Сначала коучи региона твоих игроков (NA — и центр, и запад), потом остальные.
+  const regs=drafted.map(p=>String(p.region||'').replace(/^NA[CWE]$/,'NA'));
+  const home=regs.sort((a,b)=>regs.filter(x=>x===b).length-regs.filter(x=>x===a).length)[0];
+  const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,z)=>x[0]-z[0]).map(x=>x[1]);
+  const mine=shuf(all.filter(c=>c.reg===home)), rest=shuf(all.filter(c=>c.reg!==home));
+  return mine.concat(rest).slice(0,3);
+}
+
+function coachCardHTML(c){
+  const e=DRAFT_COACH_ERA[c.id]||{};
+  const mod=draftCoachMod(c), pupils=draftCoachPupils(c);
+  const skin=CARD_SKIN[c.keys && c.keys.length>=6 ? 'legendary' : 'epic'];
+  const ru=LANG==='ru';
+  const flag=e.flag ? `<img src="flags/w40/${e.flag}.png" alt="" width="20" height="15" style="border-radius:2px;display:block;">` : '';
+  const teach=c.keys && c.keys.length>=6 ? (ru?'ВСЁ':'ALL') : c.keys.map(k=>L()[ATTR_LABEL[k]]).join(' · ');
+  const photo=c.photo ? `<img src="${PHOTO_DIR}${esc(c.photo)}" alt="" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;">` : '';
+  return `
+  <div class="fut-card" style="background:${skin.bg};color:#fff;padding:13px 13px 12px;flex:1;
+    box-shadow:0 0 0 1px rgba(255,255,255,.42) inset, 0 8px 22px rgba(0,0,0,.55), 0 0 30px -8px ${skin.glow}, 0 0 0 2.5px ${skin.glow};">
+    <div style="display:flex;gap:9px;align-items:stretch;">
+      <div class="fut-left" style="min-width:46px;">
+        <div class="fut-ovr" style="font-size:31px;color:#fff;">+${mod}</div>
+        <div class="fut-role" style="font-size:8px;">${ru?'КОУЧ':'COACH'}</div>
+        <div class="fut-lsep"></div>
+        <div style="height:15px;">${flag}</div>
+        <div class="fut-meta" style="font-size:8px;margin-top:3px;">${esc(c.reg ? regionName(c.reg==='NA'?'NAC':c.reg) : '')}</div>
+      </div>
+      <div style="flex:1;min-width:0;height:110px;position:relative;overflow:hidden;border-radius:10px;
+        background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);">
+        <span class="fut-ovr" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;opacity:.5;">${esc(initialsFor(c.name))}</span>${photo}
+      </div>
+    </div>
+    <div class="fut-name" style="font-size:16px;margin-top:9px;text-align:center;">${esc(c.name)}</div>
+    <div class="fut-meta" style="font-size:9px;text-align:center;margin-top:4px;">${esc(teach)}</div>
+    ${pupils.length ? `<div class="coach-pupils">${ru?'вёл':'coached'}: ${pupils.map(p=>esc(p.handle)).join(', ')}</div>` : ''}
+  </div>`;
+}
+
+function renderCoachPack(list){
+  const el=document.getElementById('candidates');
+  el.innerHTML='';
+  const y=draftCoachYear(), ru=LANG==='ru';
+  const t=document.getElementById('packHeadTitle'), d=document.getElementById('packHeadDesc');
+  if(t) t.textContent=ru ? 'Пак коуча' : 'Coach pack';
+  if(d) d.textContent=ru ? 'Коучи, которые работали в '+y+' году. Один на отряд, даёт силу; если вёл кого-то из твоих игроков в их клубе, сила выше.'
+                         : 'Coaches who worked in '+y+'. One per squad, adds power; more if they coached one of your players at their club.';
+  list.forEach(c=>{
+    const cell=document.createElement('div');
+    cell.style.cssText='display:flex;flex-direction:column;gap:2px;';
+    cell.style.setProperty('--r-color', CARD_SKIN[c.keys && c.keys.length>=6 ? 'legendary' : 'epic'].glow);
+    cell.innerHTML=coachCardHTML(c)+`<button class="pick-btn" style="width:100%;">${L().pickBtn}</button>`;
+    cell.querySelector('.pick-btn').onclick=()=>pickCoach(c);
+    el.appendChild(cell);
+  });
+}
+function pickCoach(c){
+  if(!coachRoundOpen) return;
+  draftedCoach=c; coachRoundOpen=false;
+  const t=document.getElementById('packHeadTitle'), d=document.getElementById('packHeadDesc');
+  if(t) t.textContent=L().packOpenTitle; if(d) d.textContent=L().packOpenDesc;
+  renderSlots();
+  maybeAdvanceRound();
+}
+
 // Switching language redraws the draft screen. A leg of the round that is
 // already resolved has to come back as the pick it produced — redrawing it as a
 // live pack offers choices the round will refuse.
@@ -379,12 +490,14 @@ function draftIsComplete(){
   return roundPlayerPicked && roundWeaponPicked && roundHealPicked && draftedEnough();
 }
 function renderDraftResult(){
-  renderPicked('candidates', drafted.map(p=>pickedPlayerCard(p)), L().squadCompleted);
+  const coachCell=draftedCoach ? [{html:coachCardHTML(draftedCoach), color:CARD_SKIN.legendary.glow}] : [];
+  renderPicked('candidates', drafted.map(p=>pickedPlayerCard(p)).concat(coachCell), L().squadCompleted);
   renderPicked('weaponCandidates', draftedWeapons.map(o=>pickedItemCard(o)));
   renderPicked('healCandidates', draftedHeals.map(o=>pickedItemCard(o)));
 }
 
 function rerenderDraftPacks(){
+  if(coachRoundOpen){ renderDraftResult(); return renderCoachPack(currentCoachOptions); }
   if(draftIsComplete()) return renderDraftResult();
   if(REALISTIC){
     // The roster is taken whole, so the finished half of it is the whole squad
@@ -406,7 +519,8 @@ function rerenderDraftPacks(){
 }
 
 function loadoutBonus(){
-  const raw = draftedWeapons.reduce((s,o)=>s+o.mod,0) + draftedHeals.reduce((s,o)=>s+o.mod,0);
+  const raw = draftedWeapons.reduce((s,o)=>s+o.mod,0) + draftedHeals.reduce((s,o)=>s+o.mod,0)
+    + (draftedCoach ? draftCoachMod(draftedCoach) : 0);
   // Loadout items are rolled one per player, so squad mode (4 players) rolls
   // twice as many items as duo (2) and the raw sum came out roughly twice as
   // large just from headcount, not better luck. Scaling by 2/squadSize keeps
@@ -4178,7 +4292,7 @@ function confirmRegionsAndStart(){
 function startDraft(size, major){
   squadSize=size;
   drafted=[];
-  draftedWeapons=[]; draftedHeals=[]; roundPlayerPicked=false; roundWeaponPicked=false; roundHealPicked=false;
+  draftedWeapons=[]; draftedHeals=[]; draftedCoach=null; coachRoundOpen=false; coachRoundSkipped=false; currentCoachOptions=[]; { const t=document.getElementById('packHeadTitle'), d=document.getElementById('packHeadDesc'); if(t) t.textContent=L().packOpenTitle; if(d) d.textContent=L().packOpenDesc; } roundPlayerPicked=false; roundWeaponPicked=false; roundHealPicked=false;
   chosenLanding=null;
   __shareCtx=null;
   __runRecorded=false;
@@ -4469,6 +4583,13 @@ function nextRound(){
 function maybeAdvanceRound(){
   if(!roundPlayerPicked || !roundWeaponPicked || !roundHealPicked) return;
   if(draftedEnough()){
+    // Пак коуча после последнего раунда; если коучей того года нет, раунда нет.
+    if(!draftedCoach && !coachRoundSkipped){
+      if(coachRoundOpen) return;
+      currentCoachOptions=dailyRoll('c', generateCoachPack);
+      if(currentCoachOptions.length){ coachRoundOpen=true; renderDraftResult(); renderCoachPack(currentCoachOptions); return; }
+      coachRoundSkipped=true;
+    }
     // Last round resolved: the pack areas stop being packs and become the
     // finished squad and its loadout, all on screen at once.
     renderDraftResult();
@@ -6113,6 +6234,7 @@ function ccChestToggleHTML(){
 
 function rerollAll(){
   if(rerollsLeft<=0) return;
+  if(coachRoundOpen){ rerollsLeft--; updateRerollUI(); currentCoachOptions=dailyRoll('c', generateCoachPack); renderCoachPack(currentCoachOptions); return; }
   if(roundPlayerPicked && roundWeaponPicked && roundHealPicked) return;
   rerollsLeft--;
   updateRerollUI();
@@ -6337,6 +6459,18 @@ function renderSynergySvg(syn){
     }
   }
   for(let i=0;i<n;i++) cards += synMiniCardHTML(drafted[i], pos[i].x, pos[i].y);
+  // Коуч в середине; зелёные линии к тем, кого он реально вёл (тот же клуб в тот же год).
+  if(typeof draftedCoach!=='undefined' && draftedCoach){
+    const cx=pos.reduce((s,p)=>s+p.x,0)/n, cy=pos.reduce((s,p)=>s+p.y,0)/n;
+    const pupils=draftCoachPupils(draftedCoach).map(hKey);
+    drafted.forEach((p,i)=>{ if(p && pupils.includes(hKey(p)))
+      lines += `<line x1="${cx}" y1="${cy}" x2="${pos[i].x}" y2="${pos[i].y}" stroke="${SYN_LINK_STRONG}" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>`; });
+    const c=draftedCoach, e=DRAFT_COACH_ERA[c.id]||{};
+    cards += `<div class="syn-mini syn-coach" style="left:${(cx/260*100).toFixed(2)}%;top:${(cy/220*100).toFixed(2)}%;">
+      <div class="syn-mini-top"><span class="syn-mini-ovr">+${draftCoachMod(c)}</span>${e.flag ? `<img class="syn-mini-flag" src="flags/w40/${e.flag}.png" alt="">` : ''}</div>
+      <div class="syn-mini-ph">${c.photo ? `<img src="${PHOTO_DIR}${esc(c.photo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>
+      <div class="syn-mini-nick">${esc(c.name)}</div><div class="syn-mini-org">${LANG==='ru'?'КОУЧ':'COACH'}</div></div>`;
+  }
   svg.innerHTML = lines;
   const wrap=svg.parentNode;
   let layer=wrap.querySelector('.syn-cards');
