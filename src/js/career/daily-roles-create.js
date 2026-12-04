@@ -3129,6 +3129,19 @@ function ccPickYearSeason(y, tag){
 }
 // Сезон не выбрать (командная карьера, гонка) — выбор сбрасывается на начало года.
 function ccRenderSeasonChips(){ if(!ccStartSeasonAllowed() || ccStartSeasons().length<2) CC.startTag=null; }
+// Арт и международка плитки года: экран создания карьеры и выбор клуба в менеджере.
+const CC_YEAR_LOOK={2026:{lan:'Antwerp',    art:'art/fncs-2026.jpg'},
+  2025:{lan:'Lyon',       art:'art/mode-major1-2025.jpg'},
+  2024:{lan:'Fort Worth', art:'art/fncs-2024.jpg'},
+  // 2023 и 2022 — ключевые арты Epic своего года (новости fortnite.com: FNCS 2023, FNCS C3S1).
+  2023:{lan:'Copenhagen', art:'art/fncs-2023.jpg'},
+  2022:{lan:'Raleigh', art:'art/fncs-2022.jpg'},
+  // 2021 — онлайн, ключевой арт FNCS C2S5 (fortnite.com).
+  2021:{lan:'Online', art:'art/fncs-2021.jpg'},
+  // 2019 — ключевой арт Fortnite World Cup (fortnite.com).
+  2019:{lan:'New York', art:'art/fncs-2019.jpg'},
+  // 2020 — онлайн, арт FNCS C2S3 (fortnite.com).
+  2020:{lan:'Online', art:'art/fncs-2020.jpg'}};
 function ccPickDiv(d){ CC.div=d; ccRenderChips(); ccSync(); }
 function ccPickDiff(id){ CC.diff=id; ccRenderChips(); ccSync(); }
 function ccPickTDiff(id){ CC.tdiff=id; ccRenderChips(); ccSync(); }
@@ -3197,18 +3210,7 @@ function ccRenderChips(){
        одинаковы на всех языках, поэтому строкой словаря не идут. */
     /* Арт — тот же файл, которым сезон подписан на лендинге (MODE_ART):
        2026 ключевой арт года, 2025 его Мейджор 1, 2024 остров Мейджора 1. */
-    const YEAR_LOOK={2026:{lan:'Antwerp',    art:'art/fncs-2026.jpg'},
-                     2025:{lan:'Lyon',       art:'art/mode-major1-2025.jpg'},
-                     2024:{lan:'Fort Worth', art:'art/fncs-2024.jpg'},
-                     // 2023 и 2022 — ключевые арты Epic своего года (новости fortnite.com: FNCS 2023, FNCS C3S1).
-                     2023:{lan:'Copenhagen', art:'art/fncs-2023.jpg'},
-                     2022:{lan:'Raleigh', art:'art/fncs-2022.jpg'},
-                     // 2021 — онлайн, ключевой арт FNCS C2S5 (fortnite.com).
-                     2021:{lan:'Online', art:'art/fncs-2021.jpg'},
-                     // 2019 — ключевой арт Fortnite World Cup (fortnite.com).
-                     2019:{lan:'New York', art:'art/fncs-2019.jpg'},
-                     // 2020 — онлайн, арт FNCS C2S3 (fortnite.com).
-                     2020:{lan:'Online', art:'art/fncs-2020.jpg'}};
+    const YEAR_LOOK=CC_YEAR_LOOK;
     ychips.innerHTML=[2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019].map(y=>{
       const on=(CC.year||2026)===y;
       const off=lockY && y!==lockY;

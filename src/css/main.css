@@ -2143,6 +2143,8 @@
   .cc-tabs{position:relative;z-index:2;display:flex;gap:2px;margin-bottom:14px;}
   /* Год — первой панелью над вкладками; чипы года в одну строку на всю ширину. */
   .cc-year-panel{margin-bottom:14px;}
+  .mgn-yp{margin:10px 0 12px;}
+  .mgn-yp .cc-year-tile{cursor:pointer;min-height:88px;width:100%;}
   .cc-year-panel .cc-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}   /* годы по четыре в ряд */
   /* На телефоне по два в ряд. */
   @media (max-width:560px){ .cc-year-panel .cc-chips{grid-template-columns:1fr 1fr;} }
@@ -2153,7 +2155,7 @@
      разных состояния в ряд, жёлтый лез в арт 2026-го. Выбранный виден
      яркостью арта (отзывы: «обводку убери», «не нравится выделение разным
      цветом», «желтая у2026»). */
-  #screen-career-create .cc-year-panel .cc-year-tile{position:relative;display:block;text-align:left;
+  #screen-career-create .cc-year-panel .cc-year-tile, .mgn-yp .cc-year-tile{position:relative;display:block;text-align:left;
     padding:34px 12px 10px;border:0;border-radius:0;
     background-color:#0e2f38;background-image:var(--yr-art);background-size:cover;
     background-position:center 38%;background-repeat:no-repeat;
@@ -2161,22 +2163,22 @@
     font-family:var(--font-display);line-height:1;
     transition:border-color .15s,background-size .3s ease;}
   /* Читаемость поверх арта: та же вуаль снизу вверх, что у превьюх (.ec-foot). */
-  #screen-career-create .cc-year-panel .cc-year-tile:not(.on){filter:saturate(.5) brightness(.62);}
-  #screen-career-create .cc-year-panel .cc-year-tile::after{content:"";position:absolute;inset:0;
+  #screen-career-create .cc-year-panel .cc-year-tile:not(.on), .mgn-yp .cc-year-tile:not(.on){filter:saturate(.5) brightness(.62);}
+  #screen-career-create .cc-year-panel .cc-year-tile::after, .mgn-yp .cc-year-tile::after{content:"";position:absolute;inset:0;
     background:linear-gradient(to top, rgba(8,44,46,.96) 42%, rgba(8,44,46,.62) 72%, rgba(8,44,46,.28));
     pointer-events:none;}
-  #screen-career-create .cc-year-panel .cc-year-tile b{position:relative;z-index:2;display:block;
+  #screen-career-create .cc-year-panel .cc-year-tile b, .mgn-yp .cc-year-tile b{position:relative;z-index:2;display:block;
     font-size:28px;font-weight:600;letter-spacing:.01em;text-shadow:0 2px 10px rgba(0,0,0,.5);
     transform:skewX(-7deg);transform-origin:left;}
-  #screen-career-create .cc-year-panel .cc-year-tile small{position:relative;z-index:2;display:block;
+  #screen-career-create .cc-year-panel .cc-year-tile small, .mgn-yp .cc-year-tile small{position:relative;z-index:2;display:block;
     margin-top:6px;font-size:10.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;opacity:.85;}
-  #screen-career-create .cc-year-panel .cc-year-tile i{position:relative;z-index:2;display:block;
+  #screen-career-create .cc-year-panel .cc-year-tile i, .mgn-yp .cc-year-tile i{position:relative;z-index:2;display:block;
     margin-top:2px;font-style:normal;font-size:9.5px;font-weight:400;letter-spacing:.12em;
     text-transform:uppercase;opacity:.6;}
   /* Рамки у плитки нет вовсе: вуаль (::after) ложится только внутрь рамки, и
      под пикселем рамки арт оставался голым — на светлом арте 2026 снизу это
      читалось белой полосой (скриншот, обведено красным). */
-  #screen-career-create .cc-year-panel .cc-year-tile:hover{background-size:112%;}
+  #screen-career-create .cc-year-panel .cc-year-tile:hover, .mgn-yp .cc-year-tile:hover{background-size:112%;}
   /* Выбранный — сезон, в котором играешь: рамка его цветом, вуаль тоньше, арт ярче. */
   /* Арт выбранного приходится вернуть вручную: у соседнего правила экрана
      (#screen-career-create .cc-chip.on) фон записан СОКРАЩЁННО — background:,
@@ -2189,38 +2191,38 @@
      что у него ярче арт и толще полоса своего цвета, а остальные притушены.
      Арт переобъявляется целиком: у соседнего правила экрана фон записан
      сокращённо (background:), а сокращённая запись стирает background-image. */
-  #screen-career-create .cc-year-panel .cc-year-tile.on{
+  #screen-career-create .cc-year-panel .cc-year-tile.on, .mgn-yp .cc-year-tile.on{
     border:0;
     background-color:#0e2f38;background-image:var(--yr-art);background-size:cover;
     background-position:center 38%;background-repeat:no-repeat;}
-  #screen-career-create .cc-year-panel .cc-year-tile.on::after{
+  #screen-career-create .cc-year-panel .cc-year-tile.on::after, .mgn-yp .cc-year-tile.on::after{
     background:linear-gradient(to top, rgba(8,44,46,.92) 50%, rgba(8,44,46,.66) 78%, rgba(8,44,46,.3));}
   /* Общее правило выбранной кнопки (.cc-chip.on) красит текст тёмно-синим, на арте года он сливался. */
-  #screen-career-create .cc-year-panel .cc-year-tile.on{color:#fff;}
-  #screen-career-create .cc-year-panel .cc-year-tile:disabled{opacity:.4;cursor:not-allowed;}
-  #screen-career-create .cc-year-panel .cc-year-tile:disabled:hover{background-size:cover;}
-  @media (prefers-reduced-motion:reduce){ #screen-career-create .cc-year-panel .cc-year-tile{transition:none;} }
+  #screen-career-create .cc-year-panel .cc-year-tile.on, .mgn-yp .cc-year-tile.on{color:#fff;}
+  #screen-career-create .cc-year-panel .cc-year-tile:disabled, .mgn-yp .cc-year-tile:disabled{opacity:.4;cursor:not-allowed;}
+  #screen-career-create .cc-year-panel .cc-year-tile:disabled:hover, .mgn-yp .cc-year-tile:disabled:hover{background-size:cover;}
+  @media (prefers-reduced-motion:reduce){ #screen-career-create .cc-year-panel .cc-year-tile, .mgn-yp .cc-year-tile{transition:none;} }
   /* Сезон старта — кнопками на плитке года (18.10, его набросок): на ПК внизу справа, на телефоне строкой под
      подписью. Нажатие выбирает и год, и сезон. */
-  #screen-career-create .cc-year-panel .cc-yt-wrap{position:relative;}
-  #screen-career-create .cc-year-panel .cc-yt-wrap>.cc-year-tile{width:100%;height:100%;margin:0;}
-  #screen-career-create .cc-year-panel .cc-yt-seasons{position:absolute;z-index:3;top:7px;right:7px;display:flex;gap:4px;}
+  #screen-career-create .cc-year-panel .cc-yt-wrap, .mgn-yp .cc-yt-wrap{position:relative;}
+  #screen-career-create .cc-year-panel .cc-yt-wrap>.cc-year-tile, .mgn-yp .cc-yt-wrap>.cc-year-tile{width:100%;height:100%;margin:0;}
+  #screen-career-create .cc-year-panel .cc-yt-seasons, .mgn-yp .cc-yt-seasons{position:absolute;z-index:3;top:7px;right:7px;display:flex;gap:4px;}
   /* Четыре кнопки (2021, 2023 + OG, 2024 + Remix) на телефоне не влезали в плитку и вылезали влево: уже кнопки
      и перенос внутри плитки. */
-  @media (max-width:699px){ #screen-career-create .cc-year-panel .cc-yt-seasons{left:7px;flex-wrap:wrap;justify-content:flex-end;gap:3px;}
-    #screen-career-create .cc-year-panel .cc-yt-seasons .cc-yt-s{padding:5px 4px;font-size:9.5px;} }
-  #screen-career-create .cc-year-panel .cc-yt-seasons:not(.on){opacity:.7;}
-  @media (min-width:700px){ #screen-career-create .cc-year-panel .cc-yt-seasons{top:auto;bottom:9px;right:10px;gap:6px;} }
-  #screen-career-create .cc-year-panel .cc-yt-s{padding:5px 6px;margin:0;border:1px solid rgba(255,255,255,.45);
+  @media (max-width:699px){ #screen-career-create .cc-year-panel .cc-yt-seasons, .mgn-yp .cc-yt-seasons{left:7px;flex-wrap:wrap;justify-content:flex-end;gap:3px;}
+    #screen-career-create .cc-year-panel .cc-yt-seasons .cc-yt-s, .mgn-yp .cc-yt-seasons .cc-yt-s{padding:5px 4px;font-size:9.5px;} }
+  #screen-career-create .cc-year-panel .cc-yt-seasons:not(.on), .mgn-yp .cc-yt-seasons:not(.on){opacity:.7;}
+  @media (min-width:700px){ #screen-career-create .cc-year-panel .cc-yt-seasons, .mgn-yp .cc-yt-seasons{top:auto;bottom:9px;right:10px;gap:6px;} }
+  #screen-career-create .cc-year-panel .cc-yt-s, .mgn-yp .cc-yt-s{padding:5px 6px;margin:0;border:1px solid rgba(255,255,255,.45);
     border-radius:3px;background:rgba(0,0,0,.55);color:#fff;font-family:var(--font-display);font-size:10px;font-weight:700;
     letter-spacing:.04em;line-height:1;cursor:pointer;}
-  @media (min-width:700px){ #screen-career-create .cc-year-panel .cc-yt-s{padding:6px 10px;font-size:12px;}
+  @media (min-width:700px){ #screen-career-create .cc-year-panel .cc-yt-s, .mgn-yp .cc-yt-s{padding:6px 10px;font-size:12px;}
     /* Кнопки сезонов — своей полосой под подписью, а не поверх неё: отступ «по 52px на кнопку» не учитывал широкие
        «Star Wars» и «One Piece», и «TRIOS · LYON» у 2025-го, «DUOS → TRIOS · ANTWERP» у 2026-го прятались под кнопками. */
-    #screen-career-create .cc-year-panel .cc-yt-wrap .cc-year-tile{padding-bottom:calc(10px + 34px * min(var(--sn,0), 1));}
-    #screen-career-create .cc-year-panel .cc-yt-seasons{left:12px;right:auto;bottom:8px;flex-wrap:nowrap;} }
-  #screen-career-create .cc-year-panel .cc-yt-s:hover{border-color:#3fe0c0;}
-  #screen-career-create .cc-year-panel .cc-yt-s.on{background:#00b090;border-color:#00b090;}
+    #screen-career-create .cc-year-panel .cc-yt-wrap .cc-year-tile, .mgn-yp .cc-yt-wrap .cc-year-tile{padding-bottom:calc(10px + 34px * min(var(--sn,0), 1));}
+    #screen-career-create .cc-year-panel .cc-yt-seasons, .mgn-yp .cc-yt-seasons{left:12px;right:auto;bottom:8px;flex-wrap:nowrap;} }
+  #screen-career-create .cc-year-panel .cc-yt-s:hover, .mgn-yp .cc-yt-s:hover{border-color:#3fe0c0;}
+  #screen-career-create .cc-year-panel .cc-yt-s.on, .mgn-yp .cc-yt-s.on{background:#00b090;border-color:#00b090;}
   .cc-tab{border:none;cursor:pointer;font-weight:900;font-style:italic;font-size:12px;
     letter-spacing:.05em;text-transform:uppercase;padding:10px 18px;
     background:#0b0f12;color:#fff;opacity:.42;transition:opacity .12s;}

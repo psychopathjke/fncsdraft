@@ -332,13 +332,12 @@ function mgrOpenNew(year){
   { const top=document.getElementById('mgTop'), tabs=document.getElementById('mgTabs'), foot=document.getElementById('mgFoot');
     if(top) top.hidden=true; if(tabs) tabs.hidden=true; if(foot) foot.innerHTML=''; MGR_DREW=null; }
   // Сезон старта решает составы: клубы и игроки на дату выбранной точки (mgrRealOrgAt).
-  let atIso=null; try{ const pts=mgrStartPoints(MGR_NEW_YEAR, MGR_NEW_REGION); const p=pts.find(x=>x.k===MGR_NEW_START)||pts[0];
-    atIso=(p && p.day) || mgrShadow(MGR_NEW_YEAR, MGR_NEW_REGION).career.day; }catch(e){ atIso=null; }
+  let atIso=null; try{ atIso=mgrNewSeasonDay() || mgrShadow(MGR_NEW_YEAR, MGR_NEW_REGION).career.day; }catch(e){ atIso=null; }
   const clubs=mgrClubsFor(MGR_NEW_YEAR, MGR_NEW_REGION, MGR_NEW_YEAR<=MGR_LAST_DATA_YEAR ? atIso : null);
   if(MGR_NEW_SORT==='budget') clubs.sort((a,b)=>b.budget.transfer-a.budget.transfer);
   MGR_NEW_LIST=clubs;
   const sub=(on, click, label)=>'<button class="ch-subtab'+(on?' on':'')+'" onclick="'+click+'">'+esc(label)+'</button>';
-  const years=[2019,2020,2021,2022,2023,2024,2025,2026].concat(MGR_NEW_YEAR>2026 ? [MGR_NEW_YEAR] : []).map(y=>sub(y===MGR_NEW_YEAR, 'mgrOpenNew('+y+')', String(y))).join('');
+  const years=mgrYearTilesHTML();
   // Регион — кнопками, как годы (Notion «20.10»: белый системный список; см. «без белых системных списков»).
   const regs=['EU','NAC','BR','OCE','ASIA','ME'].map(r=>sub(r===MGR_NEW_REGION, "MGR_NEW_REGION='"+r+"';mgrOpenNew()", (typeof ccRegShort==='function' ? ccRegShort(r) : r)||r)).join('');
   const side='<div class="ch-subtabs mgn-side">'+sub(MGR_NEW_SIDE==='real', "MGR_NEW_SIDE='real';mgrOpenNew()", T9.real)+
@@ -372,7 +371,7 @@ function mgrOpenNew(year){
     (clubs.some(c=>c.small) ? '<h3 class="cc-sect-h mgn-small-h">'+esc((typeof LANG!=='undefined' && LANG==='ru') ? 'Небольшие организации' : ({fr:()=>('Petites organisations'), it:()=>('Organizzazioni più piccole'), pt:()=>('Organizações menores'), de:()=>('Kleinere Organisationen'), es:()=>('Organizaciones más pequeñas')}[LANG]||(()=>('Smaller organisations')))())+' · '+clubs.filter(c=>c.small).length+'</h3><div class="mgn-grid mgn-grid2 mgn-small">'+clubs.filter(c=>c.small).map(c=>tileNew(c, clubs.indexOf(c))).join('')+'</div>' : '');
   const own=typeof mgrOwnFormHTML==='function' ? mgrOwnFormHTML() : '';
   document.getElementById('mgBody').innerHTML='<div class="mgn-headtile"><h4>'+esc(T.title)+' · '+esc(T.newH)+'</h4>'+
-    '<div class="ch-subtabs mgn-years">'+years+'</div>'+
+    '<div class="cc-year-panel mgn-yp"><div class="cc-chips">'+years+'</div></div>'+
     '<div class="mgn-reg"><em>'+esc(T.region)+'</em><div class="ch-subtabs mgn-regs">'+regs+'</div></div>'+side+'</div>'+
     mgrNewOptsHTML()+(MGR_NEW_SIDE==='own' ? own : real)+
     '<div class="ch-foot"><button class="cc-back" onclick="mgrHome()">'+esc(T.home)+'</button>'+(mgrSlotsFilled() ? '<button class="cc-back" onclick="mgrToSlots()">'+esc(mgrSlotT().slots)+'</button>' : '')+'</div>';
@@ -417,7 +416,7 @@ function mgrNewOptsHTML(){
   if(MGR_CARRY) return '';   // после увольнения — с того же дня, без выбора точки
   let pts=[]; try{ pts=mgrStartPoints(MGR_NEW_YEAR, MGR_NEW_REGION); }catch(e){ pts=[]; }
   if(!pts.some(p=>p.k===MGR_NEW_START)) MGR_NEW_START=0;
-  return '<div class="mg-newopts">'+mgrDiffRowHTML()+'<div class="mg-mrow"><small>'+T7.start+'</small><div class="mg-seg">'+pts.map(p=>'<button class="'+(p.k===MGR_NEW_START?'on':'')+'" onclick="MGR_NEW_START='+p.k+';mgrOpenNew()">'+esc(p.label)+(p.day ? ' <small>'+esc(ccDayLabel(p.day))+'</small>' : '')+'</button>').join('')+'</div></div>'+
+  return '<div class="mg-newopts">'+mgrDiffRowHTML()+'<div class="mg-mrow" hidden><small>'+T7.start+'</small><div class="mg-seg">'+pts.map(p=>'<button class="'+(p.k===MGR_NEW_START?'on':'')+'" onclick="MGR_NEW_START='+p.k+';mgrOpenNew()">'+esc(p.label)+(p.day ? ' <small>'+esc(ccDayLabel(p.day))+'</small>' : '')+'</button>').join('')+'</div></div>'+
     '<label class="mg-mrow"><small>'+T7.ch+'</small><select class="mg-move" onchange="MGR_NEW_CH=this.value"><option value="">'+T7.chNone+'</option>'+
       MGR_CHALLENGES.map(id=>'<option value="'+id+'"'+(MGR_NEW_CH===id?' selected':'')+'>'+esc(T7.chNames[id])+'</option>').join('')+'</select></label></div>';
 }
@@ -447,7 +446,7 @@ function mgrTake(i){
     MGR.history=MGR_CARRY.history||[]; MGR.trophies=MGR_CARRY.trophies||[]; if(MGR_CARRY.me) MGR.me=MGR_CARRY.me;
     if(MGR_CARRY.day>CAREER.career.day && MGR_CARRY.day<=ccYearTo()){ CAREER.career.day=MGR_CARRY.day; MGR.season0=MGR_CARRY.day; MGR.club.paidMonth=MGR_CARRY.day.slice(0, 7); MGR.fncsCal=(MGR.fncsCal||[]).filter(d=>d>MGR_CARRY.day); }
     MGR_CARRY=null;
-  } else if(MGR_NEW_START) mgrApplyStart(MGR_NEW_START);
+  } else if(mgrNewSeasonDay()) mgrApplyStartDay(mgrNewSeasonDay());
   try{ mgrRealSeed(CAREER.career.day); }catch(e){}
   mgrSave();
   mgrOpenHub();
@@ -507,7 +506,7 @@ function mgrCreateOwn(o){
     MGR.history=MGR_CARRY.history||[]; MGR.trophies=MGR_CARRY.trophies||[]; if(MGR_CARRY.me) MGR.me=MGR_CARRY.me;
     if(MGR_CARRY.day>CAREER.career.day && MGR_CARRY.day<=ccYearTo()){ CAREER.career.day=MGR_CARRY.day; MGR.season0=MGR_CARRY.day; MGR.club.paidMonth=MGR_CARRY.day.slice(0, 7); MGR.fncsCal=(MGR.fncsCal||[]).filter(d=>d>MGR_CARRY.day); }
     MGR_CARRY=null;
-  } else if(MGR_NEW_START) mgrApplyStart(MGR_NEW_START);
+  } else if(mgrNewSeasonDay()) mgrApplyStartDay(mgrNewSeasonDay());
   try{ mgrRealSeed(CAREER.career.day); }catch(e){}
   mgrSave();
   return true;
@@ -4124,13 +4123,39 @@ function mgrStartPoints(year, region){
   return out;
 }
 let MGR_NEW_START=0, MGR_NEW_CH='';
+/* Выбор года и сезона — как на экране создания карьеры игрока: плитки годов с артом, на плитке кнопки сезонов
+   (ccStartSeasonsOf: сезоны Мейджоров и особые, OG, Remix, Star Wars…). Сезон решает день старта и составы клубов. */
+let MGR_NEW_SEASON=null;
+function mgrNewSeasons(y){ try{ return (y<=MGR_LAST_DATA_YEAR && typeof ccStartSeasonsOf==='function') ? ccStartSeasonsOf(y) : []; }catch(e){ return []; } }
+// День старта выбранного сезона; первый сезон года — с начала года (null).
+function mgrNewSeasonDay(){
+  const ss=mgrNewSeasons(MGR_NEW_YEAR), i=ss.findIndex(s=>s.tag===MGR_NEW_SEASON);
+  return i>0 ? ss[i].from : null;
+}
+function mgrPickYearSeason(y, tag){ MGR_NEW_SEASON=tag||null; mgrOpenNew(y); }
+function mgrYearTilesHTML(){
+  const ys=[2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019].concat(MGR_NEW_YEAR>2026 ? [MGR_NEW_YEAR] : []);
+  return ys.map(y=>{
+    const on=MGR_NEW_YEAR===y, look=(typeof CC_YEAR_LOOK!=='undefined' && CC_YEAR_LOOK[y]) || {lan:'', art:'art/fncs-2026.jpg'};
+    const ss=mgrNewSeasons(y);
+    const cur=on ? ((ss.find(s=>s.tag===MGR_NEW_SEASON)||ss[0]||{}).tag) : null;
+    const sHTML=ss.length>1 ? '<div class="cc-yt-seasons'+(on?' on':'')+'">'+ss.map(s=>'<button type="button" class="cc-yt-s'+(s.tag===cur?' on':'')+'" title="'+
+      esc((CC_SEASON_LABEL[s.tag]||s.tag)+' · '+ccHdrDate(s.from))+'" onclick="mgrPickYearSeason('+y+',\''+s.tag+'\')">'+esc(ccSeasonShort(s.tag))+'</button>').join('')+'</div>' : '';
+    return '<div class="cc-yt-wrap" style="--sn:'+(ss.length>1 ? ss.length : 0)+'"><button class="cc-chip cc-year-tile'+(on?' on':'')+'" style="--yr-art:url('+look.art+')" onclick="mgrPickYearSeason('+y+', null)"><b>'+y+'</b><small>'+(L()['ccYear'+y]||'')+'</small><i>'+esc(look.lan||'')+'</i></button>'+sHTML+'</div>';
+  }).join('');
+}
 function mgrApplyStart(k){
   const p=mgrStartPoints(mgrDataYear(), MGR.region).find(x=>x.k===k);
   if(!p || !p.day) return;
+  mgrApplyStartDay(p.day, k);
+}
+function mgrApplyStartDay(day, k){
+  const p={day:day};
   const from=CAREER.career.day;
+  if(!(day>from)) return;
   const left=Math.max(0.2, 1-(Date.parse(p.day)-Date.parse(from))/(330*864e5));
   CAREER.career.day=p.day; MGR.season0=p.day; MGR.club.paidMonth=p.day.slice(0, 7);
-  MGR.live=k;
+  MGR.live=k||1;
   if(MGR.board){ MGR.board.earn=Math.round(MGR.board.earn*left/500)*500; }
   // Середина сезона — окно открыто три недели, как зимнее.
   MGR.fncsCal=(MGR.fncsCal||[]).filter(d=>d>p.day);
