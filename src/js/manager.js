@@ -1405,7 +1405,8 @@ function mgrGuestPickHTML(t){
 // Схема синергии состава клуба (4.12), как в драфте и карьере; синергия та же computeSynergy, что в силе.
 function mgrSynDiagramHTML(t){
   try{
-    const cards=t.cards.map(h=>mgrCard(h)).filter(Boolean);
+    // Гости играют за состав, значит и в схеме они есть.
+    const cards=t.cards.concat(t.guests||[]).map(h=>mgrCard(h)).filter(Boolean);
     if(cards.length<2) return '';
     const syn=computeSynergy(cards);
     return '<div class="csq-syn mgs-syn"><div class="csq-syn-h"><em>'+esc(L().synergyTitle)+'</em><b>+'+syn.bonus+'</b></div>'+synergyDiagramHTML(cards, syn)+'</div>';

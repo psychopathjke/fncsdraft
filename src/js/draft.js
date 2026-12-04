@@ -6441,7 +6441,8 @@ function synergyParts(squad, syn, n){
     for(let j=i+1;j<n;j++){
       const a=squad[i], b=squad[j];
       let link=null;
-      if(a&&b) link=syn.links.find(l=>(l.a===a.handle&&l.b===b.handle)||(l.a===b.handle&&l.b===a.handle));
+      // Между парой может быть несколько связей (язык и постоянное дуо): линия показывает самую сильную.
+      if(a&&b) link=syn.links.filter(l=>(l.a===a.handle&&l.b===b.handle)||(l.a===b.handle&&l.b===a.handle)).sort((x,y)=>(y.val||0)-(x.val||0))[0]||null;
       const stroke = link ? (link.val>=SYN_TEAMMATES ? SYN_LINK_STRONG : SYN_LINK_WEAK) : (a&&b ? SYN_LINK_NONE : 'var(--line)');
       const width = a&&b ? 3 : 1;
       lines += `<line x1="${pos[i].x}" y1="${pos[i].y}" x2="${pos[j].x}" y2="${pos[j].y}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round"${a&&b&&!link ? ' opacity=".75"' : ''}/>`;
@@ -6458,7 +6459,20 @@ function synergyParts(squad, syn, n){
 function synergyDiagramHTML(squad, syn, n){
   n=n||squad.length;
   const p=synergyParts(squad, syn, n);
-  return '<div class="synergy-svg-wrap"><svg viewBox="0 0 260 '+synBoxH(n)+'" width="100%">'+p.lines+'</svg><div class="syn-cards">'+p.cards+'</div></div>';
+  // Под схемой за что синергия: строки computeSynergy, цвет точки как у линии.
+  // Строк меньше, чем связей (страна — одна строка на группу), поэтому идём по строкам; зелёная — пара, игравшая вместе.
+  // «A + B» и причина: тире из строки снимает общий фильтр без длинных тире, и ник слипался с текстом.
+  const hs=squad.filter(Boolean).map(p=>String(p.handle)).sort((x,y)=>y.length-x.length);
+  const split=d=>{ let at=0, any=false;
+    for(;;){ const h=hs.find(h=>d.startsWith(h, at)); if(!h) break; at+=h.length; any=true; if(d.startsWith(' + ', at)) at+=3; else break; }
+    if(!any) return d;
+    const rest=d.slice(at).replace(/^[\s:—–-]+/, '');
+    return d.slice(0, at)+': '+rest; };
+  const why=(syn.details||[]).map(d=>{ d=split(String(d));
+    const m=d.match(/\(\+(\d+)\)\s*$/), strong=m ? +m[1]>=SYN_TEAMMATES : false;
+    return '<li><i style="background:'+(strong ? SYN_LINK_STRONG : SYN_LINK_WEAK)+'"></i><span>'+esc(d)+'</span></li>'; }).join('');
+  return '<div class="synergy-svg-wrap"><svg viewBox="0 0 260 '+synBoxH(n)+'" width="100%">'+p.lines+'</svg><div class="syn-cards">'+p.cards+'</div></div>'+
+    (why ? '<ul class="syn-why">'+why+'</ul>' : '');
 }
 function renderSynergySvg(syn){
   const svg=document.getElementById('synergySvg');
