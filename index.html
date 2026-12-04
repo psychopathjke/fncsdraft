@@ -104197,14 +104197,9 @@ function futCardHTML(p, opts){
   // tag, which is the English word baked into CARD_SKIN beside the gradient —
   // fine as a key, wrong on screen, and on the card the player looks at most.
   const rarityKey = 'ccRarity'+shownRarity(p);
-  // A ladder player carries a rating and no qualification — they never played a
-  // qualifier, so printing "qualifier" across their card is simply untrue. They
-  // read as their rarity, the same as a ranked card; the qualifier tag belongs
-  // to cards that came out of a qualifier.
-  const rated = p.tier==='ranked' || p.tier==='ladder';
+  // Ярлык всегда редкость: квалификации и турнира на карточке нет.
   const tag = ccIsFormCard(p) ? (L().formTag||skin.tag).toUpperCase()
-            : rated ? (L()[rarityKey]||skin.tag).toUpperCase()
-                    : (L().qualifierTag||'').toUpperCase();
+            : (L()[rarityKey]||skin.tag).toUpperCase();
   const portraitH = wide?104:82;
   /* Карьерная карточка — без строки ФНКС-турнира и с лупой, как в драфте.
      Его пункт 17 со страницы «ы», 22 августа: «с карточек убрать фнксы, дать
@@ -104253,7 +104248,7 @@ function futCardHTML(p, opts){
     </div>
     <div class="fut-div" style="margin:${wide?'12px 0 11px':'10px 0 9px'};"></div>
     <div class="fut-attrs" style="column-gap:${wide?20:12}px;">${attrRows}</div>${pingRow}${ageRow}
-    ${opts.noEvent ? '' : `<div class="fut-foot" style="font-size:${wide?9:8}px;margin-top:${wide?11:9}px;
+    ${true ? '' /* строки турнира на карточке нет */ : `<div class="fut-foot" style="font-size:${wide?9:8}px;margin-top:${wide?11:9}px;
       height:${wide?36:32}px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;
       -webkit-line-clamp:${wide?3:3};">${evt}</div>`}
   </div>`;
