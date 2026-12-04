@@ -1714,6 +1714,10 @@ async function pickInitialZone(you, bots, title, seat, room){
     return plot;
   });
   ccChestsApply();
+  // Точка из пака локации драфта: метка уже стоит, видно, кто ещё туда летит; подтвердить или сменить.
+  const preSpot=(typeof CAREER_RUN!=='undefined' && CAREER_RUN) ? null
+    : (typeof spotZone==='function' ? spotZone(draftedSpot) : null);
+  if(preSpot){ const at=ALL_LANDING_ZONES.indexOf(preSpot); if(at>=0 && zoneEls[at]) setTimeout(()=>zoneEls[at].click(), 0); }
 
   /* Полоса внизу — и на ней выход для того, кто не хочет выбирать. Ставится
      здесь, а не сразу после отрисовки карточки: кнопке «за меня» нужны уже
