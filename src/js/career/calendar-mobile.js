@@ -134,7 +134,9 @@ function ccBackAsk(day){
 }
 function ccBackGo(day){
   // Снимок сжат (g:/p:, ccCloudPack); снятые до сжатия лежат строкой сейва как есть.
-  ccIdbGet(ccBackKey()+'_'+day).then(d=>{ if(!d) return; const s=String(d);
+  ccIdbGet(ccBackKey()+'_'+day).then(d=>{ if(!d){ // снимок стёрт до починки: убрать день из списка и сказать, а не молчать
+      try{ localStorage.setItem(ccBackKey(), JSON.stringify(ccBackList().filter(x=>x.day!==day))); }catch(e){}
+      try{ ccTell(L().bkGone); }catch(e){} try{ careerRenderHub(); }catch(e){} return; } const s=String(d);
     return (/^[gp]:/.test(s) ? ccCloudUnpack(s) : Promise.resolve(s)).then(raw=>{ if(raw) ccUndoRestore({day:day, data:raw}); }); }).catch(()=>{});
 }
 function ccFfHaltGo(dm, tab){

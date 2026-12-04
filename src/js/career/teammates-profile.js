@@ -523,6 +523,8 @@ function careerDmRoleTheirs(id){
   const role=L()[t.roleFix]||'';
   if(!odds || !odds.yes){
     careerDmPush(t, 'them', 'dmRoleNo', [role]);
+    // Повторное нажатие давало тот же отказ (шансы без случайности): разговор закончен, а не кнопка по кругу (баг 04.12).
+    t.roleFix=null; t.roleFixKey=null; t.roleMate=null; t.state='declined';
     careerSave();
     careerDmOpen(id);
     return;
@@ -531,6 +533,27 @@ function careerDmRoleTheirs(id){
   t.who.role=t.roleFix;
   t.who.roleMoved=true;
   t.roleFix=null;
+  careerSave();
+  careerDmAccept(id);
+}
+/* «Попросить напарника пересесть»: роль, которой не хватает, держит не новый человек, а твой напарник (ты ФРГ,
+   напарник ИГЛ, пишет ещё один ИГЛ, место свободно). Раньше тут была одна кнопка — просить нового, и его «нет»
+   повторялось бесконечно (баг 04.12 «only allows me to keep asking them to switch roles»). */
+function careerDmRoleMate(id){
+  const t=careerDms().find(x=>x.id===id);
+  if(!t || !t.roleFix || !t.roleMate || t.roleMate.asked) return;
+  const at=t.roleMate.at, mates=careerMates(), m=mates[at];
+  if(!m || hKey(m.handle)!==hKey(t.roleMate.handle)){ t.roleFix=null; t.roleFixKey=null; careerDmAccept(id); return; }
+  const move=ccRoleOther(t.who.role), odds=careerMateRoleOdds(at, move), role=L()[move]||'';
+  if(!odds || !odds.yes){
+    careerNews('flat', 'ccNewsRoleNo', [m.handle, role]);
+    t.roleMate.asked=true;
+    try{ ccTell(L().ccNewsRoleNo(m.handle, role)); }catch(e){}
+    careerSave(); careerDmOpen(id); return;
+  }
+  const pr=careerMateRecords()[at]; if(pr) pr.role=move;
+  careerNews('good', 'ccNewsRoleYes', [m.handle, role]);
+  t.roleFix=null; t.roleFixKey=null; t.roleMate=null;
   careerSave();
   careerDmAccept(id);
 }
@@ -2062,11 +2085,13 @@ function careerSocialHTML(){
               <div class="dm-asked">${L().dmRoleNeed(L()[open.roleFix]||'')}</div>
               <div class="dm-ask">
                 <button class="cc-back" onclick="careerDmRoleTheirs(\'${open.id}\')">${
-                  L().dmRoleAskHim}</button>
+                  esc(L().dmRoleAskThem(open.who.handle, L()[open.roleFix]||''))}</button>
+                ${open.roleMineOk===false && open.roleMate && !open.roleMate.swap && !open.roleMate.asked ? `<button class="cc-back" onclick="careerDmRoleMate(\'${open.id}\')">${
+                  esc(L().dmRoleAskThem(open.roleMate.handle, L()[ccRoleOther(open.who.role)]||''))}</button>` : ''}
                 ${open.roleMineOk!==false ? `<button class="cc-back" onclick="careerDmRoleMine(\'${open.id}\')">${
                   L().dmRoleTakeIt(L()[open.roleFix]||'')}</button>` : ''}
                 ${open.roleMineOk===false && open.roleMate && open.roleMate.swap ? `<button class="cc-back" onclick="careerDmRoleReplace(\'${open.id}\')">${
-                  L().dmRoleReplace(esc(ccHandle(open.roleMate.handle)))}</button>` : ''}
+                  L().dmRoleReplace(esc(open.roleMate.handle))}</button>` : ''}
               </div></div>`;
             /* Не в пару, а в другой формат года (отзыв игрока: «может, в дуо он не нужен, а в трио да») — ответить
                письмом «трио?/сквад?», как из поиска: тот же careerDmWrite с форматом. Только где формат ещё впереди и

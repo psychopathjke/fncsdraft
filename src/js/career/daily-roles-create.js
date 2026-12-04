@@ -2729,6 +2729,15 @@ function careerRoleSwap(){
     const who=(can.move.card||{}).handle||'', role=L()[can.move.want]||'';
     if(!odds || !odds.yes){
       careerNews('flat', 'ccNewsRoleNo', [who, role]);
+      /* Отказ был немым: новость уходила в ленту, кнопка та же, и каждое нажатие давало тот же отказ (шансы без
+         случайности; баг с сайта 04.12 «cant switch to frag role»). Команда без ИГЛа разрешена (ccSquadRoleFits),
+         поэтому пересаживаешься сам, он остаётся в своей роли, и это сказано вслух. */
+      const rest=careerMates().map(m=>(attrsFor(m)||{}).roleKey).filter(Boolean);
+      if(ccSquadRoleFits([can.want].concat(rest), careerSquadSize()) && ccRoleSwitch(can.want)){
+        try{ ccTell(L().ccNewsRoleNo(who, role)+'. '+L().ccRoleNoIgl(L()[can.want]||'')); }catch(e){}
+        careerSave(); careerRenderHub(); return;
+      }
+      try{ ccTell(L().ccNewsRoleNo(who, role)); }catch(e){}
       careerRenderHub();
       return;
     }

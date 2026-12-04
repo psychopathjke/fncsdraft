@@ -3244,7 +3244,16 @@ function ccM21QualEnd(n, q){
   ccYearRows().forEach(r=>{ if(r[2].indexOf('Major'+n+'_2021_Q'+q+'R')===0 && (!last || r[0]>last)) last=r[0]; });
   return last;
 }
-const ccM21Key=r=>r==='you' ? 'you' : JSON.stringify(r);
+/* Ключ строки — ники состава, а не JSON: у игрока ладдера в строке и рейтинг (o), он меняется между раундами,
+   и одно трио из серии и из сцены давало два ключа и садилось в хит дважды (кнопка бага 04.12). */
+const ccM21Hs=r=>(Array.isArray(r) ? r : []).map(c=>String((c && c.h) || c || '').toLowerCase()).filter(Boolean);
+const ccM21Key=r=>r==='you' ? 'you' : ccM21Hs(r).sort().join('+');
+// Ники игрока и его людей: их строки сцены в хит и финал не садятся.
+function ccM21OwnHs(){
+  const s=new Set();
+  try{ [careerCard()].concat(careerMates()||[]).forEach(c=>{ if(c && c.handle) s.add(String(c.handle).toLowerCase()); }); }catch(e){}
+  return s;
+}
 function ccM21SeriesRank(m, key){
   if(!m || !key) return 0;
   const keys=Object.keys(m.series).sort((a,b)=>m.series[b]-m.series[a]);
@@ -3286,8 +3295,9 @@ function ccM21Heats(m){
   const plan=ccM21HeatPlan(m.n), F=ccM21Field();
   const first=plan.filter(h=>!h.prev), H=first.length, need=H*F;
   const direct=new Set(m.direct.map(ccM21Key));
-  const list=[], seen=new Set();
-  const push=r=>{ const key=ccM21Key(r); if(list.length>=need || direct.has(key) || seen.has(key)) return; seen.add(key); list.push(r); };
+  // Один человек в одном составе: ник уже сидит (в другой строке или у игрока) — строка не берётся.
+  const list=[], seen=new Set(), used=ccM21OwnHs();
+  const push=r=>{ const key=ccM21Key(r), hs=ccM21Hs(r); if(list.length>=need || direct.has(key) || seen.has(key) || hs.some(h=>used.has(h))) return; seen.add(key); hs.forEach(h=>used.add(h)); list.push(r); };
   Object.keys(m.series).sort((a,b)=>m.series[b]-m.series[a]).forEach(k=>push(m.seriesRows[k]));
   if(list.length<need) ccM23World(need*2, 'm21h|'+m.n).forEach(t=>push(ccMajorSeatRow(t)));
   const heats=plan.map(h=>({day:h.day, cut:h.cut, prev:!!h.prev, rows:[]}));
@@ -3352,8 +3362,8 @@ function ccM21SettleReboot(m){
 // Финал: прямые, прошедшие хиты и Reboot Round; недобор — по серии. Grand Royale — трио региона.
 function ccM21GfRows(m){
   if(!m) return null;
-  const F=ccM21Field(), out=[], seen=new Set();
-  const add=r=>{ const k=ccM21Key(r); if(!r || seen.has(k) || out.length>=F) return; seen.add(k); out.push(r); };
+  const F=ccM21Field(), out=[], seen=new Set(), used=ccM21OwnHs();
+  const add=r=>{ const k=ccM21Key(r), hs=r==='you' ? [] : ccM21Hs(r); if(!r || seen.has(k) || out.length>=F || hs.some(h=>used.has(h))) return; seen.add(k); hs.forEach(h=>used.add(h)); out.push(r); };
   if(m.n===5){ ((typeof GR2021_TRIOS!=='undefined' && GR2021_TRIOS[careerPrizeRegion()])||[]).forEach(add); return out; }
   ccM21SettleQuals(m); ccM21SettleHeats(m); ccM21SettleReboot(m);
   m.direct.forEach(add);

@@ -321,8 +321,10 @@ function ccCareerJson(){
   try{ return JSON.stringify(CAREER); }
   finally{ CAREER.partners=cur; if(hasR){ if(r0===undefined) delete curR[real.fmt]; else curR[real.fmt]=r0; } }
 }
+// Счётчик «не писать сейв»: ccPrField на минуту подменяет день карьеры и потом всё возвращает.
+let CC_SAVE_HOLD=0;
 function careerSave(){
-  if(!CAREER) return;
+  if(!CAREER || CC_SAVE_HOLD>0) return;
   if(CAREER._mgr){ if(typeof mgrSave==='function') mgrSave(); return; }   // теневая карьера Fortnite Manager
   if(ccSaveStale()){ if(typeof console!=='undefined') console.warn('career save skipped: the slot was written by another tab'); ccSaveStaleReload(); return; }
   try{ if(typeof ccLockerCheck==='function') ccLockerCheck(); }catch(e){}
@@ -3046,7 +3048,9 @@ function ccSquadListHTML(){
   // Состав карточками нового вида (4.12, его выбор): под карточкой роль/настроение и те же кнопки, что в строке.
   const fut=c=>{ try{ return c ? futCardHTML(c, {noEvent:true}) : ''; }catch(e){ return ''; } };
   const cell=(c, meta, act, cls)=>'<div class="csq-cell'+(cls||'')+'">'+fut(c)+'<div class="csq-cell-meta">'+meta+'</div><div class="csq-cell-act">'+act+'</div></div>';
-  cells.push(cell(card, '<b>'+esc(T.sqYou)+'</b>',
+  // Почему кнопка роли серая — текстом под карточкой: подсказка title на телефоне не видна (баг 04.12 «cant switch to frag role»).
+  const roleWhy=(roleNow && !roleCan.ok) ? (roleCan.why==='cool' ? T.ccRoleCool(roleCan.days) : roleCan.why==='two' ? T.ccRoleLockedTwo : T.ccRoleLockedNone) : '';
+  cells.push(cell(card, '<b>'+esc(T.sqYou)+'</b>'+(roleWhy ? '<small class="csq-why">'+esc(roleWhy)+'</small>' : ''),
     roleNow ? '<button class="ch-swap"'+(roleCan.ok ? '' : ' disabled title="'+esc(roleCan.why==='cool' ? T.ccRoleCool(roleCan.days) : roleCan.why==='two' ? T.ccRoleLockedTwo : T.ccRoleLockedNone)+'"')+' onclick="careerRoleSwap()">'+esc(T.ccRoleSwapTo(T[ccRoleOther(roleNow)]))+'</button>' : '', ' csq-cell-me'));
   rows.push('<div class="csq-row csq-me">'+av(card)+'<b class="csq-n">'+myFl+'<span>'+esc(CAREER.player.nick||'')+'</span></b><em class="csq-o">'+meOvr+'</em>'+
     '<span class="csq-r">'+esc(roleNow ? (T[roleNow]||'') : '')+'</span><span class="csq-m">'+esc(T.sqYou)+'</span>'+

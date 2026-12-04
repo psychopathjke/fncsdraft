@@ -1668,6 +1668,7 @@
   .csq-top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;}
   .csq-top > .csq-cards{flex:0 1 auto;min-width:0;}
   .csq-top > .csq-syn{flex:1 1 260px;max-width:320px;margin-top:8px;}
+  .csq-why{display:block;font-size:11px;opacity:.75;margin-top:2px;}
   .csq-ro-cards{display:flex;gap:8px;flex-wrap:wrap;padding:2px 0 10px;}
   .csq-ro-cards .syn-mini{position:static;transform:none;}
   .csq-ro-cards .syn-mini.empty{width:68px;min-height:84px;display:flex;align-items:center;justify-content:center;border:2px dashed rgba(255,255,255,.22);font-size:24px;font-weight:900;color:var(--ink-dim);background:transparent;}
@@ -12991,7 +12992,7 @@ liveWorlds:'Global Championship · Антверпен <img src="flags/w20/be.png
 celWorldsTitle:'ЕДЕШЬ В АНТВЕРПЕН', celWorldsSub:'Fortnite Global Championship · Антверпен <img src="flags/w20/be.png" alt="" title="Belgium" style="height:11px;width:auto;vertical-align:-1px;border-radius:2px;display:inline-block;margin:0 1px;"> · 26–27 сентября',
 celWorldChampTitle:'ЧЕМПИОН МИРА', celWorldChampSub:'Fortnite Global Championship 2026',
 gc2025QualifiedTitle:'🌍 Ты прошёл на LAN — FNCS 2025 Global Championship, Лион <img src="flags/w20/fr.png" alt="" title="France" style="height:11px;width:auto;vertical-align:-1px;border-radius:2px;display:inline-block;margin:0 1px;">',
-gc2025QualifiedNote:(reg,rank,slots)=>'Регион '+reg+' даёт '+ruSlots(slots)+' на Global Championship с Major 3. Твоё место в гранд-финале — '+ccTop(rank)+'. Летишь во Францию.',
+gc2025QualifiedNote:(reg,rank,slots,n)=>'Регион '+reg+' даёт '+ruSlots(slots)+' на Global Championship с Major '+(n||3)+'. Твоё место в гранд-финале — '+ccTop(rank)+'. Летишь во Францию.',
 gc2025FieldTitle:'Кто приехал в Лион <img src="flags/w20/fr.png" alt="" title="France" style="height:11px;width:auto;vertical-align:-1px;border-radius:2px;display:inline-block;margin:0 1px;">', gc2025FieldNote:'33 трио со всего мира, 6–7 сентября 2025, Лион-Десин. Призовой фонд — $2 001 000.',
 gc2025RouteM1:'Через гранд-финалы Major 1', gc2025RouteM1Short:'Major 1',
 gc2025RouteM2:'Через гранд-финалы Major 2', gc2025RouteM2Short:'Major 2',
@@ -14070,7 +14071,7 @@ dmKeepRole:r=>'Возьму '+r+', если тебе так удобнее иг�
 dmRoleClash:r=>'Ты тоже '+r+' — кто-то из нас должен пересесть, иначе в команде некому звать',
 dmRoleNeed:r=>'Команде не хватает '+r+'. Кто-то из вас должен в неё сесть',
 dmRoleClashMate:(r,m)=>'У меня в команде уже есть '+r+' — '+m+'. Двух не бывает: пересесть придётся тебе, или ты садишься вместо него', dmRoleReplace:m=>'Взять вместо '+m, dmRoleAskHim:'Попросить его пересесть',
-dmRoleTakeIt:r=>'Пересесть самому в '+r,
+dmRoleTakeIt:r=>'Пересесть самому в '+r, dmRoleAskThem:(n,r)=>'Попросить '+n+' играть '+r, ccRoleNoIgl:r=>'Ты всё равно стал '+r+': команда играет без ИГЛа и без бонуса за роли',
 dmRoleYes:r=>'Ладно, могу '+r+'. Давай попробуем',
 dmRoleNo:r=>'Не, '+r+' — не моё. Я так не играю',
 dmRoleMine:r=>'Хорошо, тогда '+r+' беру я',
@@ -14866,7 +14867,7 @@ liveWorlds:'Global Championship · Antwerp <img src="flags/w20/be.png" alt="" ti
 celWorldsTitle:'YOU ARE GOING TO ANTWERP', celWorldsSub:'Fortnite Global Championship · Antwerp <img src="flags/w20/be.png" alt="" title="Belgium" style="height:11px;width:auto;vertical-align:-1px;border-radius:2px;display:inline-block;margin:0 1px;"> · 26–27 September',
 celWorldChampTitle:'WORLD CHAMPION', celWorldChampSub:'Fortnite Global Championship 2026',
 gc2025QualifiedTitle:'🌍 You made the LAN — FNCS 2025 Global Championship, Lyon <img src="flags/w20/fr.png" alt="" title="France" style="height:11px;width:auto;vertical-align:-1px;border-radius:2px;display:inline-block;margin:0 1px;">',
-gc2025QualifiedNote:(reg,rank,slots)=>reg+' carries '+slots+' Global Championship seats out of Major 3. You finished '+ccTop(rank)+' in the Grand Finals. You are flying to France.',
+gc2025QualifiedNote:(reg,rank,slots,n)=>reg+' carries '+slots+' Global Championship seats out of Major '+(n||3)+'. You finished '+ccTop(rank)+' in the Grand Finals. You are flying to France.',
 gc2025FieldTitle:'Who made it to Lyon <img src="flags/w20/fr.png" alt="" title="France" style="height:11px;width:auto;vertical-align:-1px;border-radius:2px;display:inline-block;margin:0 1px;">', gc2025FieldNote:'33 trios from around the world, 6–7 September 2025, Lyon-Décines. The prize pool is $2,001,000.',
 gc2025RouteM1:'Through the Major 1 Grand Finals', gc2025RouteM1Short:'Major 1',
 gc2025RouteM2:'Through the Major 2 Grand Finals', gc2025RouteM2Short:'Major 2',
@@ -16198,7 +16199,7 @@ dmKeepRole:r=>'I will take '+r+' if that suits you better',
 dmRoleClash:r=>'You are '+r+' as well — one of us has to move over, or the squad has nobody calling',
 dmRoleNeed:r=>'The squad is short a '+r+'. One of you has to take it',
 dmRoleClashMate:(r,m)=>'My team already has an '+r+' — '+m+'. There can’t be two: either you switch or you take their seat', dmRoleReplace:m=>'Take them instead of '+m, dmRoleAskHim:'Ask him to move over',
-dmRoleTakeIt:r=>'Take '+r+' myself',
+dmRoleTakeIt:r=>'Take '+r+' myself', dmRoleAskThem:(n,r)=>'Ask '+n+' to play '+r, ccRoleNoIgl:r=>'You switched to '+r+' anyway: the squad plays without an IGL and without the role bonus',
 dmRoleYes:r=>'Alright, I can play '+r+'. Let us try it',
 dmRoleNo:r=>'Nah, '+r+' is not me. That is not how I play',
 dmRoleMine:r=>'Fine — I will take '+r+' then',
@@ -17002,7 +17003,7 @@ gcQualifiedNote:(reg,rank,slots)=>reg+' obtient '+slots+' places pour le Global 
 gcStageTitle:n=>'Global Championship — Grandes Finales ('+n+' parties sur deux jours, 50 duos)',
 gcPlaceNote:rank=>ccTopC(rank)+' au Championnat du monde',
 gcResultTitle:n=>'Global Championship, Anvers <img src="flags/w20/be.png" alt="" title="Belgique" style="height:11px;width:auto;vertical-align:-1px;border-radius:2px;display:inline-block;margin:0 1px;"> — '+n+' duos',
-gc2025QualifiedNote:(reg,rank,slots)=>reg+' emporte '+slots+' places pour le Global Championship depuis le Major 3. Tu as fini '+ccTop(rank)+' des Grandes Finales. Tu pars en France.',
+gc2025QualifiedNote:(reg,rank,slots,n)=>reg+' emporte '+slots+' places pour le Global Championship depuis le Major '+(n||3)+'. Tu as fini '+ccTop(rank)+' des Grandes Finales. Tu pars en France.',
 gc2025StageTitle:n=>'Global Championship — Grandes Finales ('+n+' parties sur deux jours, 33 trios)',
 gc2025PlaceNote:rank=>ccTopC(rank)+' au Championnat du monde à Lyon',
 gc2025ResultTitle:n=>'Global Championship, Lyon <img src="flags/w20/fr.png" alt="" title="France" style="height:11px;width:auto;vertical-align:-1px;border-radius:2px;display:inline-block;margin:0 1px;"> — '+n+' trios',
@@ -18599,7 +18600,7 @@ dmKeepRole:r=>'Je prends '+r+' si ça t’arrange mieux',
 dmRoleClash:r=>'Tu es '+r+' aussi — l’un de nous doit changer de rôle',
 dmRoleNeed:r=>'Il manque un '+r+' à l’équipe. L’un de vous doit le prendre',
 dmRoleClashMate:(r,m)=>'Mon équipe a déjà un '+r+' — '+m+'. Pas deux : soit tu changes, soit tu prends sa place', dmRoleReplace:m=>'Le prendre à la place de '+m, dmRoleAskHim:'Lui demander de changer',
-dmRoleTakeIt:r=>'Passer '+r+' moi-même',
+dmRoleTakeIt:r=>'Passer '+r+' moi-même', dmRoleAskThem:(n,r)=>'Demander à '+n+' de jouer '+r, ccRoleNoIgl:r=>'Tu passes '+r+' quand même : l’équipe joue sans IGL et sans bonus de rôles',
 dmRoleYes:r=>'D’accord, je peux jouer '+r+'. On essaie',
 dmRoleNo:r=>'Non, '+r+' ce n’est pas moi. Je ne joue pas comme ça',
 dmRoleMine:r=>'Très bien, je prends '+r+' alors',
@@ -19719,7 +19720,7 @@ gcQualifiedNote:(reg,rank,slots)=>reg+' ha '+slots+' posti per il Global Champio
 gcStageTitle:n=>'Global Championship — Gran Finali ('+n+' partite in due giorni, 50 duo)',
 gcPlaceNote:rank=>ccTopC(rank)+' al Campionato del Mondo',
 gcResultTitle:n=>'Global Championship, Anversa <img src="flags/w20/be.png" alt="" title="Belgium" style="height:11px;width:auto;vertical-align:-1px;border-radius:2px;display:inline-block;margin:0 1px;"> — '+n+' duo',
-gc2025QualifiedNote:(reg,rank,slots)=>reg+' porta '+slots+' posti per il Global Championship dal Major 3. Hai chiuso '+ccTop(rank)+' nelle Gran Finali. Voli in Francia.',
+gc2025QualifiedNote:(reg,rank,slots,n)=>reg+' porta '+slots+' posti per il Global Championship dal Major '+(n||3)+'. Hai chiuso '+ccTop(rank)+' nelle Gran Finali. Voli in Francia.',
 gc2025StageTitle:n=>'Global Championship — Gran Finali ('+n+' partite in due giorni, 33 trio)',
 gc2025PlaceNote:rank=>ccTopC(rank)+' al Campionato del Mondo di Lione',
 gc2025ResultTitle:n=>'Global Championship, Lione <img src="flags/w20/fr.png" alt="" title="France" style="height:11px;width:auto;vertical-align:-1px;border-radius:2px;display:inline-block;margin:0 1px;"> — '+n+' trio',
@@ -20168,7 +20169,7 @@ dmMateBad:(p,o)=>ccTopC(p)+' su '+o+'. Cos\u00ec non andiamo da nessuna parte',
 dmKeepRole:r=>'Prendo io '+r+' se per te \u00e8 meglio',
 dmRoleClash:r=>'Anche tu sei '+r+' — uno dei due deve spostarsi, o la squadra resta senza chi chiama',
 dmRoleNeed:r=>'Alla squadra manca un '+r+'. Uno di voi deve prenderlo',
-dmRoleTakeIt:r=>'Prendo io '+r,
+dmRoleTakeIt:r=>'Prendo io '+r, dmRoleAskThem:(n,r)=>'Chiedi a '+n+' di giocare '+r, ccRoleNoIgl:r=>'Passi comunque a '+r+': la squadra gioca senza IGL e senza bonus ruoli',
 dmRoleYes:r=>'Va bene, posso giocare '+r+'. Proviamo',
 dmRoleNo:r=>'No, '+r+' non fa per me. Non gioco cos\u00ec',
 dmRoleMine:r=>'Va bene — allora prendo io '+r,
@@ -22275,7 +22276,7 @@ gcQualifiedNote:(reg,rank,slots)=>reg+' tem '+slots+' vagas no Global Championsh
 gcStageTitle:n=>'Global Championship — Grandes Finais ('+n+' partidas em dois dias, 50 duplas)',
 gcPlaceNote:rank=>ccTopC(rank)+' no Campeonato Mundial',
 gcResultTitle:n=>'Global Championship, Antu\u00e9rpia <img src="flags/w20/be.png" alt="" title="Belgium" style="height:11px;width:auto;vertical-align:-1px;border-radius:2px;display:inline-block;margin:0 1px;"> — '+n+' duplas',
-gc2025QualifiedNote:(reg,rank,slots)=>reg+' leva '+slots+' vagas do Global Championship pelo Major 3. Voc\u00ea terminou '+ccTop(rank)+' nas Grandes Finais. Voc\u00ea vai para a Fran\u00e7a.',
+gc2025QualifiedNote:(reg,rank,slots,n)=>reg+' leva '+slots+' vagas do Global Championship pelo Major '+(n||3)+'. Voc\u00ea terminou '+ccTop(rank)+' nas Grandes Finais. Voc\u00ea vai para a Fran\u00e7a.',
 gc2025StageTitle:n=>'Global Championship — Grandes Finais ('+n+' partidas em dois dias, 33 trios)',
 gc2025PlaceNote:rank=>ccTopC(rank)+' no Campeonato Mundial em Lyon',
 gc2025ResultTitle:n=>'Global Championship, Lyon <img src="flags/w20/fr.png" alt="" title="France" style="height:11px;width:auto;vertical-align:-1px;border-radius:2px;display:inline-block;margin:0 1px;"> — '+n+' trios',
@@ -22724,7 +22725,7 @@ dmMateBad:(p,o)=>ccTopC(p)+' de '+o+'. Assim n\u00e3o vamos a lugar nenhum',
 dmKeepRole:r=>'Eu pego '+r+' se for melhor para voc\u00ea',
 dmRoleClash:r=>'Voc\u00ea tamb\u00e9m \u00e9 '+r+' — um de n\u00f3s tem que mudar, sen\u00e3o o time fica sem ningu\u00e9m chamando',
 dmRoleNeed:r=>'O time est\u00e1 sem um '+r+'. Um de voc\u00eas tem que assumir',
-dmRoleTakeIt:r=>'Eu mesmo pego '+r,
+dmRoleTakeIt:r=>'Eu mesmo pego '+r, dmRoleAskThem:(n,r)=>'Pedir para '+n+' jogar de '+r, ccRoleNoIgl:r=>'Você virou '+r+' mesmo assim: o time joga sem IGL e sem bônus de funções',
 dmRoleYes:r=>'Beleza, posso jogar de '+r+'. Vamos testar',
 dmRoleNo:r=>'Nah, '+r+' n\u00e3o \u00e9 comigo. N\u00e3o \u00e9 assim que eu jogo',
 dmRoleMine:r=>'Tudo bem — ent\u00e3o eu pego '+r,
@@ -112654,6 +112655,10 @@ async function runMajorTournament(){
     : CARD_SET==='m2' ? (MAJOR2_GC_SLOTS[myGfRegion]||0)
     // Major 3 is the last road to Lyon, and section 6 of the 2025 rules says how
     // many seats each region carries down it.
+    // Лион 2025 брал места со всех трёх Мейджоров (раздел 6 правил Epic); t1/t2 мест не давали вовсе
+    // (кнопка бага: «выиграл 2 мейджора подряд и не квал на лан»).
+    : CARD_SET==='t1' ? (GC2025_M1_SEATS[myGfRegion]||0)
+    : CARD_SET==='t2' ? (GC2025_M2_SEATS[myGfRegion]||0)
     : CARD_SET==='t3' ? (GC2025_M3_SEATS[myGfRegion]||0) : 0;
   // A team that already holds a seat at the LAN cannot win a second one: it keeps
   // the place it finished and the money that pays, and the seat passes down to
@@ -112674,7 +112679,7 @@ async function runMajorTournament(){
   // What the whole Major was for, written down so the summary card can say it.
   if(gfSlots){
     recordLanSeat(
-      CARD_SET==='m2' ? L().lanBelgium : CARD_SET==='t3' ? L().lanLyon : L().lanSummit,
+      CARD_SET==='m2' ? L().lanBelgium : /^t[123]$/.test(CARD_SET) ? L().lanLyon : L().lanSummit,
       youQualified,
       youHoldSeat ? L().lanSeatHeld(youFinalRank)
                   : L().lanSeatDetail(youFinalRank, gfSlots, regionName(myGfRegion)));
@@ -112682,7 +112687,7 @@ async function runMajorTournament(){
   finalizeStageCard(gfShell, youFinalRank, finalTeams.length, you.stagePts,
     youQualified, you.gotVR,
     gfSlots ? (CARD_SET==='m2' ? L().major2GcSlotNote(gfSlots)
-             : CARD_SET==='t3' ? L().major3GcSlotNote(gfSlots)
+             : /^t[123]$/.test(CARD_SET) ? L().major3GcSlotNote(gfSlots)
              : L().majorFinalsSlotNote(gfSlots)) : '');
   const gfPrize = CARD_MODE ? ccHomeRegion() : null;
   await revealStandings(gfShell, finalTeams, you, gfSlots ? gfSeatCut : 0, null,
@@ -112742,8 +112747,8 @@ async function runMajorTournament(){
   // the 2025 rules fill all 33 seats off the three Majors' Finals Leaderboards —
   // so the regional final is the only door.
   let worlds2025=null;
-  if(CARD_MODE && CARD_SET==='t3' && gfSlots && youQualified){
-    worlds2025=await runGlobalChampionship2025(you, youFinalRank, myGfRegion, finalTeams);
+  if(CARD_MODE && /^t[123]$/.test(CARD_SET) && gfSlots && youQualified){
+    worlds2025=await runGlobalChampionship2025(you, youFinalRank, myGfRegion, finalTeams, +CARD_SET.slice(1));
   }
 
   if(worlds2025){
@@ -114916,7 +114921,8 @@ function gc2025BuildTeam(handles, region, route, rating){
 // 33 trios: the eight that came out of Major 1 and the thirteen out of Major 2
 // exactly as they were, and twelve Major 3 seats — yours, the ones your own
 // region's final produced alongside you, and the real trios you did not displace.
-function buildGlobalChampionship2025Field(you, region, regionalFinal){
+function buildGlobalChampionship2025Field(you, region, regionalFinal, n){
+  n=n||3; const route='m'+n;
   const field=[];
   const seated=new Set();
   (you.squad||[]).forEach(p=>seated.add(_gcNorm(p.handle)));
@@ -114940,14 +114946,16 @@ function buildGlobalChampionship2025Field(you, region, regionalFinal){
       field.push(gc2025BuildTeam(t, gc2025RegionOf(t), route, rating));
     });
   };
-  seatReal(ccGcList('GC2025_M1_TRIOS', GC2025_M1_TRIOS), 'm1', 90);
-  seatReal(ccGcList('GC2025_M2_TRIOS', GC2025_M2_TRIOS), 'm2', 88);
+  // Свой Мейджор (n) садится из сыгранного финала ниже, остальные два настоящими списками Liquipedia.
+  if(n!==1) seatReal(ccGcList('GC2025_M1_TRIOS', GC2025_M1_TRIOS), 'm1', 90);
+  if(n!==2) seatReal(ccGcList('GC2025_M2_TRIOS', GC2025_M2_TRIOS), 'm2', 88);
+  if(n!==3) seatReal(ccGcList('GC2025_M3_TRIOS', GC2025_M3_TRIOS), 'm3', 86);
 
   // Major 3's seats. Your region sends what section 6 allocates it, and those
   // teams are the ones you just played against — the rest of the Major's places
   // go to the real trios from the other regions, then to any of your own
   // region's real trios you did not take a seat from.
-  const mySeats=GC2025_M3_SEATS[region]||1;
+  const mySeats=({1:GC2025_M1_SEATS,2:GC2025_M2_SEATS,3:GC2025_M3_SEATS})[n][region]||1;
   const m3Total=GC2025_FIELD_SIZE-field.length-1;      // minus your own seat
   // Your own seat came out of Major 3 like the rest of this block, and the drop
   // queue reads gcRoute to decide who picks when. Leaving it unset filed you
@@ -114956,25 +114964,25 @@ function buildGlobalChampionship2025Field(you, region, regionalFinal){
   // a 33-team room has more teams than boxes — and took the average finish from
   // 5.8 to 11th with no title in sixty runs. Booked through Major 3, you pick
   // with Major 3.
-  you.gcRoute='m3';
+  you.gcRoute=route;
   const mine=[];
   (regionalFinal||[]).forEach(t=>{
     if(t===you || mine.length>=mySeats-1) return;
     if((t.squad||[]).some(pl=>seated.has(_gcNorm(pl.handle)))) return;
     (t.squad||[]).forEach(pl=>seated.add(_gcNorm(pl.handle)));
-    t.gcRoute='m3'; t.summitRegion=region;
+    t.gcRoute=route; t.summitRegion=region;
     mine.push(t);
   });
   mine.forEach(t=>field.push(t));
 
-  const realM3=ccGcList('GC2025_M3_TRIOS', GC2025_M3_TRIOS).map(t=>({handles:t, region:gc2025RegionOf(t)}));
+  const realM3=ccGcList('GC2025_M'+n+'_TRIOS', ({1:GC2025_M1_TRIOS,2:GC2025_M2_TRIOS,3:GC2025_M3_TRIOS})[n]).map(t=>({handles:t, region:gc2025RegionOf(t)}));
   const others=realM3.filter(t=>t.region!==region);
   const home=realM3.filter(t=>t.region===region);
   [...others, ...home].forEach(t=>{
     if(field.length>=GC2025_FIELD_SIZE-1) return;
     if(t.handles.some(h=>seated.has(_gcNorm(h)))) return;
     t.handles.forEach(h=>seated.add(_gcNorm(h)));
-    field.push(gc2025BuildTeam(t.handles, t.region, 'm3', 86));
+    field.push(gc2025BuildTeam(t.handles, t.region, route, ({1:90,2:88,3:86})[n]));
   });
 
   // Whatever the real field could not fill — the player displaced somebody and
@@ -114988,11 +114996,11 @@ function buildGlobalChampionship2025Field(you, region, regionalFinal){
     const before=field.length;
     (REALISTIC ? fillRealFieldTeams : fillFieldTeams)(avail, GC2025_FIELD_SIZE-1-field.length, 3, field);
     for(let i=before;i<field.length;i++){
-      field[i].gcRoute='m3';
+      field[i].gcRoute=route;
       field[i].summitRegion=(field[i].squad[0]||{}).region||null;
     }
   }
-  you.gcRoute='m3'; you.summitRegion=region;
+  you.gcRoute=route; you.summitRegion=region;
   const capped=field.slice(0, GC2025_FIELD_SIZE-1);
   capped.push(you);
   return capped;
@@ -115020,18 +115028,19 @@ function renderGc2025FieldCard(field, title, note){
   card.scrollIntoView({block:'start', behavior:'smooth'});
 }
 
-async function runGlobalChampionship2025(you, regionRank, region, regionalFinal){
+async function runGlobalChampionship2025(you, regionRank, region, regionalFinal, n){
+  n=n||3;
   const container=document.getElementById('majorStages');
   const intro=document.createElement('div');
   intro.className='stage-card';
   intro.innerHTML=`<h4>${L().gc2025QualifiedTitle}</h4>
-    <div class="stage-detail">${L().gc2025QualifiedNote(regionName(region), regionRank, GC2025_M3_SEATS[region]||0)}</div>`;
+    <div class="stage-detail">${L().gc2025QualifiedNote(regionName(region), regionRank, ({1:GC2025_M1_SEATS,2:GC2025_M2_SEATS,3:GC2025_M3_SEATS})[n][region]||0, n)}</div>`;
   container.appendChild(intro);
   intro.scrollIntoView({block:'center', behavior:'smooth'});
   await celebrate(L().celKicker, L().celLyonTitle, L().celLyonSub, 'gold', 70, 'fr');
   ensureSkipButton();
 
-  const field=buildGlobalChampionship2025Field(you, region, regionalFinal);
+  const field=buildGlobalChampionship2025Field(you, region, regionalFinal, n);
   renderGc2025FieldCard(field);
   if(!skipAnimation) await sleep(900);
 
@@ -119493,18 +119502,17 @@ function ccSiteOdds(you, foe, eMine, eFoe){
    В комнате на пятьдесят отрядов и двадцать коробок пустых почти не бывает, и
    «соседняя точка» — это та, где сидят меньше всех; там стычка тоже возможна,
    но уже руками движка. */
+const CC_LEAVE_NEAR=4;   // решение, не замер: соседи по сетке
 function ccFreeBoxNear(game, you){
   const busy=new Map();
   (game && game.squads ? game.squads : []).forEach(s=>{ if(s.alive && s.team!==you && s.team.landingZone) busy.set(s.team.landingZone, (busy.get(s.team.landingZone)||0)+1); });
   const z0=you.landingZone; if(!z0) return null;
-  let best=null, bn=Infinity, bd=Infinity;
-  ALL_LANDING_ZONES.forEach(z=>{
-    if(z===z0) return;
-    const n=busy.get(z)||0;
-    const dx=(z.x+z.w/2)-(z0.x+z0.w/2), dy=(z.y+z.h/2)-(z0.y+z0.h/2), d=dx*dx+dy*dy;
-    if(n<bn || (n===bn && d<bd)){ bn=n; bd=d; best=z; }
-  });
-  return best;
+  /* Уход на соседнюю точку, а не через весь остров («выбрал точку, а сели в сундук наверху карты»):
+     из CC_LEAVE_NEAR ближних коробок самая свободная, из равных ближняя. */
+  const c=z=>[z.x+z.w/2, z.y+z.h/2], [x0, y0]=c(z0);
+  const near=ALL_LANDING_ZONES.filter(z=>z!==z0).map(z=>{ const [x, y]=c(z); return {z, d:(x-x0)*(x-x0)+(y-y0)*(y-y0), n:busy.get(z)||0}; })
+    .sort((a,b)=>a.d-b.d).slice(0, CC_LEAVE_NEAR).sort((a,b)=>a.n-b.n || a.d-b.d);
+  return near.length ? near[0].z : null;
 }
 /* ЛУТ НА СВОЕЙ ТОЧКЕ РУКАМИ (его слово 13.11: «сундуки открывать, чтоб игрок выбирал», «делай максимально реалистичней
    к игре»). Сундуки точки стоят сеткой, каждый открывается тапом: выпадает ствол и иногда расходник, как в ccChestRoll.
@@ -123607,6 +123615,15 @@ function careerRoleSwap(){
     const who=(can.move.card||{}).handle||'', role=L()[can.move.want]||'';
     if(!odds || !odds.yes){
       careerNews('flat', 'ccNewsRoleNo', [who, role]);
+      /* Отказ был немым: новость уходила в ленту, кнопка та же, и каждое нажатие давало тот же отказ (шансы без
+         случайности; баг с сайта 04.12 «cant switch to frag role»). Команда без ИГЛа разрешена (ccSquadRoleFits),
+         поэтому пересаживаешься сам, он остаётся в своей роли, и это сказано вслух. */
+      const rest=careerMates().map(m=>(attrsFor(m)||{}).roleKey).filter(Boolean);
+      if(ccSquadRoleFits([can.want].concat(rest), careerSquadSize()) && ccRoleSwitch(can.want)){
+        try{ ccTell(L().ccNewsRoleNo(who, role)+'. '+L().ccRoleNoIgl(L()[can.want]||'')); }catch(e){}
+        careerSave(); careerRenderHub(); return;
+      }
+      try{ ccTell(L().ccNewsRoleNo(who, role)); }catch(e){}
       careerRenderHub();
       return;
     }
@@ -125015,6 +125032,10 @@ function ccIdbLoadAll(){
       let ls=null; try{ ls=localStorage.getItem(c.key); }catch(e){}
       // Снимок отката (ccUndoSnap) живёт, пока рядом есть его метка; в память не читается.
       if(/_undo$/.test(c.key)){ if(!(ls && ls.indexOf('"idb"')>=0)) stale.push(c.key); }
+      // Снимок «Назад во времени» живёт, пока его день есть в списке слота. Раньше стирался при каждой загрузке страницы.
+      else if(/_back_\d{4}-\d\d-\d\d$/.test(c.key)){ const m=c.key.match(/^(.*_back)_(\d{4}-\d\d-\d\d)$/); let l=null;
+        try{ l=JSON.parse(localStorage.getItem(m[1])||'[]'); }catch(e){}
+        if(!(Array.isArray(l) && l.some(x=>x && x.day===m[2]))) stale.push(c.key); }
       else if(ccIdbIsStub(ls)){ CC_IDB_MEM[c.key]=c.value; CC_IDB_ON[c.key]=1; } else stale.push(c.key);
       c.continue(); };
     t.oncomplete=t.onerror=t.onabort=()=>{ stale.forEach(ccIdbDel); res(); };
@@ -129129,8 +129150,10 @@ function ccCareerJson(){
   try{ return JSON.stringify(CAREER); }
   finally{ CAREER.partners=cur; if(hasR){ if(r0===undefined) delete curR[real.fmt]; else curR[real.fmt]=r0; } }
 }
+// Счётчик «не писать сейв»: ccPrField на минуту подменяет день карьеры и потом всё возвращает.
+let CC_SAVE_HOLD=0;
 function careerSave(){
-  if(!CAREER) return;
+  if(!CAREER || CC_SAVE_HOLD>0) return;
   if(CAREER._mgr){ if(typeof mgrSave==='function') mgrSave(); return; }   // теневая карьера Fortnite Manager
   if(ccSaveStale()){ if(typeof console!=='undefined') console.warn('career save skipped: the slot was written by another tab'); ccSaveStaleReload(); return; }
   try{ if(typeof ccLockerCheck==='function') ccLockerCheck(); }catch(e){}
@@ -131854,7 +131877,9 @@ function ccSquadListHTML(){
   // Состав карточками нового вида (4.12, его выбор): под карточкой роль/настроение и те же кнопки, что в строке.
   const fut=c=>{ try{ return c ? futCardHTML(c, {noEvent:true}) : ''; }catch(e){ return ''; } };
   const cell=(c, meta, act, cls)=>'<div class="csq-cell'+(cls||'')+'">'+fut(c)+'<div class="csq-cell-meta">'+meta+'</div><div class="csq-cell-act">'+act+'</div></div>';
-  cells.push(cell(card, '<b>'+esc(T.sqYou)+'</b>',
+  // Почему кнопка роли серая — текстом под карточкой: подсказка title на телефоне не видна (баг 04.12 «cant switch to frag role»).
+  const roleWhy=(roleNow && !roleCan.ok) ? (roleCan.why==='cool' ? T.ccRoleCool(roleCan.days) : roleCan.why==='two' ? T.ccRoleLockedTwo : T.ccRoleLockedNone) : '';
+  cells.push(cell(card, '<b>'+esc(T.sqYou)+'</b>'+(roleWhy ? '<small class="csq-why">'+esc(roleWhy)+'</small>' : ''),
     roleNow ? '<button class="ch-swap"'+(roleCan.ok ? '' : ' disabled title="'+esc(roleCan.why==='cool' ? T.ccRoleCool(roleCan.days) : roleCan.why==='two' ? T.ccRoleLockedTwo : T.ccRoleLockedNone)+'"')+' onclick="careerRoleSwap()">'+esc(T.ccRoleSwapTo(T[ccRoleOther(roleNow)]))+'</button>' : '', ' csq-cell-me'));
   rows.push('<div class="csq-row csq-me">'+av(card)+'<b class="csq-n">'+myFl+'<span>'+esc(CAREER.player.nick||'')+'</span></b><em class="csq-o">'+meOvr+'</em>'+
     '<span class="csq-r">'+esc(roleNow ? (T[roleNow]||'') : '')+'</span><span class="csq-m">'+esc(T.sqYou)+'</span>'+
@@ -154062,7 +154087,7 @@ Object.assign(I18N.ru, {
   ccSimKey:'Ключевые игры', ccSimKeyHint:'Руками играются первая игра и две последние. Остальные идут сами тем же броском, что у всей комнаты, и без показа.',
   ffHaltT:'Перемотка остановлена: нужно твоё решение', ffHaltGo:'Открыть',
   ffHaltClub:n=>'Клуб '+n+' прислал предложение.', ffHaltAgent:n=>'Агент '+n+' предлагает работать вместе.', ffHaltSponsor:n=>'Новый спонсор: '+n+'.',
-  bkBtn:'Назад во времени', bkHint:'Вернуть карьеру на любую неделю этого сезона', bkH:'Назад во времени', bkClose:'Закрыть',
+  bkGone:'Снимка этого дня больше нет: он пропал до починки. Новые снимки сохраняются.', bkBtn:'Назад во времени', bkHint:'Вернуть карьеру на любую неделю этого сезона', bkH:'Назад во времени', bkClose:'Закрыть',
   bkNote:'Можно вернуться на любую неделю этого сезона: снимок делается раз в неделю и перед каждой перемоткой. Всё, что было после выбранного дня, пропадёт.',
   bkRow:(o, m, d, ago)=>'рейтинг '+o+' · '+m+(d ? ' · Д'+d : '')+' · '+ago+' дн. назад', bkAsk:d=>'Вернуть карьеру на '+d+'? Всё, что было после, пропадёт.',
   ffHaltBig:n=>'Сегодня '+n+'. Такой вечер перемотка сама не играет: сыграй его или нажми перемотку ещё раз.',
@@ -154092,7 +154117,7 @@ Object.assign(I18N.en, {
   ccSimKey:'Key games', ccSimKeyHint:'You play the first game and the last two by hand. The rest run on the same roll as the whole lobby and are not shown.',
   ffHaltT:'Fast-forward stopped: your call is needed', ffHaltGo:'Open',
   ffHaltClub:n=>n+' sent you an offer.', ffHaltAgent:n=>'Agent '+n+' wants to work with you.', ffHaltSponsor:n=>'New sponsor: '+n+'.',
-  bkBtn:'Back in time', bkHint:'Return the career to any week of this season', bkH:'Back in time', bkClose:'Close',
+  bkGone:'The snapshot of this day is gone (lost before a fix). New snapshots are kept.', bkBtn:'Back in time', bkHint:'Return the career to any week of this season', bkH:'Back in time', bkClose:'Close',
   bkNote:'You can go back to any week of this season: a snapshot is taken once a week and before every fast-forward. Everything after the chosen day is lost.',
   bkRow:(o, m, d, ago)=>'rating '+o+' · '+m+(d ? ' · D'+d : '')+' · '+ago+' days ago', bkAsk:d=>'Return the career to '+d+'? Everything after it is lost.',
   ffHaltBig:n=>'Today is '+n+'. Fast-forward does not play a night like this by itself: play it or press fast-forward again.',
@@ -154839,6 +154864,8 @@ function careerDmRoleTheirs(id){
   const role=L()[t.roleFix]||'';
   if(!odds || !odds.yes){
     careerDmPush(t, 'them', 'dmRoleNo', [role]);
+    // Повторное нажатие давало тот же отказ (шансы без случайности): разговор закончен, а не кнопка по кругу (баг 04.12).
+    t.roleFix=null; t.roleFixKey=null; t.roleMate=null; t.state='declined';
     careerSave();
     careerDmOpen(id);
     return;
@@ -154847,6 +154874,27 @@ function careerDmRoleTheirs(id){
   t.who.role=t.roleFix;
   t.who.roleMoved=true;
   t.roleFix=null;
+  careerSave();
+  careerDmAccept(id);
+}
+/* «Попросить напарника пересесть»: роль, которой не хватает, держит не новый человек, а твой напарник (ты ФРГ,
+   напарник ИГЛ, пишет ещё один ИГЛ, место свободно). Раньше тут была одна кнопка — просить нового, и его «нет»
+   повторялось бесконечно (баг 04.12 «only allows me to keep asking them to switch roles»). */
+function careerDmRoleMate(id){
+  const t=careerDms().find(x=>x.id===id);
+  if(!t || !t.roleFix || !t.roleMate || t.roleMate.asked) return;
+  const at=t.roleMate.at, mates=careerMates(), m=mates[at];
+  if(!m || hKey(m.handle)!==hKey(t.roleMate.handle)){ t.roleFix=null; t.roleFixKey=null; careerDmAccept(id); return; }
+  const move=ccRoleOther(t.who.role), odds=careerMateRoleOdds(at, move), role=L()[move]||'';
+  if(!odds || !odds.yes){
+    careerNews('flat', 'ccNewsRoleNo', [m.handle, role]);
+    t.roleMate.asked=true;
+    try{ ccTell(L().ccNewsRoleNo(m.handle, role)); }catch(e){}
+    careerSave(); careerDmOpen(id); return;
+  }
+  const pr=careerMateRecords()[at]; if(pr) pr.role=move;
+  careerNews('good', 'ccNewsRoleYes', [m.handle, role]);
+  t.roleFix=null; t.roleFixKey=null; t.roleMate=null;
   careerSave();
   careerDmAccept(id);
 }
@@ -156378,11 +156426,13 @@ function careerSocialHTML(){
               <div class="dm-asked">${L().dmRoleNeed(L()[open.roleFix]||'')}</div>
               <div class="dm-ask">
                 <button class="cc-back" onclick="careerDmRoleTheirs(\'${open.id}\')">${
-                  L().dmRoleAskHim}</button>
+                  esc(L().dmRoleAskThem(open.who.handle, L()[open.roleFix]||''))}</button>
+                ${open.roleMineOk===false && open.roleMate && !open.roleMate.swap && !open.roleMate.asked ? `<button class="cc-back" onclick="careerDmRoleMate(\'${open.id}\')">${
+                  esc(L().dmRoleAskThem(open.roleMate.handle, L()[ccRoleOther(open.who.role)]||''))}</button>` : ''}
                 ${open.roleMineOk!==false ? `<button class="cc-back" onclick="careerDmRoleMine(\'${open.id}\')">${
                   L().dmRoleTakeIt(L()[open.roleFix]||'')}</button>` : ''}
                 ${open.roleMineOk===false && open.roleMate && open.roleMate.swap ? `<button class="cc-back" onclick="careerDmRoleReplace(\'${open.id}\')">${
-                  L().dmRoleReplace(esc(ccHandle(open.roleMate.handle)))}</button>` : ''}
+                  L().dmRoleReplace(esc(open.roleMate.handle))}</button>` : ''}
               </div></div>`;
             /* Не в пару, а в другой формат года (отзыв игрока: «может, в дуо он не нужен, а в трио да») — ответить
                письмом «трио?/сквад?», как из поиска: тот же careerDmWrite с форматом. Только где формат ещё впереди и
@@ -162722,7 +162772,9 @@ function ccBackAsk(day){
 }
 function ccBackGo(day){
   // Снимок сжат (g:/p:, ccCloudPack); снятые до сжатия лежат строкой сейва как есть.
-  ccIdbGet(ccBackKey()+'_'+day).then(d=>{ if(!d) return; const s=String(d);
+  ccIdbGet(ccBackKey()+'_'+day).then(d=>{ if(!d){ // снимок стёрт до починки: убрать день из списка и сказать, а не молчать
+      try{ localStorage.setItem(ccBackKey(), JSON.stringify(ccBackList().filter(x=>x.day!==day))); }catch(e){}
+      try{ ccTell(L().bkGone); }catch(e){} try{ careerRenderHub(); }catch(e){} return; } const s=String(d);
     return (/^[gp]:/.test(s) ? ccCloudUnpack(s) : Promise.resolve(s)).then(raw=>{ if(raw) ccUndoRestore({day:day, data:raw}); }); }).catch(()=>{});
 }
 function ccFfHaltGo(dm, tab){
@@ -173277,7 +173329,16 @@ function ccM21QualEnd(n, q){
   ccYearRows().forEach(r=>{ if(r[2].indexOf('Major'+n+'_2021_Q'+q+'R')===0 && (!last || r[0]>last)) last=r[0]; });
   return last;
 }
-const ccM21Key=r=>r==='you' ? 'you' : JSON.stringify(r);
+/* Ключ строки — ники состава, а не JSON: у игрока ладдера в строке и рейтинг (o), он меняется между раундами,
+   и одно трио из серии и из сцены давало два ключа и садилось в хит дважды (кнопка бага 04.12). */
+const ccM21Hs=r=>(Array.isArray(r) ? r : []).map(c=>String((c && c.h) || c || '').toLowerCase()).filter(Boolean);
+const ccM21Key=r=>r==='you' ? 'you' : ccM21Hs(r).sort().join('+');
+// Ники игрока и его людей: их строки сцены в хит и финал не садятся.
+function ccM21OwnHs(){
+  const s=new Set();
+  try{ [careerCard()].concat(careerMates()||[]).forEach(c=>{ if(c && c.handle) s.add(String(c.handle).toLowerCase()); }); }catch(e){}
+  return s;
+}
 function ccM21SeriesRank(m, key){
   if(!m || !key) return 0;
   const keys=Object.keys(m.series).sort((a,b)=>m.series[b]-m.series[a]);
@@ -173319,8 +173380,9 @@ function ccM21Heats(m){
   const plan=ccM21HeatPlan(m.n), F=ccM21Field();
   const first=plan.filter(h=>!h.prev), H=first.length, need=H*F;
   const direct=new Set(m.direct.map(ccM21Key));
-  const list=[], seen=new Set();
-  const push=r=>{ const key=ccM21Key(r); if(list.length>=need || direct.has(key) || seen.has(key)) return; seen.add(key); list.push(r); };
+  // Один человек в одном составе: ник уже сидит (в другой строке или у игрока) — строка не берётся.
+  const list=[], seen=new Set(), used=ccM21OwnHs();
+  const push=r=>{ const key=ccM21Key(r), hs=ccM21Hs(r); if(list.length>=need || direct.has(key) || seen.has(key) || hs.some(h=>used.has(h))) return; seen.add(key); hs.forEach(h=>used.add(h)); list.push(r); };
   Object.keys(m.series).sort((a,b)=>m.series[b]-m.series[a]).forEach(k=>push(m.seriesRows[k]));
   if(list.length<need) ccM23World(need*2, 'm21h|'+m.n).forEach(t=>push(ccMajorSeatRow(t)));
   const heats=plan.map(h=>({day:h.day, cut:h.cut, prev:!!h.prev, rows:[]}));
@@ -173385,8 +173447,8 @@ function ccM21SettleReboot(m){
 // Финал: прямые, прошедшие хиты и Reboot Round; недобор — по серии. Grand Royale — трио региона.
 function ccM21GfRows(m){
   if(!m) return null;
-  const F=ccM21Field(), out=[], seen=new Set();
-  const add=r=>{ const k=ccM21Key(r); if(!r || seen.has(k) || out.length>=F) return; seen.add(k); out.push(r); };
+  const F=ccM21Field(), out=[], seen=new Set(), used=ccM21OwnHs();
+  const add=r=>{ const k=ccM21Key(r), hs=r==='you' ? [] : ccM21Hs(r); if(!r || seen.has(k) || out.length>=F || hs.some(h=>used.has(h))) return; seen.add(k); hs.forEach(h=>used.add(h)); out.push(r); };
   if(m.n===5){ ((typeof GR2021_TRIOS!=='undefined' && GR2021_TRIOS[careerPrizeRegion()])||[]).forEach(add); return out; }
   ccM21SettleQuals(m); ccM21SettleHeats(m); ccM21SettleReboot(m);
   m.direct.forEach(add);
@@ -183888,11 +183950,13 @@ function mgrPlaceNew(h){
   (MGR.teams||[]).forEach(t=>{ if(t.guests) t.guests=t.guests.filter(g=>hKey(g)!==hKey(h)); });   // был гостем — теперь наш (Notion 8.10: t3eny в двух составах)
   const size=Math.max(2, careerSquadSize());
   MGR.bench=(MGR.bench||[]).filter(x=>hKey(x)!==hKey(h));
-  const t=MGR.teams.find(x=>x.cards.length+((x.guests||[]).length)<size);
-  if(t){ t.cards.push(h); return; }
+  // Гость место не держит: свой садится туда, где своих меньше формата, а гость уходит (иначе «гостей не убрать»).
+  const t=MGR.teams.find(x=>x.cards.length<size);
+  if(t){ t.cards.push(h); mgrGuestMakeRoom(t, size); return; }
   if(MGR.teams.length<MGR_MAX_TEAMS4){ MGR.teams.push({id:'t'+(MGR.sid=(MGR.sid||0)+1)+Date.now().toString(36), cards:[h]}); return; }
   MGR.bench.push(h);
 }
+function mgrGuestMakeRoom(t, size){ while(t && mgrTeamSize(t)>size && (t.guests||[]).length) t.guests.pop(); }
 function mgrBenchDissolve(){
   const b=(MGR && MGR.bench)||[]; if(!b.length) return;
   const sorted=b.slice().sort((x,y)=>(ccCardOvr(mgrCard(y))||0)-(ccCardOvr(mgrCard(x))||0));
@@ -183904,7 +183968,8 @@ function mgrMove(h, to){
   MGR.teams.forEach(t=>{ t.cards=t.cards.filter(x=>hKey(x)!==hKey(h)); });
   MGR.bench=(MGR.bench||[]).filter(x=>hKey(x)!==hKey(h));
   MGR.teams=MGR.teams.filter(t=>t.cards.length);
-  if(to>=0 && MGR.teams[to]) MGR.teams[to].cards.push(h);
+  // Перевели своего к гостю: гость уступает место.
+  if(to>=0 && MGR.teams[to]){ MGR.teams[to].cards.push(h); mgrGuestMakeRoom(MGR.teams[to], Math.max(2, careerSquadSize())); }
   else if(MGR.teams.length<MGR_MAX_TEAMS4) MGR.teams.push({id:'t'+(MGR.sid=(MGR.sid||0)+1)+Date.now().toString(36), cards:[h]});   // «новый состав»
   else MGR.bench.push(h);
   mgrSave(); mgrOpenHub();
@@ -188435,6 +188500,10 @@ function ccPrField(e){
   const keepK=['trios','trioFilled','trioCores','triosSeeded','orphanMate'], keep={};
   keepK.forEach(k=>{ keep[k]=cr[k]===undefined ? undefined : JSON.stringify(cr[k]); });
   const pools0=CC_POOLS, away0=CC_POOLS_AWAY;
+  // Пул чужого дня пишет сейв (посев троек), а ниже всё возвращается как было: писать нечего. Каждая такая запись
+  // гоняла весь сейв (мегабайты, на iPhone ещё и сжатие) по три раза на строку журнала.
+  const away=!!(e && e.day && e.day!==save);
+  if(away) CC_SAVE_HOLD++;
   try{
     if(e && e.day) cr.day=e.day;
     const sh=ccNextShape({type:t, day:cr.day});
@@ -188444,12 +188513,11 @@ function ccPrField(e){
   }catch(err){ return 0; }
   finally{
     cr.day=save;
-    if(e && e.day && e.day!==save){
-      let moved=false;
+    if(away){
+      CC_SAVE_HOLD--;
       keepK.forEach(k=>{ const now=cr[k]===undefined ? undefined : JSON.stringify(cr[k]);
-        if(now===keep[k]) return; moved=true; if(keep[k]===undefined) delete cr[k]; else cr[k]=JSON.parse(keep[k]); });
+        if(now===keep[k]) return; if(keep[k]===undefined) delete cr[k]; else cr[k]=JSON.parse(keep[k]); });
       CC_POOLS=pools0; CC_POOLS_AWAY=away0;
-      if(moved && typeof careerSave==='function') careerSave();
     }
   }
 }
@@ -188463,7 +188531,12 @@ function ccPrField(e){
  * пишет showPlace/showOf), даёт k=1 и остаётся как есть. */
 function ccEventPR(e, trueOf){
   if(!(e.of>1) || !(e.place>0)) return null;
+  /* Поле прошлого вечера считается один раз и пишется в саму запись журнала (fof): ccPrField пересобирает пул
+     на тот день, и «Профиль» длинной карьеры на iPad висел на каждом открытии (баг-кнопка 3.12). */
+  if(!(trueOf>0) && e.fof>0) trueOf=e.fof;
+  const logged=!(trueOf>0) && e.season!=null && !!e.day;
   const of=Math.max(e.of, trueOf>0 ? trueOf : ccPrField(e));
+  if(logged) e.fof=of;
   return Math.round(ccPrBase(ccStretchTo(e.place, e.of, of))*ccPrMult(e)*10)/10;
 }
 // How old a result is. A career year is walked as dates inside one calendar

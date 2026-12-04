@@ -2448,6 +2448,10 @@ async function runMajorTournament(){
     : CARD_SET==='m2' ? (MAJOR2_GC_SLOTS[myGfRegion]||0)
     // Major 3 is the last road to Lyon, and section 6 of the 2025 rules says how
     // many seats each region carries down it.
+    // Лион 2025 брал места со всех трёх Мейджоров (раздел 6 правил Epic); t1/t2 мест не давали вовсе
+    // (кнопка бага: «выиграл 2 мейджора подряд и не квал на лан»).
+    : CARD_SET==='t1' ? (GC2025_M1_SEATS[myGfRegion]||0)
+    : CARD_SET==='t2' ? (GC2025_M2_SEATS[myGfRegion]||0)
     : CARD_SET==='t3' ? (GC2025_M3_SEATS[myGfRegion]||0) : 0;
   // A team that already holds a seat at the LAN cannot win a second one: it keeps
   // the place it finished and the money that pays, and the seat passes down to
@@ -2468,7 +2472,7 @@ async function runMajorTournament(){
   // What the whole Major was for, written down so the summary card can say it.
   if(gfSlots){
     recordLanSeat(
-      CARD_SET==='m2' ? L().lanBelgium : CARD_SET==='t3' ? L().lanLyon : L().lanSummit,
+      CARD_SET==='m2' ? L().lanBelgium : /^t[123]$/.test(CARD_SET) ? L().lanLyon : L().lanSummit,
       youQualified,
       youHoldSeat ? L().lanSeatHeld(youFinalRank)
                   : L().lanSeatDetail(youFinalRank, gfSlots, regionName(myGfRegion)));
@@ -2476,7 +2480,7 @@ async function runMajorTournament(){
   finalizeStageCard(gfShell, youFinalRank, finalTeams.length, you.stagePts,
     youQualified, you.gotVR,
     gfSlots ? (CARD_SET==='m2' ? L().major2GcSlotNote(gfSlots)
-             : CARD_SET==='t3' ? L().major3GcSlotNote(gfSlots)
+             : /^t[123]$/.test(CARD_SET) ? L().major3GcSlotNote(gfSlots)
              : L().majorFinalsSlotNote(gfSlots)) : '');
   const gfPrize = CARD_MODE ? ccHomeRegion() : null;
   await revealStandings(gfShell, finalTeams, you, gfSlots ? gfSeatCut : 0, null,
@@ -2536,8 +2540,8 @@ async function runMajorTournament(){
   // the 2025 rules fill all 33 seats off the three Majors' Finals Leaderboards —
   // so the regional final is the only door.
   let worlds2025=null;
-  if(CARD_MODE && CARD_SET==='t3' && gfSlots && youQualified){
-    worlds2025=await runGlobalChampionship2025(you, youFinalRank, myGfRegion, finalTeams);
+  if(CARD_MODE && /^t[123]$/.test(CARD_SET) && gfSlots && youQualified){
+    worlds2025=await runGlobalChampionship2025(you, youFinalRank, myGfRegion, finalTeams, +CARD_SET.slice(1));
   }
 
   if(worlds2025){
@@ -4710,7 +4714,8 @@ function gc2025BuildTeam(handles, region, route, rating){
 // 33 trios: the eight that came out of Major 1 and the thirteen out of Major 2
 // exactly as they were, and twelve Major 3 seats — yours, the ones your own
 // region's final produced alongside you, and the real trios you did not displace.
-function buildGlobalChampionship2025Field(you, region, regionalFinal){
+function buildGlobalChampionship2025Field(you, region, regionalFinal, n){
+  n=n||3; const route='m'+n;
   const field=[];
   const seated=new Set();
   (you.squad||[]).forEach(p=>seated.add(_gcNorm(p.handle)));
@@ -4734,14 +4739,16 @@ function buildGlobalChampionship2025Field(you, region, regionalFinal){
       field.push(gc2025BuildTeam(t, gc2025RegionOf(t), route, rating));
     });
   };
-  seatReal(ccGcList('GC2025_M1_TRIOS', GC2025_M1_TRIOS), 'm1', 90);
-  seatReal(ccGcList('GC2025_M2_TRIOS', GC2025_M2_TRIOS), 'm2', 88);
+  // Свой Мейджор (n) садится из сыгранного финала ниже, остальные два настоящими списками Liquipedia.
+  if(n!==1) seatReal(ccGcList('GC2025_M1_TRIOS', GC2025_M1_TRIOS), 'm1', 90);
+  if(n!==2) seatReal(ccGcList('GC2025_M2_TRIOS', GC2025_M2_TRIOS), 'm2', 88);
+  if(n!==3) seatReal(ccGcList('GC2025_M3_TRIOS', GC2025_M3_TRIOS), 'm3', 86);
 
   // Major 3's seats. Your region sends what section 6 allocates it, and those
   // teams are the ones you just played against — the rest of the Major's places
   // go to the real trios from the other regions, then to any of your own
   // region's real trios you did not take a seat from.
-  const mySeats=GC2025_M3_SEATS[region]||1;
+  const mySeats=({1:GC2025_M1_SEATS,2:GC2025_M2_SEATS,3:GC2025_M3_SEATS})[n][region]||1;
   const m3Total=GC2025_FIELD_SIZE-field.length-1;      // minus your own seat
   // Your own seat came out of Major 3 like the rest of this block, and the drop
   // queue reads gcRoute to decide who picks when. Leaving it unset filed you
@@ -4750,25 +4757,25 @@ function buildGlobalChampionship2025Field(you, region, regionalFinal){
   // a 33-team room has more teams than boxes — and took the average finish from
   // 5.8 to 11th with no title in sixty runs. Booked through Major 3, you pick
   // with Major 3.
-  you.gcRoute='m3';
+  you.gcRoute=route;
   const mine=[];
   (regionalFinal||[]).forEach(t=>{
     if(t===you || mine.length>=mySeats-1) return;
     if((t.squad||[]).some(pl=>seated.has(_gcNorm(pl.handle)))) return;
     (t.squad||[]).forEach(pl=>seated.add(_gcNorm(pl.handle)));
-    t.gcRoute='m3'; t.summitRegion=region;
+    t.gcRoute=route; t.summitRegion=region;
     mine.push(t);
   });
   mine.forEach(t=>field.push(t));
 
-  const realM3=ccGcList('GC2025_M3_TRIOS', GC2025_M3_TRIOS).map(t=>({handles:t, region:gc2025RegionOf(t)}));
+  const realM3=ccGcList('GC2025_M'+n+'_TRIOS', ({1:GC2025_M1_TRIOS,2:GC2025_M2_TRIOS,3:GC2025_M3_TRIOS})[n]).map(t=>({handles:t, region:gc2025RegionOf(t)}));
   const others=realM3.filter(t=>t.region!==region);
   const home=realM3.filter(t=>t.region===region);
   [...others, ...home].forEach(t=>{
     if(field.length>=GC2025_FIELD_SIZE-1) return;
     if(t.handles.some(h=>seated.has(_gcNorm(h)))) return;
     t.handles.forEach(h=>seated.add(_gcNorm(h)));
-    field.push(gc2025BuildTeam(t.handles, t.region, 'm3', 86));
+    field.push(gc2025BuildTeam(t.handles, t.region, route, ({1:90,2:88,3:86})[n]));
   });
 
   // Whatever the real field could not fill — the player displaced somebody and
@@ -4782,11 +4789,11 @@ function buildGlobalChampionship2025Field(you, region, regionalFinal){
     const before=field.length;
     (REALISTIC ? fillRealFieldTeams : fillFieldTeams)(avail, GC2025_FIELD_SIZE-1-field.length, 3, field);
     for(let i=before;i<field.length;i++){
-      field[i].gcRoute='m3';
+      field[i].gcRoute=route;
       field[i].summitRegion=(field[i].squad[0]||{}).region||null;
     }
   }
-  you.gcRoute='m3'; you.summitRegion=region;
+  you.gcRoute=route; you.summitRegion=region;
   const capped=field.slice(0, GC2025_FIELD_SIZE-1);
   capped.push(you);
   return capped;
@@ -4814,18 +4821,19 @@ function renderGc2025FieldCard(field, title, note){
   card.scrollIntoView({block:'start', behavior:'smooth'});
 }
 
-async function runGlobalChampionship2025(you, regionRank, region, regionalFinal){
+async function runGlobalChampionship2025(you, regionRank, region, regionalFinal, n){
+  n=n||3;
   const container=document.getElementById('majorStages');
   const intro=document.createElement('div');
   intro.className='stage-card';
   intro.innerHTML=`<h4>${L().gc2025QualifiedTitle}</h4>
-    <div class="stage-detail">${L().gc2025QualifiedNote(regionName(region), regionRank, GC2025_M3_SEATS[region]||0)}</div>`;
+    <div class="stage-detail">${L().gc2025QualifiedNote(regionName(region), regionRank, ({1:GC2025_M1_SEATS,2:GC2025_M2_SEATS,3:GC2025_M3_SEATS})[n][region]||0, n)}</div>`;
   container.appendChild(intro);
   intro.scrollIntoView({block:'center', behavior:'smooth'});
   await celebrate(L().celKicker, L().celLyonTitle, L().celLyonSub, 'gold', 70, 'fr');
   ensureSkipButton();
 
-  const field=buildGlobalChampionship2025Field(you, region, regionalFinal);
+  const field=buildGlobalChampionship2025Field(you, region, regionalFinal, n);
   renderGc2025FieldCard(field);
   if(!skipAnimation) await sleep(900);
 

@@ -57,6 +57,10 @@ function ccIdbLoadAll(){
       let ls=null; try{ ls=localStorage.getItem(c.key); }catch(e){}
       // Снимок отката (ccUndoSnap) живёт, пока рядом есть его метка; в память не читается.
       if(/_undo$/.test(c.key)){ if(!(ls && ls.indexOf('"idb"')>=0)) stale.push(c.key); }
+      // Снимок «Назад во времени» живёт, пока его день есть в списке слота. Раньше стирался при каждой загрузке страницы.
+      else if(/_back_\d{4}-\d\d-\d\d$/.test(c.key)){ const m=c.key.match(/^(.*_back)_(\d{4}-\d\d-\d\d)$/); let l=null;
+        try{ l=JSON.parse(localStorage.getItem(m[1])||'[]'); }catch(e){}
+        if(!(Array.isArray(l) && l.some(x=>x && x.day===m[2]))) stale.push(c.key); }
       else if(ccIdbIsStub(ls)){ CC_IDB_MEM[c.key]=c.value; CC_IDB_ON[c.key]=1; } else stale.push(c.key);
       c.continue(); };
     t.oncomplete=t.onerror=t.onabort=()=>{ stale.forEach(ccIdbDel); res(); };

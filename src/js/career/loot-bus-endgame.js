@@ -310,18 +310,17 @@ function ccSiteOdds(you, foe, eMine, eFoe){
    В комнате на пятьдесят отрядов и двадцать коробок пустых почти не бывает, и
    «соседняя точка» — это та, где сидят меньше всех; там стычка тоже возможна,
    но уже руками движка. */
+const CC_LEAVE_NEAR=4;   // решение, не замер: соседи по сетке
 function ccFreeBoxNear(game, you){
   const busy=new Map();
   (game && game.squads ? game.squads : []).forEach(s=>{ if(s.alive && s.team!==you && s.team.landingZone) busy.set(s.team.landingZone, (busy.get(s.team.landingZone)||0)+1); });
   const z0=you.landingZone; if(!z0) return null;
-  let best=null, bn=Infinity, bd=Infinity;
-  ALL_LANDING_ZONES.forEach(z=>{
-    if(z===z0) return;
-    const n=busy.get(z)||0;
-    const dx=(z.x+z.w/2)-(z0.x+z0.w/2), dy=(z.y+z.h/2)-(z0.y+z0.h/2), d=dx*dx+dy*dy;
-    if(n<bn || (n===bn && d<bd)){ bn=n; bd=d; best=z; }
-  });
-  return best;
+  /* Уход на соседнюю точку, а не через весь остров («выбрал точку, а сели в сундук наверху карты»):
+     из CC_LEAVE_NEAR ближних коробок самая свободная, из равных ближняя. */
+  const c=z=>[z.x+z.w/2, z.y+z.h/2], [x0, y0]=c(z0);
+  const near=ALL_LANDING_ZONES.filter(z=>z!==z0).map(z=>{ const [x, y]=c(z); return {z, d:(x-x0)*(x-x0)+(y-y0)*(y-y0), n:busy.get(z)||0}; })
+    .sort((a,b)=>a.d-b.d).slice(0, CC_LEAVE_NEAR).sort((a,b)=>a.n-b.n || a.d-b.d);
+  return near.length ? near[0].z : null;
 }
 /* ЛУТ НА СВОЕЙ ТОЧКЕ РУКАМИ (его слово 13.11: «сундуки открывать, чтоб игрок выбирал», «делай максимально реалистичней
    к игре»). Сундуки точки стоят сеткой, каждый открывается тапом: выпадает ствол и иногда расходник, как в ccChestRoll.

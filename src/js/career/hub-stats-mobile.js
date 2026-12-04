@@ -582,6 +582,10 @@ function ccPrField(e){
   const keepK=['trios','trioFilled','trioCores','triosSeeded','orphanMate'], keep={};
   keepK.forEach(k=>{ keep[k]=cr[k]===undefined ? undefined : JSON.stringify(cr[k]); });
   const pools0=CC_POOLS, away0=CC_POOLS_AWAY;
+  // Пул чужого дня пишет сейв (посев троек), а ниже всё возвращается как было: писать нечего. Каждая такая запись
+  // гоняла весь сейв (мегабайты, на iPhone ещё и сжатие) по три раза на строку журнала.
+  const away=!!(e && e.day && e.day!==save);
+  if(away) CC_SAVE_HOLD++;
   try{
     if(e && e.day) cr.day=e.day;
     const sh=ccNextShape({type:t, day:cr.day});
@@ -591,12 +595,11 @@ function ccPrField(e){
   }catch(err){ return 0; }
   finally{
     cr.day=save;
-    if(e && e.day && e.day!==save){
-      let moved=false;
+    if(away){
+      CC_SAVE_HOLD--;
       keepK.forEach(k=>{ const now=cr[k]===undefined ? undefined : JSON.stringify(cr[k]);
-        if(now===keep[k]) return; moved=true; if(keep[k]===undefined) delete cr[k]; else cr[k]=JSON.parse(keep[k]); });
+        if(now===keep[k]) return; if(keep[k]===undefined) delete cr[k]; else cr[k]=JSON.parse(keep[k]); });
       CC_POOLS=pools0; CC_POOLS_AWAY=away0;
-      if(moved && typeof careerSave==='function') careerSave();
     }
   }
 }
@@ -610,7 +613,12 @@ function ccPrField(e){
  * пишет showPlace/showOf), даёт k=1 и остаётся как есть. */
 function ccEventPR(e, trueOf){
   if(!(e.of>1) || !(e.place>0)) return null;
+  /* Поле прошлого вечера считается один раз и пишется в саму запись журнала (fof): ccPrField пересобирает пул
+     на тот день, и «Профиль» длинной карьеры на iPad висел на каждом открытии (баг-кнопка 3.12). */
+  if(!(trueOf>0) && e.fof>0) trueOf=e.fof;
+  const logged=!(trueOf>0) && e.season!=null && !!e.day;
   const of=Math.max(e.of, trueOf>0 ? trueOf : ccPrField(e));
+  if(logged) e.fof=of;
   return Math.round(ccPrBase(ccStretchTo(e.place, e.of, of))*ccPrMult(e)*10)/10;
 }
 // How old a result is. A career year is walked as dates inside one calendar

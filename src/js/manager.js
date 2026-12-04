@@ -2788,11 +2788,13 @@ function mgrPlaceNew(h){
   (MGR.teams||[]).forEach(t=>{ if(t.guests) t.guests=t.guests.filter(g=>hKey(g)!==hKey(h)); });   // был гостем — теперь наш (Notion 8.10: t3eny в двух составах)
   const size=Math.max(2, careerSquadSize());
   MGR.bench=(MGR.bench||[]).filter(x=>hKey(x)!==hKey(h));
-  const t=MGR.teams.find(x=>x.cards.length+((x.guests||[]).length)<size);
-  if(t){ t.cards.push(h); return; }
+  // Гость место не держит: свой садится туда, где своих меньше формата, а гость уходит (иначе «гостей не убрать»).
+  const t=MGR.teams.find(x=>x.cards.length<size);
+  if(t){ t.cards.push(h); mgrGuestMakeRoom(t, size); return; }
   if(MGR.teams.length<MGR_MAX_TEAMS4){ MGR.teams.push({id:'t'+(MGR.sid=(MGR.sid||0)+1)+Date.now().toString(36), cards:[h]}); return; }
   MGR.bench.push(h);
 }
+function mgrGuestMakeRoom(t, size){ while(t && mgrTeamSize(t)>size && (t.guests||[]).length) t.guests.pop(); }
 function mgrBenchDissolve(){
   const b=(MGR && MGR.bench)||[]; if(!b.length) return;
   const sorted=b.slice().sort((x,y)=>(ccCardOvr(mgrCard(y))||0)-(ccCardOvr(mgrCard(x))||0));
@@ -2804,7 +2806,8 @@ function mgrMove(h, to){
   MGR.teams.forEach(t=>{ t.cards=t.cards.filter(x=>hKey(x)!==hKey(h)); });
   MGR.bench=(MGR.bench||[]).filter(x=>hKey(x)!==hKey(h));
   MGR.teams=MGR.teams.filter(t=>t.cards.length);
-  if(to>=0 && MGR.teams[to]) MGR.teams[to].cards.push(h);
+  // Перевели своего к гостю: гость уступает место.
+  if(to>=0 && MGR.teams[to]){ MGR.teams[to].cards.push(h); mgrGuestMakeRoom(MGR.teams[to], Math.max(2, careerSquadSize())); }
   else if(MGR.teams.length<MGR_MAX_TEAMS4) MGR.teams.push({id:'t'+(MGR.sid=(MGR.sid||0)+1)+Date.now().toString(36), cards:[h]});   // «новый состав»
   else MGR.bench.push(h);
   mgrSave(); mgrOpenHub();
