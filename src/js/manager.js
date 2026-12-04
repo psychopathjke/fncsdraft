@@ -1445,7 +1445,9 @@ function mgrSheetOpen(h){
   el.innerHTML='<div class="ch-tile mgs-in"><h4>'+esc(h)+'</h4><button class="mgs-x" onclick="mgrSheetClose()">✕</button>'+
     '<div class="mgs-top"><div class="mgs-big">'+futCardHTML(cd, {wide:true, noEvent:true})+'</div><div class="mgs-facts">'+
       row(T9.role, esc(L()[a.roleKey]||'-'))+(mgrAgeNow(h)!=null ? row(T9.ageH, esc(T9.age(mgrAgeNow(h)))) : '')+row(T4.pot, esc(mgrPotText(h)))+
-      row(T2.wage, mgrMoney(mgrWage(h))+' '+esc(T.month))+row(T9.until, esc(T4.contractTo(mgrUntil(h))))+
+      row(T2.wage, mgrMoney(mgrWage(h))+' '+esc(T.month))+row(T9.until, esc(T4.contractTo(mgrUntil(h)))+
+        /* Продлить можно в любой день, а не только в письме перед концом контракта и в итогах сезона. */
+        (mgrRenewCan(h) ? ' <button class="hg-go mgs-renew" onclick="mgrRenewSheet(\''+hq+'\')">'+esc(mgrT23().renewBtn(MGR.year+2, mgrMoney(mgrRenewAsk(h))))+'</button>' : ''))+
       row(T2.morale, (mgrMorale(h)>0 ? '+' : '')+mgrMorale(h))+
       row(T9.trait, MGR_TRAIT_ICON[mgrTrait(h)]+' '+esc(T9.traits[mgrTrait(h)])+' <small>'+esc(T9.traitN[mgrTrait(h)])+'</small>')+
       row(T9.where, esc(inAcad ? T.acad : team>=0 ? T2.teamWord+' '+(team+1) : T2.benchWord))+'</div></div>'+
@@ -6057,7 +6059,7 @@ function mgrT23(){
     preTag:'контракт до конца сезона', preBtn:'Предконтракт', preMsg:'Предконтракт: игрок придёт бесплатно после сезона и просит больше обычного', preDone:h=>h+' подписал предконтракт и придёт после сезона',
     preIn:h=>h+' пришёл по предконтракту', preLost:h=>h+' не пришёл: его нет на сцене в новом сезоне', preWait:'Ждём после сезона',
     preWarn:(h, s)=>'У '+h+' контракт кончается после сезона, с ним говорят другие клубы. Продлить сейчас за '+s+' в месяц?', preOut:(h, c)=>h+' подписал предконтракт с '+c+' и уйдёт после сезона',
-    preGone:(h, c)=>h+' ушёл в '+c+' по предконтракту', renewed:h=>h+' продлил контракт',
+    preGone:(h, c)=>h+' ушёл в '+c+' по предконтракту', renewed:h=>h+' продлил контракт', renewBtn:(y, m)=>'Продлить до '+y+' · '+m+' в месяц',
     repRank:(t, n, of)=>t+': '+n+'-я сила из '+of, repStyles:'Кто ведёт сильнейших', repAggr:'Наверху много агрессивных составов: тихая высадка сбережёт твоих до концовки',
     repPlace:'Наверху играют от места: очки возьмут киллы, а не выживание', repMix:'Наверху стили разные: играй своё'
   } : {
@@ -6080,7 +6082,7 @@ function mgrT23(){
     preTag:'contract ends this season', preBtn:'Pre-contract', preMsg:'Pre-contract: the player joins for free after the season and asks for more than usual', preDone:h=>h+' signed a pre-contract and joins after the season',
     preIn:h=>h+' joined on a pre-contract', preLost:h=>h+' did not join: he is not on the scene in the new season', preWait:'Joins after the season',
     preWarn:(h, s)=>h+' is out of contract after the season and other clubs are talking to him. Extend now for '+s+' a month?', preOut:(h, c)=>h+' signed a pre-contract with '+c+' and leaves after the season',
-    preGone:(h, c)=>h+' left for '+c+' on a pre-contract', renewed:h=>h+' extended his contract',
+    preGone:(h, c)=>h+' left for '+c+' on a pre-contract', renewed:h=>h+' extended his contract', renewBtn:(y, m)=>'Extend to '+y+' · '+m+' a month',
     repRank:(t, n, of)=>t+': power rank '+n+' of '+of, repStyles:'Who runs the strongest', repAggr:'Many aggressive rosters at the top: a quiet drop keeps yours alive for the endgame',
     repPlace:'The top plays for placement: kills will take the points, not survival', repMix:'Styles at the top are mixed: play your own game'
   };
@@ -6377,6 +6379,13 @@ function mgrPreArrive(){
   mgrSave();
 }
 function mgrPreOutOf(h){ const p=(MGR.preOut||{})[hKey(h)]; return p && p.year===MGR.year ? p : null; }
+function mgrRenewCan(h){ return mgrOwned().some(x=>hKey(x)===hKey(h)) && !mgrNoRenew(h) && !mgrOnLoan(h) && mgrUntil(h)<MGR.year+2; }
+function mgrRenewSheet(h){
+  if(!mgrRenewCan(h)) return;
+  const m={h:h}; if(!mgrRenewNow(m, true)) return;
+  (MGR.inbox||[]).forEach(x=>{ if(!x.done && x.kind==='renewnow' && hKey(x.h)===hKey(h)) x.done='yes'; });
+  mgrSave(); mgrSheetOpen(h);
+}
 function mgrNoRenew(h){ return !!(mgrLoanInOf(h) || mgrPreOutOf(h)); }
 function mgrPreWeek(d){
   if(!mgrPreOpen()) return;

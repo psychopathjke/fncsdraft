@@ -6017,6 +6017,19 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
     cursor:pointer;white-space:nowrap;}
   .ch-tile-me .ch-me-edit button:hover{color:var(--ink);border-color:var(--ink-dim);}
   .ch-tile-me .ch-me-edit button:focus-visible{outline:2px solid #00ffd0;outline-offset:2px;}
+  /* Сложность роста и турниров под своей карточкой, меняется в любой день. */
+  .ch-diff{margin:10px 0 12px;display:flex;flex-direction:column;gap:6px;}
+  .ch-diff .ch-hint{font-size:11px;line-height:1.4;color:var(--ink-dim);margin:0 0 12px;}
+  .ch-diff-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .ch-diff-row em{font-style:normal;font-size:11px;color:var(--ink-dim);min-width:72px;}
+  .ch-diff-seg{display:flex;flex-wrap:wrap;gap:4px;}
+  .ch-diff-seg button{background:transparent;color:var(--ink-dim);border:1px solid var(--line);
+    border-radius:999px;padding:3px 9px;font:inherit;font-size:11px;cursor:pointer;white-space:nowrap;}
+  .ch-diff-seg button:hover:not(:disabled){color:var(--ink);border-color:var(--ink-dim);}
+  .ch-diff-seg button.on{color:#06231d;background:#00ffd0;border-color:#00ffd0;font-weight:700;}
+  .ch-diff-seg button:disabled{opacity:.45;cursor:default;}
+  .ch-diff-seg button:focus-visible{outline:2px solid #00ffd0;outline-offset:2px;}
+  .mgs-renew{display:block;margin-top:4px;font-size:11px;padding:4px 10px;}
   .ch-me-id b{color:#fff;font-size:15px;font-weight:900;}
   .ch-me-id span{color:#8094c4;font-size:12px;font-weight:700;}
   .ch-me-bio{font-size:12px;line-height:1.55;color:#c6d5f0;font-weight:700;}
@@ -12084,6 +12097,11 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
               <label data-i18n="ccDiff"></label>
               <div class="cc-chips" id="ccDiffChips"></div>
               <div class="cc-note" data-i18n="ccDiffNote"></div>
+            </div>
+            <div class="cc-field" id="ccTDiffField">
+              <label data-i18n="ccTDiffRow"></label>
+              <div class="cc-chips" id="ccTDiffChips"></div>
+              <div class="cc-note" data-i18n="ccTDiffNote"></div>
             </div>
           </div>
         </div>
@@ -26781,6 +26799,17 @@ Object.assign(I18N.it=I18N.it||{},
 /* Дозаливка «pt» 17.10 (tools/merge-i18n-patch.js): ключи, которых в словаре не было. */
 Object.assign(I18N.pt=I18N.pt||{},
 ({ st_train:'treinar uma vez', stH_train:'Em Hoje, toque num atributo: um dia de treino sobe sua avaliação.' }));
+/* Сложность турниров и смена сложности посреди карьеры (идея игрока 4.12). */
+Object.assign(I18N.ru=I18N.ru||{},
+({ccTDiffRow:"Турниры", ccDiffGrowRow:"Рост", ccTDiff_easy:"Лёгкие", ccTDiff_normal:"Обычные", ccTDiff_hard:"Сложные", ccTDiff_brutal:"Жёсткие", ccTDiffRoom:v=>v===0 ? "соперники как есть" : "сила соперников "+(v>0?"+":"")+v, ccTDiffNote:"Насколько сильны соперники в лобби: как трудно выиграть турнир. На рост не влияет. Обе сложности можно поменять позже в «Профиле».", ccDiffLiveNote:"Можно менять в любой день. Рост действует с сегодняшнего дня, турниры со следующего лобби.", ccTDiffLocked:"В гонке и в команде онлайн соперники у всех общие, сложность турниров не меняется.", ccDiffNote:"Сложность роста меняет только скорость роста рейтинга. Как трудно выигрывать, задаёт сложность турниров."}));
+Object.assign(I18N.en=I18N.en||{},
+({ccTDiffRow:"Tournaments", ccDiffGrowRow:"Growth", ccTDiff_easy:"Easy", ccTDiff_normal:"Normal", ccTDiff_hard:"Hard", ccTDiff_brutal:"Brutal", ccTDiffRoom:v=>v===0 ? "opponents as they are" : "opponent power "+(v>0?"+":"")+v, ccTDiffNote:"How strong the other teams in your lobby are: how hard it is to win a tournament. Does not affect growth. You can change both later in Profile.", ccDiffLiveNote:"Change it any day. Growth applies from today, tournaments from the next lobby.", ccTDiffLocked:"In a race or an online team everyone shares the same opponents, so tournament difficulty is fixed.", ccDiffNote:"Growth difficulty only changes how fast your rating grows. How hard it is to win is set by tournament difficulty."}));
+Object.assign(I18N.fr=I18N.fr||{},
+({ccTDiffRow:"Tournois", ccDiffGrowRow:"Progression", ccTDiff_easy:"Faciles", ccTDiff_normal:"Normaux", ccTDiff_hard:"Difficiles", ccTDiff_brutal:"Brutaux", ccTDiffRoom:v=>v===0 ? "adversaires tels quels" : "force adverse "+(v>0?"+":"")+v, ccTDiffNote:"La force des autres équipes du lobby : à quel point gagner un tournoi est dur. N’affecte pas la progression. Modifiable plus tard dans Profil.", ccDiffLiveNote:"Modifiable chaque jour. La progression change dès aujourd’hui, les tournois au prochain lobby.", ccTDiffLocked:"En course ou en équipe en ligne, les adversaires sont communs : la difficulté des tournois est fixe."}));
+Object.assign(I18N.it=I18N.it||{},
+({ccTDiffRow:"Tornei", ccDiffGrowRow:"Crescita", ccTDiff_easy:"Facili", ccTDiff_normal:"Normali", ccTDiff_hard:"Difficili", ccTDiff_brutal:"Brutali", ccTDiffRoom:v=>v===0 ? "avversari come sono" : "forza avversari "+(v>0?"+":"")+v, ccTDiffNote:"Quanto sono forti le altre squadre della lobby: quanto è difficile vincere un torneo. Non cambia la crescita. Puoi cambiarle dopo in Profilo.", ccDiffLiveNote:"Si può cambiare ogni giorno. La crescita vale da oggi, i tornei dalla prossima lobby.", ccTDiffLocked:"In gara o in squadra online gli avversari sono condivisi: la difficoltà dei tornei è fissa."}));
+Object.assign(I18N.pt=I18N.pt||{},
+({ccTDiffRow:"Torneios", ccDiffGrowRow:"Crescimento", ccTDiff_easy:"Fáceis", ccTDiff_normal:"Normais", ccTDiff_hard:"Difíceis", ccTDiff_brutal:"Brutais", ccTDiffRoom:v=>v===0 ? "adversários como estão" : "força dos adversários "+(v>0?"+":"")+v, ccTDiffNote:"Quão fortes são os outros times do lobby: quão difícil é vencer um torneio. Não afeta o crescimento. Dá para mudar depois em Perfil.", ccDiffLiveNote:"Pode mudar a qualquer dia. O crescimento vale a partir de hoje, os torneios a partir do próximo lobby.", ccTDiffLocked:"Em corrida ou time online os adversários são os mesmos para todos: a dificuldade dos torneios fica fixa."}));
 let CC_I18N_V={de:'42cf3c12', es:'c99a476b'};   // ==== CC_I18N_V (tools/build-i18n.js) ====
 /*@@PART js/lang-and-cards.js@@*/
 // Версия fn-shop.js (магазин Fortnite по дням, tools/build-fn-shop.js) — для ?v= ленивой загрузки.
@@ -124017,6 +124046,7 @@ function ccPickYearSeason(y, tag){
 function ccRenderSeasonChips(){ if(!ccStartSeasonAllowed() || ccStartSeasons().length<2) CC.startTag=null; }
 function ccPickDiv(d){ CC.div=d; ccRenderChips(); ccSync(); }
 function ccPickDiff(id){ CC.diff=id; ccRenderChips(); ccSync(); }
+function ccPickTDiff(id){ CC.tdiff=id; ccRenderChips(); ccSync(); }
 // Год карьеры: 2026 (дуо, потом трио) или 2025 (трио, три Мейджора, Лион). См. ccCalYear.
 // Год, выбранный чипом: 2024, 2025 или 2026 (сейв без чипа — 2026).
 function ccPickedYear(){ return (CC && ccPastYear(CC.year)) ? CC.year : 2026; }
@@ -124116,6 +124146,8 @@ function ccRenderChips(){
   if(ef) ef.style.display=(CC.mode==='rookie' && !CC.spaFree) ? '' : 'none';
   if(ech) ech.innerHTML=[[false, L().ccEdgeOn], [true, L().ccEdgeOff]].map(([v, t])=>
     `<button class="cc-chip${!!CC.noEdge===v?' on':''}" onclick="ccPickEdge(${v})">${t}</button>`).join('');
+  const tchips=document.getElementById('ccTDiffChips');
+  if(tchips) tchips.innerHTML=CC_TDIFFS.map(d=>`<button class="cc-chip${(CC.tdiff||'normal')===d.id?' on':''}" title="${esc(L().ccTDiffRoom(d.room))}" onclick="ccPickTDiff('${d.id}')">${esc(L()['ccTDiff_'+d.id]||d.id)}<small>${d.room>0?'+':''}${d.room||'±0'}</small></button>`).join('');
   const dchips=document.getElementById('ccDiffChips');
   if(dchips) dchips.innerHTML=CC_DIFFS.map(d=>{
     const on=(CC.diff||'easy')===d.id;
@@ -124829,7 +124861,7 @@ function ccStart(){
     // A career starts in the duo year; the trio one is season two. See
     // careerSquadSize for why the shape is written down rather than derived.
     career:{season:1, size:(ccYearRosterSize(CC.year)), year:ccPickedYear(), year0:ccPickedYear(),
-            diff:(CC.diff||'easy'), day:null,
+            diff:(CC.diff||'easy'), tdiff:(CC.tdiff||'normal'), day:null,
             // Сезон старта внутри года (ccPickedStart): первый день — с него, см. careerStartDay.
             startFrom:(ccPickedStart()||{}).from || undefined,
             // Год без лестницы заводится на её верху: соперники, имена и
@@ -131956,6 +131988,7 @@ function careerMeHTML0(){
       <h4>${esc(CAREER.player.nick||'')}</h4>
       <div class="ch-cardwrap">${card?futCardHTML(card,{wide:true, noEvent:true, peek:true}):''}</div>
       ${ccMeEditHTML()}
+      ${ccDiffEditHTML()}
       ${(CAREER.career.sp||0) ? `<div class="ch-sp">
         <!-- Очки в карьере больше не начисляются (правка: раздача
              один раз на экране создания). Плитка живёт только ради сейвов, в
@@ -132042,6 +132075,7 @@ function careerMeHTML0(){
       <div class="ch-squad-h"><h3>${esc(T.sqTitle(fmtName))}</h3>${sl.chem}</div>
       <div class="csq-top"><div class="csq-cards">${sl.cells}</div>${ccSynDiagramHTML()}</div>
       <div class="csq-edit">${ccMeEditHTML()}</div>
+      ${ccDiffEditHTML()}
       ${ccRostersTileHTML()}
       <details class="ch-squad-how"${(CAREER.career.log||[]).length<3 ? ' open' : ''}><summary>${esc(T.sqHow)}</summary>${how}</details>
     </div>
@@ -132487,6 +132521,28 @@ function careerProfileTileHTML(lobby){
   return ros ? '<div class="ch-tile ch-tile-ros"><h4>'+esc(L().lfRosters)+'</h4>'+ros+'</div>' : '';
 }
 // Смена ника и фото — под своей карточкой во вкладке «Профиль».
+/* Обе сложности меняются посреди карьеры (идея игрока 4.12). Рост действует с этого дня вперёд,
+   уже набранный рейтинг не пересчитывается. Турниры - со следующего собранного лобби. */
+function ccDiffEditHTML(){
+  const cr=CAREER && CAREER.career; if(!cr) return '';
+  const T=L(), nm=id=>T['ccDiff'+id.charAt(0).toUpperCase()+id.slice(1)]||id;
+  const grow=CC_DIFFS.map(d=>`<button type="button" class="${(cr.diff||'easy')===d.id?'on':''}" title="${esc(T.ccDiffSpeed(d.age.toFixed(2)))}" onclick="careerSetDiff('${d.id}')">${esc(nm(d.id))}</button>`).join('');
+  const lock=ccTDiffLocked(), now=careerTDiff().id;
+  const tour=CC_TDIFFS.map(d=>`<button type="button" class="${now===d.id?'on':''}"${lock?' disabled':''} title="${esc(T.ccTDiffRoom(d.room))}" onclick="careerSetTDiff('${d.id}')">${esc(T['ccTDiff_'+d.id]||d.id)}</button>`).join('');
+  return `<div class="ch-diff">
+      <div class="ch-diff-row"><em>${esc(T.ccDiffGrowRow)}</em><div class="ch-diff-seg">${grow}</div></div>
+      <div class="ch-diff-row"><em>${esc(T.ccTDiffRow)}</em><div class="ch-diff-seg">${tour}</div></div>
+      <div class="ch-hint">${esc(lock ? T.ccTDiffLocked : T.ccDiffLiveNote)}</div>
+    </div>`;
+}
+function careerSetDiff(id){
+  const cr=CAREER && CAREER.career; if(!cr) return;
+  cr.diff=ccDiffOf(id).id; careerSave(); try{ careerRenderHub(); }catch(e){}
+}
+function careerSetTDiff(id){
+  const cr=CAREER && CAREER.career; if(!cr || ccTDiffLocked()) return;
+  cr.tdiff=ccTDiffOf(id).id; careerSave(); try{ careerRenderHub(); }catch(e){}
+}
 function ccMeEditHTML(){
   const pl=CAREER.player;
   return `<div class="ch-me-edit ch-me-edit-card">
@@ -141384,7 +141440,7 @@ function ccBotEdge(t, cards, hist){
   if(org && !ccMpOn() && !ccRaceOn()){ const usd=ccOrgEarn(org);
            an=usd==null ? 1 : Math.round(1+2*Math.max(0, Math.min(1, (ccOrgEarnLevel(usd)-60)/35))); }
   // Мифическая: поле сильнее (CC_DIFFS.room). В гонке и командной - сложность мира общая (ccWorldDiff), там лёгкая.
-  const room=(ccWorldDiff().room||0);
+  const room=(ccWorldDiff().room||0)+ccTDiffRoom();
   t.botEdge={form, chem, an, room};
   t.pow=Math.round(t.pow+form+chem+an+room);
 }
@@ -144312,6 +144368,14 @@ const CAREER_GROWTH_MAX=0.55;
 const CC_DIFFS=[{id:'easy', age:1.00}, {id:'pro', age:0.50},
                 {id:'elite', age:0.25}, {id:'legend', age:0.10}, {id:'mythic', age:0.05}];
 function ccDiffOf(id){ return CC_DIFFS.find(d=>d.id===id) || CC_DIFFS[0]; }
+/* Сложность турниров: отдельно от роста, решает, как трудно выиграть. Прибавка к силе каждой команды ботов
+   (ccBotEdge). «Обычная» = 0, то есть поле как было, и старые сейвы без cr.tdiff играют на ней.
+   В гонке и онлайн-команде не действует: поле у всех клиентов должно быть одно. Меняется в любой день в «Профиле». */
+const CC_TDIFFS=[{id:'easy', room:-3}, {id:'normal', room:0}, {id:'hard', room:2}, {id:'brutal', room:4}];
+function ccTDiffOf(id){ return CC_TDIFFS.find(d=>d.id===id) || CC_TDIFFS[1]; }
+function careerTDiff(){ return ccTDiffOf(CAREER && CAREER.career && CAREER.career.tdiff); }
+function ccTDiffLocked(){ return (typeof ccMpOn==='function' && ccMpOn()) || (typeof ccRaceOn==='function' && ccRaceOn()); }
+function ccTDiffRoom(){ return ccTDiffLocked() ? 0 : careerTDiff().room; }
 function careerDiff(){
   return ccDiffOf(CAREER && CAREER.career && CAREER.career.diff);
 }
@@ -182607,7 +182671,9 @@ function mgrSheetOpen(h){
   el.innerHTML='<div class="ch-tile mgs-in"><h4>'+esc(h)+'</h4><button class="mgs-x" onclick="mgrSheetClose()">✕</button>'+
     '<div class="mgs-top"><div class="mgs-big">'+futCardHTML(cd, {wide:true, noEvent:true})+'</div><div class="mgs-facts">'+
       row(T9.role, esc(L()[a.roleKey]||'-'))+(mgrAgeNow(h)!=null ? row(T9.ageH, esc(T9.age(mgrAgeNow(h)))) : '')+row(T4.pot, esc(mgrPotText(h)))+
-      row(T2.wage, mgrMoney(mgrWage(h))+' '+esc(T.month))+row(T9.until, esc(T4.contractTo(mgrUntil(h))))+
+      row(T2.wage, mgrMoney(mgrWage(h))+' '+esc(T.month))+row(T9.until, esc(T4.contractTo(mgrUntil(h)))+
+        /* Продлить можно в любой день, а не только в письме перед концом контракта и в итогах сезона. */
+        (mgrRenewCan(h) ? ' <button class="hg-go mgs-renew" onclick="mgrRenewSheet(\''+hq+'\')">'+esc(mgrT23().renewBtn(MGR.year+2, mgrMoney(mgrRenewAsk(h))))+'</button>' : ''))+
       row(T2.morale, (mgrMorale(h)>0 ? '+' : '')+mgrMorale(h))+
       row(T9.trait, MGR_TRAIT_ICON[mgrTrait(h)]+' '+esc(T9.traits[mgrTrait(h)])+' <small>'+esc(T9.traitN[mgrTrait(h)])+'</small>')+
       row(T9.where, esc(inAcad ? T.acad : team>=0 ? T2.teamWord+' '+(team+1) : T2.benchWord))+'</div></div>'+
@@ -187219,7 +187285,7 @@ function mgrT23(){
     preTag:'контракт до конца сезона', preBtn:'Предконтракт', preMsg:'Предконтракт: игрок придёт бесплатно после сезона и просит больше обычного', preDone:h=>h+' подписал предконтракт и придёт после сезона',
     preIn:h=>h+' пришёл по предконтракту', preLost:h=>h+' не пришёл: его нет на сцене в новом сезоне', preWait:'Ждём после сезона',
     preWarn:(h, s)=>'У '+h+' контракт кончается после сезона, с ним говорят другие клубы. Продлить сейчас за '+s+' в месяц?', preOut:(h, c)=>h+' подписал предконтракт с '+c+' и уйдёт после сезона',
-    preGone:(h, c)=>h+' ушёл в '+c+' по предконтракту', renewed:h=>h+' продлил контракт',
+    preGone:(h, c)=>h+' ушёл в '+c+' по предконтракту', renewed:h=>h+' продлил контракт', renewBtn:(y, m)=>'Продлить до '+y+' · '+m+' в месяц',
     repRank:(t, n, of)=>t+': '+n+'-я сила из '+of, repStyles:'Кто ведёт сильнейших', repAggr:'Наверху много агрессивных составов: тихая высадка сбережёт твоих до концовки',
     repPlace:'Наверху играют от места: очки возьмут киллы, а не выживание', repMix:'Наверху стили разные: играй своё'
   } : {
@@ -187242,7 +187308,7 @@ function mgrT23(){
     preTag:'contract ends this season', preBtn:'Pre-contract', preMsg:'Pre-contract: the player joins for free after the season and asks for more than usual', preDone:h=>h+' signed a pre-contract and joins after the season',
     preIn:h=>h+' joined on a pre-contract', preLost:h=>h+' did not join: he is not on the scene in the new season', preWait:'Joins after the season',
     preWarn:(h, s)=>h+' is out of contract after the season and other clubs are talking to him. Extend now for '+s+' a month?', preOut:(h, c)=>h+' signed a pre-contract with '+c+' and leaves after the season',
-    preGone:(h, c)=>h+' left for '+c+' on a pre-contract', renewed:h=>h+' extended his contract',
+    preGone:(h, c)=>h+' left for '+c+' on a pre-contract', renewed:h=>h+' extended his contract', renewBtn:(y, m)=>'Extend to '+y+' · '+m+' a month',
     repRank:(t, n, of)=>t+': power rank '+n+' of '+of, repStyles:'Who runs the strongest', repAggr:'Many aggressive rosters at the top: a quiet drop keeps yours alive for the endgame',
     repPlace:'The top plays for placement: kills will take the points, not survival', repMix:'Styles at the top are mixed: play your own game'
   };
@@ -187539,6 +187605,13 @@ function mgrPreArrive(){
   mgrSave();
 }
 function mgrPreOutOf(h){ const p=(MGR.preOut||{})[hKey(h)]; return p && p.year===MGR.year ? p : null; }
+function mgrRenewCan(h){ return mgrOwned().some(x=>hKey(x)===hKey(h)) && !mgrNoRenew(h) && !mgrOnLoan(h) && mgrUntil(h)<MGR.year+2; }
+function mgrRenewSheet(h){
+  if(!mgrRenewCan(h)) return;
+  const m={h:h}; if(!mgrRenewNow(m, true)) return;
+  (MGR.inbox||[]).forEach(x=>{ if(!x.done && x.kind==='renewnow' && hKey(x.h)===hKey(h)) x.done='yes'; });
+  mgrSave(); mgrSheetOpen(h);
+}
 function mgrNoRenew(h){ return !!(mgrLoanInOf(h) || mgrPreOutOf(h)); }
 function mgrPreWeek(d){
   if(!mgrPreOpen()) return;

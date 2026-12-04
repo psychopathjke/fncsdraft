@@ -773,7 +773,7 @@ function ccBotEdge(t, cards, hist){
   if(org && !ccMpOn() && !ccRaceOn()){ const usd=ccOrgEarn(org);
            an=usd==null ? 1 : Math.round(1+2*Math.max(0, Math.min(1, (ccOrgEarnLevel(usd)-60)/35))); }
   // Мифическая: поле сильнее (CC_DIFFS.room). В гонке и командной - сложность мира общая (ccWorldDiff), там лёгкая.
-  const room=(ccWorldDiff().room||0);
+  const room=(ccWorldDiff().room||0)+ccTDiffRoom();
   t.botEdge={form, chem, an, room};
   t.pow=Math.round(t.pow+form+chem+an+room);
 }
@@ -3701,6 +3701,14 @@ const CAREER_GROWTH_MAX=0.55;
 const CC_DIFFS=[{id:'easy', age:1.00}, {id:'pro', age:0.50},
                 {id:'elite', age:0.25}, {id:'legend', age:0.10}, {id:'mythic', age:0.05}];
 function ccDiffOf(id){ return CC_DIFFS.find(d=>d.id===id) || CC_DIFFS[0]; }
+/* Сложность турниров: отдельно от роста, решает, как трудно выиграть. Прибавка к силе каждой команды ботов
+   (ccBotEdge). «Обычная» = 0, то есть поле как было, и старые сейвы без cr.tdiff играют на ней.
+   В гонке и онлайн-команде не действует: поле у всех клиентов должно быть одно. Меняется в любой день в «Профиле». */
+const CC_TDIFFS=[{id:'easy', room:-3}, {id:'normal', room:0}, {id:'hard', room:2}, {id:'brutal', room:4}];
+function ccTDiffOf(id){ return CC_TDIFFS.find(d=>d.id===id) || CC_TDIFFS[1]; }
+function careerTDiff(){ return ccTDiffOf(CAREER && CAREER.career && CAREER.career.tdiff); }
+function ccTDiffLocked(){ return (typeof ccMpOn==='function' && ccMpOn()) || (typeof ccRaceOn==='function' && ccRaceOn()); }
+function ccTDiffRoom(){ return ccTDiffLocked() ? 0 : careerTDiff().room; }
 function careerDiff(){
   return ccDiffOf(CAREER && CAREER.career && CAREER.career.diff);
 }

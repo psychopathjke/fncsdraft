@@ -5496,6 +5496,19 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
     cursor:pointer;white-space:nowrap;}
   .ch-tile-me .ch-me-edit button:hover{color:var(--ink);border-color:var(--ink-dim);}
   .ch-tile-me .ch-me-edit button:focus-visible{outline:2px solid #00ffd0;outline-offset:2px;}
+  /* Сложность роста и турниров под своей карточкой, меняется в любой день. */
+  .ch-diff{margin:10px 0 12px;display:flex;flex-direction:column;gap:6px;}
+  .ch-diff .ch-hint{font-size:11px;line-height:1.4;color:var(--ink-dim);margin:0 0 12px;}
+  .ch-diff-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .ch-diff-row em{font-style:normal;font-size:11px;color:var(--ink-dim);min-width:72px;}
+  .ch-diff-seg{display:flex;flex-wrap:wrap;gap:4px;}
+  .ch-diff-seg button{background:transparent;color:var(--ink-dim);border:1px solid var(--line);
+    border-radius:999px;padding:3px 9px;font:inherit;font-size:11px;cursor:pointer;white-space:nowrap;}
+  .ch-diff-seg button:hover:not(:disabled){color:var(--ink);border-color:var(--ink-dim);}
+  .ch-diff-seg button.on{color:#06231d;background:#00ffd0;border-color:#00ffd0;font-weight:700;}
+  .ch-diff-seg button:disabled{opacity:.45;cursor:default;}
+  .ch-diff-seg button:focus-visible{outline:2px solid #00ffd0;outline-offset:2px;}
+  .mgs-renew{display:block;margin-top:4px;font-size:11px;padding:4px 10px;}
   .ch-me-id b{color:#fff;font-size:15px;font-weight:900;}
   .ch-me-id span{color:#8094c4;font-size:12px;font-weight:700;}
   .ch-me-bio{font-size:12px;line-height:1.55;color:#c6d5f0;font-weight:700;}

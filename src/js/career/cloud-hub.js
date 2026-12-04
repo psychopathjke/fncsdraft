@@ -3127,6 +3127,7 @@ function careerMeHTML0(){
       <h4>${esc(CAREER.player.nick||'')}</h4>
       <div class="ch-cardwrap">${card?futCardHTML(card,{wide:true, noEvent:true, peek:true}):''}</div>
       ${ccMeEditHTML()}
+      ${ccDiffEditHTML()}
       ${(CAREER.career.sp||0) ? `<div class="ch-sp">
         <!-- Очки в карьере больше не начисляются (правка: раздача
              один раз на экране создания). Плитка живёт только ради сейвов, в
@@ -3213,6 +3214,7 @@ function careerMeHTML0(){
       <div class="ch-squad-h"><h3>${esc(T.sqTitle(fmtName))}</h3>${sl.chem}</div>
       <div class="csq-top"><div class="csq-cards">${sl.cells}</div>${ccSynDiagramHTML()}</div>
       <div class="csq-edit">${ccMeEditHTML()}</div>
+      ${ccDiffEditHTML()}
       ${ccRostersTileHTML()}
       <details class="ch-squad-how"${(CAREER.career.log||[]).length<3 ? ' open' : ''}><summary>${esc(T.sqHow)}</summary>${how}</details>
     </div>
@@ -3658,6 +3660,28 @@ function careerProfileTileHTML(lobby){
   return ros ? '<div class="ch-tile ch-tile-ros"><h4>'+esc(L().lfRosters)+'</h4>'+ros+'</div>' : '';
 }
 // Смена ника и фото — под своей карточкой во вкладке «Профиль».
+/* Обе сложности меняются посреди карьеры (идея игрока 4.12). Рост действует с этого дня вперёд,
+   уже набранный рейтинг не пересчитывается. Турниры - со следующего собранного лобби. */
+function ccDiffEditHTML(){
+  const cr=CAREER && CAREER.career; if(!cr) return '';
+  const T=L(), nm=id=>T['ccDiff'+id.charAt(0).toUpperCase()+id.slice(1)]||id;
+  const grow=CC_DIFFS.map(d=>`<button type="button" class="${(cr.diff||'easy')===d.id?'on':''}" title="${esc(T.ccDiffSpeed(d.age.toFixed(2)))}" onclick="careerSetDiff('${d.id}')">${esc(nm(d.id))}</button>`).join('');
+  const lock=ccTDiffLocked(), now=careerTDiff().id;
+  const tour=CC_TDIFFS.map(d=>`<button type="button" class="${now===d.id?'on':''}"${lock?' disabled':''} title="${esc(T.ccTDiffRoom(d.room))}" onclick="careerSetTDiff('${d.id}')">${esc(T['ccTDiff_'+d.id]||d.id)}</button>`).join('');
+  return `<div class="ch-diff">
+      <div class="ch-diff-row"><em>${esc(T.ccDiffGrowRow)}</em><div class="ch-diff-seg">${grow}</div></div>
+      <div class="ch-diff-row"><em>${esc(T.ccTDiffRow)}</em><div class="ch-diff-seg">${tour}</div></div>
+      <div class="ch-hint">${esc(lock ? T.ccTDiffLocked : T.ccDiffLiveNote)}</div>
+    </div>`;
+}
+function careerSetDiff(id){
+  const cr=CAREER && CAREER.career; if(!cr) return;
+  cr.diff=ccDiffOf(id).id; careerSave(); try{ careerRenderHub(); }catch(e){}
+}
+function careerSetTDiff(id){
+  const cr=CAREER && CAREER.career; if(!cr || ccTDiffLocked()) return;
+  cr.tdiff=ccTDiffOf(id).id; careerSave(); try{ careerRenderHub(); }catch(e){}
+}
 function ccMeEditHTML(){
   const pl=CAREER.player;
   return `<div class="ch-me-edit ch-me-edit-card">

@@ -3131,6 +3131,7 @@ function ccPickYearSeason(y, tag){
 function ccRenderSeasonChips(){ if(!ccStartSeasonAllowed() || ccStartSeasons().length<2) CC.startTag=null; }
 function ccPickDiv(d){ CC.div=d; ccRenderChips(); ccSync(); }
 function ccPickDiff(id){ CC.diff=id; ccRenderChips(); ccSync(); }
+function ccPickTDiff(id){ CC.tdiff=id; ccRenderChips(); ccSync(); }
 // Год карьеры: 2026 (дуо, потом трио) или 2025 (трио, три Мейджора, Лион). См. ccCalYear.
 // Год, выбранный чипом: 2024, 2025 или 2026 (сейв без чипа — 2026).
 function ccPickedYear(){ return (CC && ccPastYear(CC.year)) ? CC.year : 2026; }
@@ -3230,6 +3231,8 @@ function ccRenderChips(){
   if(ef) ef.style.display=(CC.mode==='rookie' && !CC.spaFree) ? '' : 'none';
   if(ech) ech.innerHTML=[[false, L().ccEdgeOn], [true, L().ccEdgeOff]].map(([v, t])=>
     `<button class="cc-chip${!!CC.noEdge===v?' on':''}" onclick="ccPickEdge(${v})">${t}</button>`).join('');
+  const tchips=document.getElementById('ccTDiffChips');
+  if(tchips) tchips.innerHTML=CC_TDIFFS.map(d=>`<button class="cc-chip${(CC.tdiff||'normal')===d.id?' on':''}" title="${esc(L().ccTDiffRoom(d.room))}" onclick="ccPickTDiff('${d.id}')">${esc(L()['ccTDiff_'+d.id]||d.id)}<small>${d.room>0?'+':''}${d.room||'±0'}</small></button>`).join('');
   const dchips=document.getElementById('ccDiffChips');
   if(dchips) dchips.innerHTML=CC_DIFFS.map(d=>{
     const on=(CC.diff||'easy')===d.id;
@@ -3943,7 +3946,7 @@ function ccStart(){
     // A career starts in the duo year; the trio one is season two. See
     // careerSquadSize for why the shape is written down rather than derived.
     career:{season:1, size:(ccYearRosterSize(CC.year)), year:ccPickedYear(), year0:ccPickedYear(),
-            diff:(CC.diff||'easy'), day:null,
+            diff:(CC.diff||'easy'), tdiff:(CC.tdiff||'normal'), day:null,
             // Сезон старта внутри года (ccPickedStart): первый день — с него, см. careerStartDay.
             startFrom:(ccPickedStart()||{}).from || undefined,
             // Год без лестницы заводится на её верху: соперники, имена и
