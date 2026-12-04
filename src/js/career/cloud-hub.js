@@ -3207,8 +3207,7 @@ function careerMeHTML0(){
   // Слева состав, справа своя точка на картах (его «может состав слева, а справа локация»); сравнение с тиммейтом - под ними.
   return `<div class="csq-split"><div class="ch-squad-hero">
       <div class="ch-squad-h"><h3>${esc(T.sqTitle(fmtName))}</h3>${sl.chem}</div>
-      <div class="csq-cards">${sl.cells}</div>
-      ${ccSynDiagramHTML()}
+      <div class="csq-top"><div class="csq-cards">${sl.cells}</div>${ccSynDiagramHTML()}</div>
       <div class="csq-edit">${ccMeEditHTML()}</div>
       ${ccRostersTileHTML()}
       <details class="ch-squad-how"${(CAREER.career.log||[]).length<3 ? ' open' : ''}><summary>${esc(T.sqHow)}</summary>${how}</details>
@@ -3254,7 +3253,13 @@ function ccRostersTileHTML(){
       : (full || s===now || !plays) ? ''
       : from ? ` <small class="cc-rost-from">${esc(L().roSpotFrom(ccDayLabel(from)))}</small>`
       : ` <button class="cc-rost-ask" onclick="ccDuoFindOpen(null, ${s})">${esc(L().lfRosterAsk)}</button>`;
-    return `<div class="ch-row"><em>${names[s]}${s===now?' · '+L().lfRosterNow:''} · ${who.length+1}/${s}</em><b>${esc([me].concat(who).join(', '))}${btn}</b></div>`;
+    // Составы других форматов карточками ниже (4.12): я и кто записан, пустые места пунктиром.
+    const minis=s===now ? '' : (()=>{ let mine=null; try{ mine=careerCard(); }catch(e){}
+      const cs=[mine].concat(src.filter(Boolean).map(r=>ccMateCardOf(r)).filter(Boolean).slice(0, s-1));
+      const out=cs.map(c=>{ try{ return synMiniCardHTML(c, 0, 0); }catch(e){ return ''; } });
+      while(out.length<s) out.push('<div class="syn-mini empty">+</div>');
+      return '<div class="csq-ro-cards">'+out.join('')+'</div>'; })();
+    return `<div class="ch-row"><em>${names[s]}${s===now?' · '+L().lfRosterNow:''} · ${who.length+1}/${s}</em><b>${esc([me].concat(who).join(', '))}${btn}</b></div>${minis}`;
   });
   return `<div class="ch-tile"><h4>${L().lfRosters}</h4><div class="ch-hint">${L().lfRostersHint}</div>${rows.join('')}</div>`;
 }

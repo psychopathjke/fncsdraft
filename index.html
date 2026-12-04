@@ -1663,8 +1663,16 @@
   .synergy-svg-wrap{position:relative;}
   .synergy-svg-wrap > svg{display:block;}
   .csq-syn{max-width:300px;margin:12px 0 4px;}
-  .csq-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:12px;margin-top:8px;align-items:start;}
-  @media (max-width:560px){ .csq-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;} }
+  /* Синергия справа от карточек, где было пусто (Notion 4.12); на узком экране под ними. */
+  .csq-top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;}
+  .csq-top > .csq-cards{flex:0 1 auto;min-width:0;}
+  .csq-top > .csq-syn{flex:1 1 260px;max-width:320px;margin-top:8px;}
+  .csq-ro-cards{display:flex;gap:8px;flex-wrap:wrap;padding:2px 0 10px;}
+  .csq-ro-cards .syn-mini{position:static;transform:none;}
+  .csq-ro-cards .syn-mini.empty{width:68px;min-height:84px;display:flex;align-items:center;justify-content:center;border:2px dashed rgba(255,255,255,.22);font-size:24px;font-weight:900;color:var(--ink-dim);background:transparent;}
+  .csq-cards{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;align-items:flex-start;}
+  .csq-cards > .csq-cell{width:188px;}
+  @media (max-width:560px){ .csq-top > .csq-cards{flex:1 1 100%;} .csq-cards{gap:8px;} .csq-cards > .csq-cell{width:calc(50% - 4px);} }
   .csq-cell{display:flex;flex-direction:column;gap:6px;min-width:0;}
   .csq-cell .fut-card{width:100%;min-width:0;box-sizing:border-box;}
   .syn-why{margin:6px 0 0;padding:0;list-style:none;font-size:11.5px;line-height:1.45;color:var(--ink-dim);}
@@ -132006,8 +132014,7 @@ function careerMeHTML0(){
   // Слева состав, справа своя точка на картах (его «может состав слева, а справа локация»); сравнение с тиммейтом - под ними.
   return `<div class="csq-split"><div class="ch-squad-hero">
       <div class="ch-squad-h"><h3>${esc(T.sqTitle(fmtName))}</h3>${sl.chem}</div>
-      <div class="csq-cards">${sl.cells}</div>
-      ${ccSynDiagramHTML()}
+      <div class="csq-top"><div class="csq-cards">${sl.cells}</div>${ccSynDiagramHTML()}</div>
       <div class="csq-edit">${ccMeEditHTML()}</div>
       ${ccRostersTileHTML()}
       <details class="ch-squad-how"${(CAREER.career.log||[]).length<3 ? ' open' : ''}><summary>${esc(T.sqHow)}</summary>${how}</details>
@@ -132053,7 +132060,13 @@ function ccRostersTileHTML(){
       : (full || s===now || !plays) ? ''
       : from ? ` <small class="cc-rost-from">${esc(L().roSpotFrom(ccDayLabel(from)))}</small>`
       : ` <button class="cc-rost-ask" onclick="ccDuoFindOpen(null, ${s})">${esc(L().lfRosterAsk)}</button>`;
-    return `<div class="ch-row"><em>${names[s]}${s===now?' · '+L().lfRosterNow:''} · ${who.length+1}/${s}</em><b>${esc([me].concat(who).join(', '))}${btn}</b></div>`;
+    // Составы других форматов карточками ниже (4.12): я и кто записан, пустые места пунктиром.
+    const minis=s===now ? '' : (()=>{ let mine=null; try{ mine=careerCard(); }catch(e){}
+      const cs=[mine].concat(src.filter(Boolean).map(r=>ccMateCardOf(r)).filter(Boolean).slice(0, s-1));
+      const out=cs.map(c=>{ try{ return synMiniCardHTML(c, 0, 0); }catch(e){ return ''; } });
+      while(out.length<s) out.push('<div class="syn-mini empty">+</div>');
+      return '<div class="csq-ro-cards">'+out.join('')+'</div>'; })();
+    return `<div class="ch-row"><em>${names[s]}${s===now?' · '+L().lfRosterNow:''} · ${who.length+1}/${s}</em><b>${esc([me].concat(who).join(', '))}${btn}</b></div>${minis}`;
   });
   return `<div class="ch-tile"><h4>${L().lfRosters}</h4><div class="ch-hint">${L().lfRostersHint}</div>${rows.join('')}</div>`;
 }
