@@ -8847,9 +8847,8 @@ span.cc-devslot-img{background:rgba(255,255,255,.06)}
   #screen-career-hub .ch-day.ch-today em{display:inline-block;background:#d7ff3a;color:#0b1a3a;border-radius:999px;
     padding:2px 8px;opacity:1;font-weight:900;}
   #screen-career-hub .ch-empty{padding:14px 10px;text-align:center;opacity:.85;}
-  /* Карточки игроков: лучи локера вместо мягкого блика. */
-  .fut-card::after{top:0;left:0;width:100%;height:100%;border-radius:0;filter:none;opacity:.28;
-    background:repeating-conic-gradient(from 200deg at 50% -10%,rgba(255,255,255,.22) 0 5deg,transparent 5deg 15deg);}
+  /* Карточки игроков: без лучей и блика, ровный цвет редкости (его слово 4.12). */
+  .fut-card::after{content:none;}
   /* Появление экрана, коротко; с reduced motion — без него. */
   @keyframes fnIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
   .screen.active{animation:fnIn .22s ease-out;}
