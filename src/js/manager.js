@@ -222,14 +222,17 @@ function mgrStart(){
 /* ---- Выбор года и клуба ---------------------------------------------------- */
 // Новый менеджер открывается на текущем годе — 2026 (его слово 9.10: «сразу 24 год пишет, а не 26»); прошлые годы — вкладками.
 let MGR_NEW_YEAR=2026, MGR_NEW_REGION='EU';
-function mgrClubsFor(year, region){
+// atIso: составы на эту дату (экран выбора клуба: сезон старта), а не на конец года.
+function mgrClubsFor(year, region, atIso){
   const sh=mgrShadow(year, region);
   const was=CAREER; CAREER=sh;
   let scene=[];
   try{ ccWorldReset(); scene=ccSceneRoster(region)||[]; }catch(e){ scene=[]; }
   CAREER=was; try{ ccWorldReset(); }catch(e){}
   const by={};
-  scene.forEach(c=>{ const o=mgrOrgOf(c); if(!c || !o) return; (by[o]=by[o]||[]).push(c); });
+  const ridx=atIso ? mgrRealIdx(Math.min(year, MGR_LAST_DATA_YEAR), region) : null;
+  const orgAt=c=>{ if(ridx){ const o=mgrRealOrgAt(ridx, hKey(c), atIso); if(o!==undefined) return o; } return mgrOrgOf(c); };
+  scene.forEach(c=>{ const o=c && orgAt(c); if(!c || !o) return; (by[o]=by[o]||[]).push(c); });
   /* Клубы-новички по просьбе (CC_ORG_NEW newcomer: Team Eldia, Drayko…) — весь состав из всех регионов (его слово 8.10:
      «нужно добавить всех игроков организации» — у Eldia игроки в EU, ME, BR и NAC, а в EU-выборе было двое). */
   try{ (typeof CC_ORG_NEW!=='undefined' ? CC_ORG_NEW : []).filter(o=>o && o.newcomer && (o.tier||99)<=80).forEach(o=>{   // только любительские (Eldia, Drayko, Shimo, Loyalty), не Falcons/FaZe
@@ -328,7 +331,10 @@ function mgrOpenNew(year){
   const T=mgrT(), T9=mgrT9();
   { const top=document.getElementById('mgTop'), tabs=document.getElementById('mgTabs'), foot=document.getElementById('mgFoot');
     if(top) top.hidden=true; if(tabs) tabs.hidden=true; if(foot) foot.innerHTML=''; MGR_DREW=null; }
-  const clubs=mgrClubsFor(MGR_NEW_YEAR, MGR_NEW_REGION);
+  // Сезон старта решает составы: клубы и игроки на дату выбранной точки (mgrRealOrgAt).
+  let atIso=null; try{ const pts=mgrStartPoints(MGR_NEW_YEAR, MGR_NEW_REGION); const p=pts.find(x=>x.k===MGR_NEW_START)||pts[0];
+    atIso=(p && p.day) || mgrShadow(MGR_NEW_YEAR, MGR_NEW_REGION).career.day; }catch(e){ atIso=null; }
+  const clubs=mgrClubsFor(MGR_NEW_YEAR, MGR_NEW_REGION, MGR_NEW_YEAR<=MGR_LAST_DATA_YEAR ? atIso : null);
   if(MGR_NEW_SORT==='budget') clubs.sort((a,b)=>b.budget.transfer-a.budget.transfer);
   MGR_NEW_LIST=clubs;
   const sub=(on, click, label)=>'<button class="ch-subtab'+(on?' on':'')+'" onclick="'+click+'">'+esc(label)+'</button>';
@@ -442,6 +448,7 @@ function mgrTake(i){
     if(MGR_CARRY.day>CAREER.career.day && MGR_CARRY.day<=ccYearTo()){ CAREER.career.day=MGR_CARRY.day; MGR.season0=MGR_CARRY.day; MGR.club.paidMonth=MGR_CARRY.day.slice(0, 7); MGR.fncsCal=(MGR.fncsCal||[]).filter(d=>d>MGR_CARRY.day); }
     MGR_CARRY=null;
   } else if(MGR_NEW_START) mgrApplyStart(MGR_NEW_START);
+  try{ mgrRealSeed(CAREER.career.day); }catch(e){}
   mgrSave();
   mgrOpenHub();
 }
@@ -501,6 +508,7 @@ function mgrCreateOwn(o){
     if(MGR_CARRY.day>CAREER.career.day && MGR_CARRY.day<=ccYearTo()){ CAREER.career.day=MGR_CARRY.day; MGR.season0=MGR_CARRY.day; MGR.club.paidMonth=MGR_CARRY.day.slice(0, 7); MGR.fncsCal=(MGR.fncsCal||[]).filter(d=>d>MGR_CARRY.day); }
     MGR_CARRY=null;
   } else if(MGR_NEW_START) mgrApplyStart(MGR_NEW_START);
+  try{ mgrRealSeed(CAREER.career.day); }catch(e){}
   mgrSave();
   return true;
 }
@@ -2850,6 +2858,7 @@ function mgrWeekly(fromDay, toDay){
     try{ mgrSaleWeek(d); }catch(e){ console.error('mgrSaleWeek', e); }
     try{ mgrFeedWeek(d); }catch(e){ console.error('mgrFeedWeek', e); }
     (MGR.bench||[]).forEach(h=>{ if(mgrTrait(h)==='star' && careerRng(ccHashStr('star|'+hKey(h)+'|'+d))()<0.3) mgrMoraleAdd(h, -1); });   // звезда в запасе
+    try{ mgrRealMovesWeek(d); }catch(e){}
     try{ mgrAiTransfersWeek(d); }catch(e){}
     try{ mgrWeek23(d); }catch(e){ console.error('mgrWeek23', e); }
     mgrAll().forEach(h=>{ const ps=mgrPsychOf(h); if(ps && mgrMorale(h)<0 && careerRng(ccHashStr('psy|'+h+'|'+d))()<0.3*ps) mgrMoraleAdd(h, 1); });
@@ -4425,6 +4434,65 @@ function mgrOrgOf(c){
   const m=(typeof MGR!=='undefined' && MGR && MGR.moves) || null, k=hKey(c);
   if(m && Object.prototype.hasOwnProperty.call(m, k)) return m[k];
   return c.org||null;
+}
+/* НАСТОЯЩИЕ КЛУБЫ ПО ДАТЕ. Клуб игрока на дату = клуб с его последней карточки года не позже этой даты
+   (карточки идут с турниров, клуб на них тот, за который он тогда играл). Карточек до даты нет: клуб с первой
+   карточки года. Так выбор сезона на старте даёт составы того сезона, а по ходу года игроки уходят туда, куда
+   ушли в жизни (mgrRealMovesWeek). */
+const MGR_REAL_IDX={};
+function mgrRealIdx(year, region){
+  const key=year+'|'+region;
+  if(MGR_REAL_IDX[key]) return MGR_REAL_IDX[key];
+  const idx=new Map();
+  PLAYERS.forEach(p=>{
+    if(!p || (p.region||'')!==region || ccCardYear(p)!==year) return;
+    const day=ccCardDay(p); if(!day) return;
+    const k=hKey(p); if(!idx.has(k)) idx.set(k, []);
+    idx.get(k).push({day:day, org:p.org||null});
+  });
+  idx.forEach(a=>a.sort((x,y)=>x.day-y.day));
+  return (MGR_REAL_IDX[key]=idx);
+}
+function mgrIsoNum(iso){ return +String(iso||'').replace(/-/g, '')||0; }
+// undefined: про этого игрока в этом году данных нет (клуб не трогаем).
+function mgrRealOrgAt(idx, k, iso){
+  const a=idx.get(k); if(!a || !a.length) return undefined;
+  const n=mgrIsoNum(iso); let o=a[0].org;
+  for(const x of a){ if(x.day<=n) o=x.org; else break; }
+  return o;
+}
+/* Трансферы как в жизни, но не обязательно: на неделе, когда в данных у игрока сменился клуб, он переходит
+   с вероятностью MGR_REAL_MOVE_P (сид по нику и году, у всех одинаково). Твоих игроков это не касается: их
+   держит контракт. Уже перешедший по ходу игры (ИИ-трансфер, твоя продажа) живёт своей историей. */
+const MGR_REAL_MOVE_P=0.8;
+function mgrRealMovesWeek(d){
+  if(!MGR || MGR.year>MGR_LAST_DATA_YEAR) return;
+  const idx=mgrRealIdx(mgrDataYear(), MGR.region), prev=ccAddDays(d, -7);
+  const own=new Set(mgrOwned().map(hKey));
+  MGR.moves=MGR.moves||{}; MGR.realSkip=MGR.realSkip||{}; MGR.inbox=MGR.inbox||[];
+  let scene=[]; try{ scene=ccSceneRoster(MGR.region)||[]; }catch(e){}
+  let told=0;
+  scene.forEach(c=>{
+    const k=hKey(c); if(!c || own.has(k)) return;
+    const was=mgrRealOrgAt(idx, k, prev), now=mgrRealOrgAt(idx, k, d);
+    if(was===undefined || now===undefined || was===now) return;
+    if(mgrOrgOf(c)!==was) return;   // по ходу игры уже ушёл в другое место
+    if(MGR.realSkip[k+'|'+now]) return;
+    const rnd=careerRng(ccHashStr('mgrreal|'+k+'|'+now+'|'+MGR.year));
+    if(rnd()>MGR_REAL_MOVE_P){ MGR.realSkip[k+'|'+now]=1; return; }
+    MGR.moves[k]=now;
+    if(told++<6) MGR.inbox.unshift({id:'rt'+d+k, day:d, kind:'info', done:'info', text:mgrT8().tr(c.handle, now||'F/A', was)});
+    try{ mgrWorldPost('transfer', {h:c.handle, to:now||'', from:was||''}); }catch(e){}
+  });
+}
+// Клубы на дату старта: в MGR.moves записывается, где каждый был в тот день (кроме своих).
+function mgrRealSeed(iso){
+  if(!MGR || MGR.year>MGR_LAST_DATA_YEAR) return;
+  const idx=mgrRealIdx(mgrDataYear(), MGR.region), own=new Set(mgrOwned().map(hKey));
+  MGR.moves=MGR.moves||{};
+  let scene=[]; try{ scene=ccSceneRoster(MGR.region)||[]; }catch(e){}
+  scene.forEach(c=>{ const k=hKey(c); if(!c || own.has(k)) return;
+    const o=mgrRealOrgAt(idx, k, iso); if(o!==undefined && o!==(c.org||null)) MGR.moves[k]=o; });
 }
 function mgrAiTransfersWeek(d){
   const rnd=careerRng(ccHashStr('mgrai|'+MGR.region+'|'+d));
